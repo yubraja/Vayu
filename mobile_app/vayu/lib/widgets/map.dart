@@ -11,7 +11,10 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
-  LatLng _initialLocation = const LatLng(26.8065, 87.2846);
+  LatLng _initialLocation = LatLng(27.7172, 85.3240);
+  MapController _mapController = MapController();
+
+  // ignore: unused_field
   bool _locationPermissionGranted = false;
 
   @override
@@ -73,6 +76,9 @@ class _MapScreenState extends State<MapScreen> {
         _initialLocation = LatLng(position.latitude, position.longitude);
         _locationPermissionGranted = true;
       });
+
+      // Move the map to the new location
+      _mapController.move(_initialLocation, _mapController.zoom);
     } catch (e) {
       print("Error getting current location: $e");
     }
@@ -80,47 +86,46 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return  Container(
-          child: Stack(
+    return Container(
+      child: Stack(
+        children: [
+          FlutterMap(
+            mapController: _mapController,
+            options: MapOptions(
+              initialCenter: _initialLocation,
+              initialZoom: 13.0,
+            ),
             children: [
-              FlutterMap(
-                options: MapOptions(
-                  initialCenter: _initialLocation,
-                  initialZoom: 13.0,
-                ),
-                children: [
-                  TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.example.app',
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.example.app',
+              ),
+              MarkerLayer(
+                markers: [
+                  Marker(
+                    point: _initialLocation,
+                    width: 80,
+                    height: 80,
+                    child: const Icon(Icons.location_pin),
                   ),
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: _initialLocation,
-                        width: 80,
-                        height: 80,
-                        child: Icon(Icons.location_pin),
-                      ),
-                    ],
-                  ),
-                  CircleLayer(
-                    circles: [
-                      CircleMarker(
-                        point: LatLng(26.8065, 87.2846), // center of 't Gooi
-                        radius: 1000,
-                        useRadiusInMeter: true,
-                        color: Colors.red.withOpacity(0.1),
-                        borderColor: Colors.red.withOpacity(0.7),
-                        borderStrokeWidth: 2,
-                      )
-                    ],
-                  ),
+                ],
+              ),
+              CircleLayer(
+                circles: [
+                  CircleMarker(
+                    point: const LatLng(26.8065, 87.2846), // center of 't Gooi
+                    radius: 1000,
+                    useRadiusInMeter: true,
+                    color: Colors.red.withOpacity(0.1),
+                    borderColor: Colors.red.withOpacity(0.7),
+                    borderStrokeWidth: 2,
+                  )
                 ],
               ),
             ],
           ),
-        );
+        ],
+      ),
+    );
   }
 }
-
