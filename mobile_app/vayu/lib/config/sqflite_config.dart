@@ -1,0 +1,74 @@
+import 'package:sqflite/sqflite.dart';
+
+const String databaseName = 'location.db';
+const int databaseVersion = 1;
+
+const String tableUser = 'user';
+
+String tableLocation = 'location';
+const String columnLocationId = 'id';
+const String columnLatitude = 'latitude';
+const String columnLongitude = 'longitude';
+
+class UserData {
+  double latitude;
+  double longitude;
+  UserData({required this.latitude, required this.longitude});
+
+  Map<String, dynamic> toMap() {
+    return {
+      columnLatitude: latitude,
+      columnLongitude: longitude,
+    };
+  }
+
+  UserData.fromMap(Map<String, dynamic> map)
+      : latitude = map[columnLatitude],
+        longitude = map[columnLongitude];
+}
+
+class UserProvider {
+
+
+  
+  Database? db;
+
+  static void writeTable(UserData user) async {
+    var databasesPath = await getDatabasesPath();
+    String path = databasesPath + databaseName;
+
+    Database db = await openDatabase(path, version: databaseVersion,
+        onCreate: (Database db, int version) async {
+      await db.execute('''
+          CREATE TABLE $tableLocation (
+            $columnLocationId INTEGER PRIMARY KEY autoincrement,
+            $columnLatitude REAL,
+            $columnLongitude REAL
+          )
+          ''');
+    });
+
+    await db.insert(tableLocation, user.toMap());
+  }
+
+
+
+  static Future<List<UserData>> readTable() async {
+    List<UserData> users = [];
+
+    var databasesPath = await getDatabasesPath();
+    String path = databasesPath + databaseName;
+
+    Database db = await openDatabase(path, version: databaseVersion);
+
+    List<Map<String, Object?>> records = await db.query(tableLocation);
+
+    print(records);
+
+    records.map((e) => users.add(UserData.fromMap(e)));
+
+    return users;
+  }
+
+
+}
