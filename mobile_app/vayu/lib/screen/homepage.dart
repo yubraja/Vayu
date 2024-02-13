@@ -9,6 +9,20 @@ class HomePage extends StatelessWidget {
     return Scaffold(
         appBar: AppBar(
           title: const Text('Vayu'),
+          leading: IconButton(
+            icon: const Icon(Icons.menu),
+            onPressed: () {},
+          ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.search),
+              onPressed: () {},
+            ),
+            SizedBox(
+              width: 5,
+            )
+          ],
+          centerTitle: true,
         ),
         body: const Center(
           child: MapScreen(),

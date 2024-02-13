@@ -1,3 +1,4 @@
+import 'package:latlong2/latlong.dart';
 import 'package:sqflite/sqflite.dart';
 
 const String databaseName = 'location.db';
@@ -28,9 +29,6 @@ class UserData {
 }
 
 class UserProvider {
-
-
-  
   Database? db;
 
   static void writeTable(UserData user) async {
@@ -51,10 +49,9 @@ class UserProvider {
     await db.insert(tableLocation, user.toMap());
   }
 
-
-
-  static Future<List<UserData>> readTable() async {
+  static Future<List<LatLng>> readTable() async {
     List<UserData> users = [];
+    List<LatLng> location = [];
 
     var databasesPath = await getDatabasesPath();
     String path = databasesPath + databaseName;
@@ -62,13 +59,28 @@ class UserProvider {
     Database db = await openDatabase(path, version: databaseVersion);
 
     List<Map<String, Object?>> records = await db.query(tableLocation);
+    
+    records.forEach((record) {
+      UserData user = UserData.fromMap(record);
+      users.add(user);
+    });
 
-    print(records);
 
-    records.map((e) => users.add(UserData.fromMap(e)));
+   users.forEach((user) {
+      location.add(LatLng(user.latitude, user.longitude));
+    });
 
-    return users;
+
+    return location;
   }
 
 
+  static void deleteTable() async {
+    var databasesPath = await getDatabasesPath();
+    String path = databasesPath + databaseName;
+
+    Database db = await openDatabase(path, version: databaseVersion);
+
+    await db.delete(tableLocation);
+  }
 }

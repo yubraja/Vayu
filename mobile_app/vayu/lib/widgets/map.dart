@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import '../config/sqflite_config.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({Key? key}) : super(key: key);
@@ -16,6 +17,8 @@ class _MapScreenState extends State<MapScreen> {
 
   // ignore: unused_field
   bool _locationPermissionGranted = false;
+
+  List<LatLng> location = [];
 
   @override
   void initState() {
@@ -47,6 +50,7 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
+//provides location permission
   Future<void> _getCurrentLocation() async {
     try {
       bool serviceEnabled;
@@ -77,6 +81,11 @@ class _MapScreenState extends State<MapScreen> {
         _locationPermissionGranted = true;
       });
 
+      ///write into the table after getting the location
+
+      UserProvider.writeTable(
+          UserData(latitude: position.latitude, longitude: position.longitude));
+
       // Move the map to the new location
       _mapController.move(_initialLocation, _mapController.zoom);
     } catch (e) {
@@ -84,8 +93,16 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
+  void getData() async {
+    location = await UserProvider.readTable();
+
+    print(location);
+  }
+
   @override
   Widget build(BuildContext context) {
+    getData();
+
     return Container(
       child: Stack(
         children: [
@@ -108,8 +125,23 @@ class _MapScreenState extends State<MapScreen> {
                     height: 80,
                     child: const Icon(Icons.location_pin),
                   ),
+
+                  
+
+                  ...location.map(
+                    (element) => Marker(
+                      point: element,
+                      width: 80,
+                      height: 80,
+                      child: const Icon(
+                        Icons.location_pin,
+                        color: Colors.red,
+                      ),
+                    ),
+                  ),
                 ],
               ),
+              //adding circle to the map
               CircleLayer(
                 circles: [
                   CircleMarker(
