@@ -25,6 +25,7 @@ class _MapScreenState extends State<MapScreen> {
     super.initState();
     _checkGps();
     _getCurrentLocation();
+    UserProvider.createTable();
   }
 
   Future<void> _checkGps() async {
@@ -101,7 +102,7 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    getData();
+    // getData();
 
     return Container(
       child: Stack(
@@ -125,9 +126,6 @@ class _MapScreenState extends State<MapScreen> {
                     height: 80,
                     child: const Icon(Icons.location_pin),
                   ),
-
-                  
-
                   ...location.map(
                     (element) => Marker(
                       point: element,
