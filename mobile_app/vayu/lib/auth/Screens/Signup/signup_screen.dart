@@ -4,13 +4,15 @@ import '../../../responsive.dart';
 import '../../components/background.dart';
 import 'components/sign_up_top_image.dart';
 import 'components/signup_form.dart';
+// import './components/socal_sign_up.dart';
+
 
 class SignUpScreen extends StatelessWidget {
   const SignUpScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return const Background(
+    return  Background(
       child: SingleChildScrollView(
         child: Responsive(
           mobile: MobileSignupScreen(),
@@ -28,7 +30,7 @@ class SignUpScreen extends StatelessWidget {
                       child: SignUpForm(),
                     ),
                     SizedBox(height: defaultPadding / 2),
-                    // SocalSignUp()
+                    // SocalSignUp()//uncomment this if you need social signup
                   ],
                 ),
               )
@@ -47,7 +49,7 @@ class MobileSignupScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return  Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
         SignUpScreenTopImage(),
