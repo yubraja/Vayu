@@ -86,8 +86,8 @@ class SignUpForm extends StatelessWidget {
             onPressed: () {
               AuthService().signup(User(
                   email: emailController.text,
-                  first_name: firstNameController.text,
-                  last_name: lastNameController.text,
+                  firstName: firstNameController.text,
+                  lastName: lastNameController.text,
                   password: passwordController.text));
             },
             child: Text("Sign Up".toUpperCase()),

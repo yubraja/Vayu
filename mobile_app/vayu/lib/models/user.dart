@@ -2,14 +2,14 @@ class User {
   String email;
 
   String password;
-  String first_name;
-  String last_name;
+  String firstName;
+  String lastName;
   String? roles;
   
   User({
     required this.email,
-     required this.first_name,
-    required this.last_name,
+     required this.firstName,
+    required this.lastName,
     required this.password,
    
     this.roles,
@@ -18,8 +18,8 @@ class User {
   static User fromJson(Map<String, dynamic> json) {
     return User(
       email: json['email'],
-      first_name: json['first_name'],
-      last_name: json['last_name'],
+      firstName: json['firstName'],
+      lastName: json['lastName'],
       password: json['password'],
     );
   }
@@ -27,8 +27,8 @@ class User {
   static Map<String, dynamic> toJson(User user) {
     return {
       'email': user.email,
-      'first_name': user.first_name,
-      'last_name': user.last_name,
+      'firstName': user.firstName,
+      'lastName': user.lastName,
       'password': user.password,
     };
   }

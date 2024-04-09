@@ -30,26 +30,31 @@ class AuthService {
 
     try {
       print('before response');
+      print('$_baseUrl/users/signup');
       var response = await http.post(
         Uri.parse('$_baseUrl/users/signup'),
         body: User.toJson(user),
       );
       print('after response');
-      print(response.body);
+      print('Response status code: ${response.statusCode}');
+      print('Response body: ${response.body}');
+
       if (response.statusCode == 200) {
         var data = jsonDecode(response.body);
         // Replace this with your actual signup logic
         print(data);
         return true;
       } else {
-        throw Exception('Failed to signup');
+        throw Exception(
+            'Failed to signup. Status code: ${response.statusCode}');
       }
     } catch (e) {
-      throw Exception('Error' + e.toString());
-      print(e);
+      print('Error: $e');
+      throw Exception('Error: $e');
     }
   }
 }
+
 
 
 
