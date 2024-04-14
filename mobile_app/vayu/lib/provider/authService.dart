@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
 import 'package:vayu/constants.dart';
+import 'package:vayu/utils/customToast.dart';
 
 import '../models/user.dart';
 
@@ -39,92 +38,24 @@ class AuthService {
       print('Response status code: ${response.statusCode}');
       print('Response body: ${response.body}');
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 201) {
         var data = jsonDecode(response.body);
-        // Replace this with your actual signup logic
         print(data);
+
+        CustomToast.showSuccessMsg('Signup successful');
+        // Replace this with your actual signup logic
         return true;
       } else {
+        var data = jsonDecode(response.body);
+        var errorMessage = data['message'];
+        CustomToast.showErrorMsg(errorMessage);
         throw Exception(
             'Failed to signup. Status code: ${response.statusCode}');
       }
     } catch (e) {
       print('Error: $e');
-      throw Exception('Error: $e');
+
+      return false;
     }
   }
 }
-
-
-
-
-// class AuthModel extends ChangeNotifier {
-//   AuthService _authService = AuthService();
-//   bool _loggedIn = false;
-
-//   bool get loggedIn => _loggedIn;
-
-//   Future login(String username, String password) async {
-//     _loggedIn = await _authService.login(username, password);
-//     notifyListeners();
-//   }
-
-//   Future signup(String username, String password) async {
-//     _loggedIn = await _authService.signup(username, password);
-//     notifyListeners();
-//   }
-// }
-
-// void main() {
-//   runApp(
-//     ChangeNotifierProvider(
-//       create: (context) => AuthModel(),
-//       child: MyApp(),
-//     ),
-//   );
-// }
-
-// class MyApp extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     return MaterialApp(
-//       home: Consumer<AuthModel>(
-//         builder: (context, auth, child) {
-//           if (auth.loggedIn) {
-//             return HomePage();
-//           } else {
-//             return LoginPage();
-//           }
-//         },
-//       ),
-//     );
-//   }
-// }
-
-// class HomePage extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       body: Center(
-//         child: Text('Home Page'),
-//       ),
-//     );
-//   }
-// }
-
-// class LoginPage extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       body: Center(
-//         child: RaisedButton(
-//           onPressed: () {
-//             Provider.of<AuthModel>(context, listen: false)
-//                 .login('test', 'password');
-//           },
-//           child: Text('Login'),
-//         ),
-//       ),
-//     );
-//   }
-// }

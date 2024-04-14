@@ -56,6 +56,7 @@ class MyApp extends StatelessWidget {
       routes: {
         // '/': (context) => const MapScreen(),
         '/welcome': (context) => const WelcomeScreen(), //'/welcome
+        
         '/login': (context) => LoginScreen(),
         '/signup': (context) => SignUpScreen(),
       },

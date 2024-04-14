@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vayu/models/user.dart';
+import 'package:vayu/utils/customToast.dart';
 
 import '../../../../provider/authService.dart';
 import '../../../components/already_have_an_account_acheck.dart';
@@ -15,6 +16,28 @@ class SignUpForm extends StatelessWidget {
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
+
+  void _submit(BuildContext context) async {
+    final email = emailController.text;
+    final password = passwordController.text;
+    final firstName = firstNameController.text;
+    final lastName = lastNameController.text;
+
+    final user = User(
+      email: email,
+      password: password,
+      firstName: firstName,
+      lastName: lastName,
+    );
+
+    bool signupSuccess = await AuthService().signup(user);
+
+    if (signupSuccess) {
+      // Signup successful, navigate to login screen
+
+      Navigator.pushNamed(context, '/login');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -84,11 +107,7 @@ class SignUpForm extends StatelessWidget {
           const SizedBox(height: defaultPadding / 2),
           ElevatedButton(
             onPressed: () {
-              AuthService().signup(User(
-                  email: emailController.text,
-                  firstName: firstNameController.text,
-                  lastName: lastNameController.text,
-                  password: passwordController.text));
+              _submit(context);
             },
             child: Text("Sign Up".toUpperCase()),
           ),
