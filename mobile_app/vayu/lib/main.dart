@@ -5,8 +5,6 @@ import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import './screen/homepage.dart';
 
 import './widgets/map.dart';
-import './screen/signuppage.dart';
-import './screen/loginpage.dart';
 import './provider/background_services.dart';
 import './constants.dart';
 

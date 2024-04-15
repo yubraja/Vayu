@@ -36,6 +36,7 @@ class SignUpForm extends StatelessWidget {
       // Signup successful, navigate to login screen
 
       Navigator.pushNamed(context, '/login');
+      CustomToast.showSuccessMsg('Signup successful');
     }
   }
 

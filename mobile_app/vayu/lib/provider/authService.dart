@@ -9,18 +9,31 @@ import '../models/user.dart';
 class AuthService {
   final String _baseUrl = ApiConstants.baseUrl;
 
-  Future<bool> login(String username, String password) async {
-    var response = await http.post(
-      Uri.parse('$_baseUrl/login'),
-      body: {'username': username, 'password': password},
-    );
+  Future<bool> login(String email, String password) async {
+    try {
+      var response = await http.post(Uri.parse('$_baseUrl/auth/login'),
+          body: jsonEncode({'email': email, 'password': password}));
 
-    if (response.statusCode == 200) {
-      var data = jsonDecode(response.body);
-      // Replace this with your actual authentication logic
-      return data['success'];
-    } else {
-      throw Exception('Failed to login');
+      if (response.statusCode == 201) {
+        var data = jsonDecode(response.body);
+
+        print(data);
+        // Replace this with your actual authentication logic
+
+        CustomToast.showSuccessMsg('Login successful');
+
+        return true;
+      } else {
+        var data = jsonDecode(response.body);
+        var errorMessage = data['message'];
+        CustomToast.showErrorMsg(errorMessage);
+        throw Exception(
+            'Failed to signup. Status code: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error: $e');
+
+      return false;
     }
   }
 
@@ -42,7 +55,6 @@ class AuthService {
         var data = jsonDecode(response.body);
         print(data);
 
-        CustomToast.showSuccessMsg('Signup successful');
         // Replace this with your actual signup logic
         return true;
       } else {

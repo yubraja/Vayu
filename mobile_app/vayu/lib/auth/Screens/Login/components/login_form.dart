@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:vayu/provider/authService.dart';
+import 'package:vayu/utils/customToast.dart';
 
 import '../../../components/already_have_an_account_acheck.dart';
 import '../../../../constants.dart';
@@ -9,8 +11,24 @@ class LoginForm extends StatelessWidget {
     Key? key,
   }) : super(key: key);
 
+  void login(String email, String password) async {
+    // Replace this with your actual authentication logic
+
+    print(email);
+    print(password);
+    final val = await AuthService().login(email, password);
+
+    if (val) {
+      CustomToast.showSuccessMsg('Login successful');
+    } else {
+      CustomToast.showErrorMsg('Login failed');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final TextEditingController emailController = TextEditingController();
+    final TextEditingController passwordController = TextEditingController();
     return Form(
       child: Column(
         children: [
@@ -44,7 +62,9 @@ class LoginForm extends StatelessWidget {
           ),
           const SizedBox(height: defaultPadding),
           ElevatedButton(
-            onPressed: () {},
+            onPressed: () {
+              login(emailController.text, passwordController.text);
+            },
             child: Text(
               "Login".toUpperCase(),
             ),
@@ -52,7 +72,7 @@ class LoginForm extends StatelessWidget {
           const SizedBox(height: defaultPadding),
           AlreadyHaveAnAccountCheck(
             press: () {
-           Navigator.pushNamed(context, '/signup');
+              Navigator.pushNamed(context, '/signup');
             },
           ),
         ],
