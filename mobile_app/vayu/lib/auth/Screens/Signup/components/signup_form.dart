@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vayu/models/user.dart';
 import 'package:vayu/utils/customToast.dart';
+import 'package:vayu/utils/parameterVal.dart';
 
 import '../../../../provider/authService.dart';
 import '../../../components/already_have_an_account_acheck.dart';
@@ -35,7 +36,7 @@ class SignUpForm extends StatelessWidget {
     if (signupSuccess) {
       // Signup successful, navigate to login screen
 
-      Navigator.pushNamed(context, '/login');
+      Navigator.pushNamed(context, '/verifypin', arguments: ParameterVal(email: email, text: 'signup'));
       CustomToast.showSuccessMsg('Signup successful');
     }
   }

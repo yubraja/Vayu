@@ -70,4 +70,59 @@ class AuthService {
       return false;
     }
   }
+
+  //requestpin
+
+  Future<bool> requestPin(String email) async {
+    try {
+      var response = await http.post(Uri.parse('$_baseUrl/auth/request-otp'),
+          body: jsonEncode({'email': email}));
+
+      if (response.statusCode == 201) {
+        var data = jsonDecode(response.body);
+        print(data);
+        CustomToast.showSuccessMsg('Pin request successful');
+        return true;
+      } else {
+        var data = jsonDecode(response.body);
+        var errorMessage = data['message'];
+        CustomToast.showErrorMsg(errorMessage);
+
+        throw Exception(
+            'Failed to request pin. Status code: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error: $e');
+
+      return false;
+    }
+  }
+
+  Future<bool> verifyPin(String otp, String email) async {
+    try {
+      var response = await http.post(Uri.parse('$_baseUrl/auth/verify-otp'),
+          body: jsonEncode({'otp': otp, 'phone': email}));
+
+      if (response.statusCode == 201) {
+        var data = jsonDecode(response.body);
+
+        print(data);
+        // Replace this with your actual verification logic
+
+        CustomToast.showSuccessMsg('Pin verification successful');
+
+        return true;
+      } else {
+        var data = jsonDecode(response.body);
+        var errorMessage = data['message'];
+        CustomToast.showErrorMsg(errorMessage);
+        throw Exception(
+            'Failed to verify pin. Status code: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error: $e');
+
+      return false;
+    }
+  }
 }

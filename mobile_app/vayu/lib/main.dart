@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vayu/auth/Screens/Login/login_screen.dart';
 import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
 import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
+import 'package:vayu/auth/pin/input_pin.dart';
 import './screen/homepage.dart';
 
 import './widgets/map.dart';
@@ -53,8 +54,10 @@ class MyApp extends StatelessWidget {
       initialRoute: '/welcome',
       routes: {
         // '/': (context) => const MapScreen(),
-        '/welcome': (context) => const WelcomeScreen(), //'/welcome
-        
+        '/welcome': (context) => const WelcomeScreen(),
+        //'/welcome
+        '/verifypin': (context) => const InputPin(),
+
         '/login': (context) => LoginScreen(),
         '/signup': (context) => SignUpScreen(),
       },
