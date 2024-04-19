@@ -34,10 +34,15 @@ class SignUpForm extends StatelessWidget {
     bool signupSuccess = await AuthService().signup(user);
 
     if (signupSuccess) {
-      // Signup successful, navigate to login screen
+      bool requestOtp = await AuthService().requestOTP(email);
 
-      Navigator.pushNamed(context, '/verifypin', arguments: ParameterVal(email: email, text: 'signup'));
-      CustomToast.showSuccessMsg('Signup successful');
+      if (requestOtp) {
+        Navigator.pushNamed(context, '/verifypin',
+            arguments: ParameterVal(email: email, text: 'signup'));
+      } else {
+        CustomToast.showErrorMsg('Failed to send OTP');
+      }
+      // Signup successful, navigate to login screen
     }
   }
 

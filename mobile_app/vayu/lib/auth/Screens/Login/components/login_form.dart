@@ -69,6 +69,16 @@ class LoginForm extends StatelessWidget {
               "Login".toUpperCase(),
             ),
           ),
+          TextButton(
+              onPressed: () {
+
+                Navigator.pushNamed(context, '/forgot_password');
+              },
+              child: const Text(
+                'Forgot Password?',
+                style: TextStyle(
+                    color: kPrimaryColor, fontWeight: FontWeight.bold),
+              )),
           const SizedBox(height: defaultPadding),
           AlreadyHaveAnAccountCheck(
             press: () {

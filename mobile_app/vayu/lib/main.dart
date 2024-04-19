@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vayu/auth/Screens/Login/login_screen.dart';
 import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
 import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
+import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
 import './screen/homepage.dart';
 
@@ -60,6 +61,8 @@ class MyApp extends StatelessWidget {
 
         '/login': (context) => LoginScreen(),
         '/signup': (context) => SignUpScreen(),
+
+        '/forgot_password': (context) => const ForgotPassword(),
       },
     );
   }

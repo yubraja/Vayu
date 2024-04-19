@@ -73,7 +73,7 @@ class AuthService {
 
   //requestpin
 
-  Future<bool> requestPin(String email) async {
+  Future<bool> requestOTP(String email) async {
     try {
       var response = await http.post(Uri.parse('$_baseUrl/auth/request-otp'),
           body: jsonEncode({'email': email}));
@@ -81,7 +81,6 @@ class AuthService {
       if (response.statusCode == 201) {
         var data = jsonDecode(response.body);
         print(data);
-        CustomToast.showSuccessMsg('Pin request successful');
         return true;
       } else {
         var data = jsonDecode(response.body);
@@ -122,6 +121,56 @@ class AuthService {
     } catch (e) {
       print('Error: $e');
 
+      return false;
+    }
+  }
+
+  Future<bool> forgotPassword(String email) async {
+    try {
+      var response = await http.post(
+          Uri.parse('$_baseUrl/auth/forgot-password'),
+          body: jsonEncode({'email': email}));
+
+      if (response.statusCode == 201) {
+        var data = jsonDecode(response.body);
+        print(data);
+        CustomToast.showSuccessMsg('Pin successfully sent');
+        return true;
+      } else {
+        var data = jsonDecode(response.body);
+        var errorMessage = data['message'];
+        CustomToast.showErrorMsg(errorMessage);
+
+        throw Exception(
+            'Failed to send code . Status code: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error: $e');
+
+      return false;
+    }
+  }
+
+  Future<bool> resetPassword(String password, String otp) async {
+    try {
+      var response = await http.post(
+        Uri.parse('$_baseUrl/auth/reset-password'),
+        body: jsonEncode({'token': otp, 'password': password}),
+      );
+      if (response.statusCode == 201) {
+        var data = jsonDecode(response.body);
+        print(data);
+        CustomToast.showSuccessMsg('Password reset successful');
+        return true;
+      } else {
+        var data = jsonDecode(response.body);
+        var errorMessage = data['message'];
+        CustomToast.showErrorMsg(errorMessage);
+        throw Exception(
+            'Failed to reset password. Status code: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error: $e');
       return false;
     }
   }

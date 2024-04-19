@@ -18,6 +18,7 @@ class _PInputFormState extends State<PInputForm> {
   final pinController = TextEditingController();
   final focusNode = FocusNode();
   final formKey = GlobalKey<FormState>();
+  final newPasswordController = TextEditingController();
 
   @override
   void dispose() {
@@ -32,7 +33,7 @@ class _PInputFormState extends State<PInputForm> {
     super.initState();
   }
 
-  Future _submit(String otp, String phone) async {
+  Future _submit(String otp, String newPassword) async {
     print(otp);
     if (otp.length < 6) {
       CustomToast.showErrorMsg('Please enter a valid pin');
@@ -50,6 +51,12 @@ class _PInputFormState extends State<PInputForm> {
         CustomToast.showSuccessMsg('Pin verified');
       }
     } else {
+//if for reset also paassword field is required here so visibility is used
+      bool val = await AuthService().resetPassword(otp, newPassword);
+      if (val) {
+        Navigator.pushNamed(context, '/login');
+        CustomToast.showSuccessMsg('Pin verified');
+      }
       // Login logic
     }
   }
@@ -90,9 +97,28 @@ class _PInputFormState extends State<PInputForm> {
             ),
           ),
           const SizedBox(height: 80),
+          Visibility(
+              visible: widget.text != 'signup',
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: defaultPadding),
+                child: TextFormField(
+                  textInputAction: TextInputAction.done,
+                  controller: newPasswordController,
+                  obscureText: true,
+                  cursorColor: kPrimaryColor,
+                  decoration: const InputDecoration(
+                    hintText: "New password",
+                    prefixIcon: Padding(
+                      padding: EdgeInsets.all(defaultPadding),
+                      child: Icon(Icons.lock),
+                    ),
+                  ),
+                ),
+              )),
           ElevatedButton(
             child: const Text('Submit'),
-            onPressed: () => _submit(pinController.text, widget.email),
+            onPressed: () =>
+                _submit(pinController.text, newPasswordController.text),
           )
         ],
       ),
