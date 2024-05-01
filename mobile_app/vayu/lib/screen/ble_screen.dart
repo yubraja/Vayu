@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
+import 'package:vayu/utils/customToast.dart';
 
 class BLEScreen extends StatefulWidget {
   @override
@@ -39,6 +40,19 @@ class _BLEScreenState extends State<BLEScreen> {
             ),
             TextButton(
               onPressed: () async {
+                _flutterReactiveBle
+                    .connectToAdvertisingDevice(
+                  id: deviceId,
+                  withServices: [],
+                  prescanDuration: const Duration(seconds: 5),
+                  connectionTimeout: const Duration(seconds: 2),
+                )
+                    .listen((connectionState) {
+                  // Handle connection state updates
+                }, onError: (dynamic error) {
+                  // Handle a possible error
+                });
+
                 // Perform connection to the selected device
                 // Implement your connection logic here
 
@@ -46,12 +60,7 @@ class _BLEScreenState extends State<BLEScreen> {
                 await Future.delayed(Duration(seconds: 2));
 
                 // Show connection success message
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Connected to $deviceName successfully!'),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
+                CustomToast.showSuccessMsg('Connected to $deviceName');
 
                 Navigator.of(context).pop();
               },
@@ -77,7 +86,8 @@ class _BLEScreenState extends State<BLEScreen> {
             return ListTile(
               title: Text(device.name ?? 'Unknown'),
               subtitle: Text(device.id),
-              onTap: () => _connectToDevice(device.id, device.name ?? 'Unknown'),
+              onTap: () =>
+                  _connectToDevice(device.id, device.name ?? 'Unknown'),
             );
           } else if (snapshot.hasError) {
             return Center(
@@ -92,10 +102,4 @@ class _BLEScreenState extends State<BLEScreen> {
       ),
     );
   }
-}
-
-void main() {
-  runApp(MaterialApp(
-    home: BLEScreen(),
-  ));
 }
