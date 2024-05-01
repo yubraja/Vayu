@@ -4,10 +4,11 @@ import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
 import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
+import 'package:vayu/screen/ble_screen.dart';
 import './screen/homepage.dart';
 
 import './widgets/map.dart';
-import './provider/background_services.dart';
+// import './provider/background_services.dart';
 import './constants.dart';
 
 void main() async {
@@ -52,10 +53,12 @@ class MyApp extends StatelessWidget {
             ),
           )),
       home: const HomePage(),
-      initialRoute: '/welcome',
+      initialRoute: '/ble_screen',
       routes: {
         // '/': (context) => const MapScreen(),
         '/welcome': (context) => const WelcomeScreen(),
+
+        '/map_screen': ((context) => const MapScreen()),
         //'/welcome
         '/verifypin': (context) => const InputPin(),
 
@@ -63,6 +66,7 @@ class MyApp extends StatelessWidget {
         '/signup': (context) => SignUpScreen(),
 
         '/forgot_password': (context) => const ForgotPassword(),
+        '/ble_screen': (context) => BLEScreen(),
       },
     );
   }

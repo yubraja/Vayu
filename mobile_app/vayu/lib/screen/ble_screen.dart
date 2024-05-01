@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
+
+class BLEScreen extends StatefulWidget {
+  @override
+  _BLEScreenState createState() => _BLEScreenState();
+}
+
+class _BLEScreenState extends State<BLEScreen> {
+  final FlutterReactiveBle _flutterReactiveBle = FlutterReactiveBle();
+
+  late Stream<DiscoveredDevice> _deviceStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _startScan();
+  }
+
+  void _startScan() {
+    _deviceStream = _flutterReactiveBle.scanForDevices(
+      withServices: [],
+      scanMode: ScanMode.lowLatency,
+    );
+  }
+
+  void _connectToDevice(String deviceId, String deviceName) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Connect to $deviceName?'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text('CANCEL'),
+            ),
+            TextButton(
+              onPressed: () async {
+                // Perform connection to the selected device
+                // Implement your connection logic here
+
+                // Simulating connection process
+                await Future.delayed(Duration(seconds: 2));
+
+                // Show connection success message
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Connected to $deviceName successfully!'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+
+                Navigator.of(context).pop();
+              },
+              child: Text('CONNECT'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Bluetooth Devices'),
+      ),
+      body: StreamBuilder<DiscoveredDevice>(
+        stream: _deviceStream,
+        builder: (context, snapshot) {
+          if (snapshot.hasData) {
+            final device = snapshot.data!;
+            return ListTile(
+              title: Text(device.name ?? 'Unknown'),
+              subtitle: Text(device.id),
+              onTap: () => _connectToDevice(device.id, device.name ?? 'Unknown'),
+            );
+          } else if (snapshot.hasError) {
+            return Center(
+              child: Text('Error: ${snapshot.error}'),
+            );
+          } else {
+            return Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+        },
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(MaterialApp(
+    home: BLEScreen(),
+  ));
+}

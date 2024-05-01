@@ -30,7 +30,7 @@ class _ForgetFormState extends State<ForgetForm> {
       if (val) {
         Navigator.pushNamed(context, '/verifypin',
             arguments:
-                ParameterVal(email: emailController.text, text: "forget"));
+                ParameterVal(email: emailController.text, text: "forget"));//if for reset also paassword field is required here so visibility is used
 
         CustomToast.showSuccessMsg('Pin is sent to your email');
       }
