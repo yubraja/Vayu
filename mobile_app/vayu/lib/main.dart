@@ -5,9 +5,10 @@ import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
 import 'package:vayu/screen/ble_screen.dart';
-import './screen/homepage.dart';
+import 'package:vayu/screen/home_screen.dart';
+import 'package:vayu/screen/map_screen.dart';
+import 'package:vayu/screen/profile_screen.dart';
 
-import './widgets/map.dart';
 // import './provider/background_services.dart';
 import './constants.dart';
 
@@ -52,21 +53,24 @@ class MyApp extends StatelessWidget {
               borderSide: BorderSide.none,
             ),
           )),
-      home: const HomePage(),
-      initialRoute: '/ble_screen',
+      // home: const HomePage(),
+      initialRoute: '/home',
       routes: {
         // '/': (context) => const MapScreen(),
+
+        '/home': (context) => const HomeScreen(),
         '/welcome': (context) => const WelcomeScreen(),
 
         '/map_screen': ((context) => const MapScreen()),
         //'/welcome
         '/verifypin': (context) => const InputPin(),
 
-        '/login': (context) => LoginScreen(),
-        '/signup': (context) => SignUpScreen(),
+        '/login': (context) => const LoginScreen(),
+        '/signup': (context) => const SignUpScreen(),
 
         '/forgot_password': (context) => const ForgotPassword(),
-        '/ble_screen': (context) => BLEScreen(),
+        '/profile_screen': (context) => const ProfileScreen(),
+        // '/ble_screen': (context) => BLEScreen(),
       },
     );
   }

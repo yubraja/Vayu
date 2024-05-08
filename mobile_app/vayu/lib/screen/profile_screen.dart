@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+import 'package:vayu/config/constant.dart';
+import 'package:vayu/widgets/profile_menu_widget';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Size size = MediaQuery.of(context).size;
+
+    final username = 'yubraj Adhikari';
+    final userEmail = 'adk@gmail.com';
+    return SingleChildScrollView(
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: [
+            const SizedBox(
+              height: 10,
+            ),
+            const SizedBox(
+              height: 20,
+            ),
+            SizedBox(
+              height: size.height * 0.2,
+              child: ClipRRect(
+                  borderRadius: BorderRadius.circular(size.width * 0.92),
+                  child: Image.asset('assets/images/profile.jpg')),
+            ),
+            Text(
+              username,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            Text(userEmail),
+            const SizedBox(
+              height: 20,
+            ),
+            SizedBox(
+                width: 200,
+                child: ElevatedButton(
+                    onPressed: () => {},
+                    child: Text(
+                      'Edit Profile',
+                      style: TextStyle(color: Colors.white),
+                    ))),
+            const SizedBox(
+              height: 20,
+            ),
+            ProfileMenuWidget(
+                title: 'Change User Name', icon: Icons.edit, onPress: () {}),
+            ProfileMenuWidget(
+                title: 'Reports',
+                icon: Icons.insert_drive_file_outlined,
+                onPress: () {}),
+            ProfileMenuWidget(
+                title: 'Settings', icon: Icons.settings, onPress: () {}),
+            ProfileMenuWidget(
+              title: 'Logout',
+              icon: Icons.logout,
+              onPress: () {},
+              textColor: Colors.red,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
