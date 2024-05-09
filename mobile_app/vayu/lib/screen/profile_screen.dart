@@ -36,7 +36,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(
               height: 20,
             ),
-            SizedBox(
+            SizedBox( 
                 width: 200,
                 child: ElevatedButton(
                     onPressed: () => {},
@@ -45,12 +45,12 @@ class ProfileScreen extends StatelessWidget {
                       style: TextStyle(color: Colors.white),
                     ))),
             const SizedBox(
-              height: 20,
+              height: 50,
             ),
             ProfileMenuWidget(
-                title: 'Change User Name', icon: Icons.edit, onPress: () {}),
+                title: 'Edit Profile', icon: Icons.edit, onPress: () {}),
             ProfileMenuWidget(
-                title: 'Reports',
+                title: 'Change Password',
                 icon: Icons.insert_drive_file_outlined,
                 onPress: () {}),
             ProfileMenuWidget(

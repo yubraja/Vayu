@@ -70,7 +70,6 @@ class MyApp extends StatelessWidget {
 
         '/forgot_password': (context) => const ForgotPassword(),
         '/profile_screen': (context) => const ProfileScreen(),
-        // '/ble_screen': (context) => BLEScreen(),
       },
     );
   }

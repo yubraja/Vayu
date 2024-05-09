@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vayu/screen/data_screen.dart';
 import 'package:vayu/screen/map_screen.dart';
 import 'package:vayu/screen/profile_screen.dart';
 
@@ -14,6 +15,6 @@ class ApiConstants {
 const List<Widget> widgets = [
   MapScreen(),
   MapScreen(),
-  MapScreen(),
+  DataScreen(),
   ProfileScreen(),
 ];

@@ -6,6 +6,7 @@ import 'package:vayu/utils/customToast.dart';
 
 import '../models/user.dart';
 
+
 class AuthService {
   final String _baseUrl = ApiConstants.baseUrl;
 

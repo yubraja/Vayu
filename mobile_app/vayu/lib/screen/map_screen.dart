@@ -23,9 +23,11 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void initState() {
     super.initState();
+
+    //uncomment this for work
     _checkGps();
     _getCurrentLocation();
-    UserProvider.createTable();
+    // UserProvider.createTable();
   }
 
   Future<void> _checkGps() async {
@@ -110,9 +112,7 @@ class _MapScreenState extends State<MapScreen> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: _initialLocation,
-              initialZoom: 13.0,
-            ),
+                initialCenter: _initialLocation, initialZoom: 13.0, zoom: 17),
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
