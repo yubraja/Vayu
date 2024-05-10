@@ -4,8 +4,7 @@ import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
 import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
-import 'package:vayu/screen/ble_screen.dart';
-import 'package:vayu/screen/home_screen.dart';
+  import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/screen/map_screen.dart';
 import 'package:vayu/screen/profile_screen.dart';
 

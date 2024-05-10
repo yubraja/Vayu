@@ -134,6 +134,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.0.0"
+  flutter_blue_plus:
+    dependency: "direct main"
+    description:
+      name: flutter_blue_plus
+      sha256: abb08b5a7e44202290ff3dfc8fbb33fde7d4a82c39b20f3803a7f14ce2420aa7
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.32.5"
   flutter_bluetooth_serial:
     dependency: "direct main"
     description:
