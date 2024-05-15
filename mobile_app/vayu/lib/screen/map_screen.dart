@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:vayu/services/data_save.dart';
 import '../config/sqflite_config.dart';
 
 class MapScreen extends StatefulWidget {
@@ -79,15 +80,21 @@ class _MapScreenState extends State<MapScreen> {
 
       Position position = await Geolocator.getCurrentPosition();
 
+      
+
       setState(() {
         _initialLocation = LatLng(position.latitude, position.longitude);
         _locationPermissionGranted = true;
       });
 
+
+  DataSave dataSave=DataSave();
+  dataSave.saveData(position.latitude, position.longitude,);
       ///write into the table after getting the location
 
-      UserProvider.writeTable(
-          UserData(latitude: position.latitude, longitude: position.longitude));
+  //     UserProvider.writeTable(
+  //       UserData(latitude: 0, longitude: 1, altitude: 2, pm: 87.51, humidity: 0.8, tempInCelsius: 34)
+  // );
 
       // Move the map to the new location
       _mapController.move(_initialLocation, _mapController.zoom);
@@ -97,14 +104,15 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   void getData() async {
-    location = await UserProvider.readTable();
 
     print(location);
   }
 
   @override
   Widget build(BuildContext context) {
-    // getData();
+    final dataSave=DataSave();
+
+    getData();
 
     return Container(
       child: Stack(

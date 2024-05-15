@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:vayu/constants.dart';
-import 'package:vayu/screen/map_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:vayu/config/constant.dart';
 import 'package:vayu/widgets/profile_menu_widget';
 
 class ProfileScreen extends StatelessWidget {

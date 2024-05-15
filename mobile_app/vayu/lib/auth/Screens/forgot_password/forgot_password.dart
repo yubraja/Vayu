@@ -25,7 +25,7 @@ class ForgotPassword extends StatelessWidget {
                   const SizedBox(height: 20), // Add spacing
                   Text(
                     'Forget Password',
-                    style: Theme.of(context).primaryTextTheme.bodyText1,
+                    style: Theme.of(context).primaryTextTheme.headlineMedium,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 20), // Add spacing

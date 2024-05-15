@@ -11,7 +11,7 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Background(
-      child: SingleChildScrollView(
+      child: SingleChildScrollView( 
         child: Responsive(
           mobile: MobileLoginScreen(),
           desktop: Row(

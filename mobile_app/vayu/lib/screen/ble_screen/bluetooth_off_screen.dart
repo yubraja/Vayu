@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:vayu/config/constant.dart';
 import 'package:vayu/utils/customToast.dart';
 
 class BluetoothOffScreen extends StatelessWidget {

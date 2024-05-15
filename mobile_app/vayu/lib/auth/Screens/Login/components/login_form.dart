@@ -66,12 +66,13 @@ class LoginForm extends StatelessWidget {
               login(emailController.text, passwordController.text);
             },
             child: Text(
-              "Login".toUpperCase(),
-            ),
+                        "Login".toUpperCase(),
+                      ),
+            
+            
           ),
           TextButton(
               onPressed: () {
-
                 Navigator.pushNamed(context, '/forgot_password');
               },
               child: const Text(

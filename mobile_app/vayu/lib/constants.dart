@@ -9,7 +9,7 @@ const kPrimaryLightColor = Color(0xFFF1E6FF);
 const double defaultPadding = 16.0;
 
 class ApiConstants {
-  static String baseUrl = "http://10.0.2.2:8000";
+  static String baseUrl = "http://10.0.2.2:2610";
 }
 
 const List<Widget> widgets = [

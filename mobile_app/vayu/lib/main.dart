@@ -4,9 +4,10 @@ import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
 import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
-  import 'package:vayu/screen/home_screen.dart';
+import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/screen/map_screen.dart';
 import 'package:vayu/screen/profile_screen.dart';
+import 'package:vayu/services/data_save.dart';
 
 // import './provider/background_services.dart';
 import './constants.dart';
@@ -16,6 +17,7 @@ void main() async {
   // await initializeService();
 
   runApp(const MyApp());
+
 }
 
 class MyApp extends StatelessWidget {
@@ -30,6 +32,18 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
           primaryColor: kPrimaryColor,
           scaffoldBackgroundColor: Colors.white,
+          primaryTextTheme: const TextTheme(
+            bodyMedium: TextStyle(
+              color: kPrimaryColor,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+            titleLarge: TextStyle(
+              color: kPrimaryColor,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           elevatedButtonTheme: ElevatedButtonThemeData(
             style: ElevatedButton.styleFrom(
               elevation: 0,
