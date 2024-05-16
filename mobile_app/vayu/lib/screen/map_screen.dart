@@ -80,21 +80,22 @@ class _MapScreenState extends State<MapScreen> {
 
       Position position = await Geolocator.getCurrentPosition();
 
-      
-
       setState(() {
         _initialLocation = LatLng(position.latitude, position.longitude);
         _locationPermissionGranted = true;
       });
 
+      DataSave dataSave = DataSave();
+      dataSave.saveData(
+        position.latitude,
+        position.longitude,
+      );
 
-  DataSave dataSave=DataSave();
-  dataSave.saveData(position.latitude, position.longitude,);
       ///write into the table after getting the location
 
-  //     UserProvider.writeTable(
-  //       UserData(latitude: 0, longitude: 1, altitude: 2, pm: 87.51, humidity: 0.8, tempInCelsius: 34)
-  // );
+      //     UserProvider.writeTable(
+      //       UserData(latitude: 0, longitude: 1, altitude: 2, pm: 87.51, humidity: 0.8, tempInCelsius: 34)
+      // );
 
       // Move the map to the new location
       _mapController.move(_initialLocation, _mapController.zoom);
@@ -104,14 +105,15 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   void getData() async {
-
-    print(location);
+    List<UserData> users = await UserProvider.readTable();
+    for (var user in users) {
+      print(users);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final dataSave=DataSave();
-
+    // _getCurrentLocation();
     getData();
 
     return Container(
