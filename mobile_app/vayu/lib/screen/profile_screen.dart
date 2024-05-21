@@ -55,7 +55,7 @@ class ProfileScreen extends StatelessWidget {
                     title: 'Edit Profile', icon: Icons.edit, onPress: () {}),
                 ProfileMenuWidget(
                     title: 'Change Password',
-                    icon: Icons.insert_drive_file_outlined,
+                    icon: Icons.password,
                     onPress: () {}),
                 ProfileMenuWidget(
                     title: 'Settings', icon: Icons.settings, onPress: () {}),

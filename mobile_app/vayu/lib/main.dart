@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:vayu/auth/Screens/Login/login_screen.dart';
 import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
 import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
@@ -17,7 +18,6 @@ void main() async {
   // await initializeService();
 
   runApp(const MyApp());
-
 }
 
 class MyApp extends StatelessWidget {
@@ -31,12 +31,22 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
           primaryColor: kPrimaryColor,
-          scaffoldBackgroundColor: Colors.white,
+          scaffoldBackgroundColor: Color.fromARGB(255, 250, 249, 249),
           primaryTextTheme: const TextTheme(
             bodyMedium: TextStyle(
-              color: kPrimaryColor,
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+            ),
+            titleMedium: TextStyle(
+              color: Colors.white,
               fontSize: 20,
               fontWeight: FontWeight.bold,
+            ),
+            titleSmall: TextStyle(
+              color: Colors.black,
+              fontSize: 22,
+              fontWeight: FontWeight.w500,
             ),
             titleLarge: TextStyle(
               color: kPrimaryColor,
