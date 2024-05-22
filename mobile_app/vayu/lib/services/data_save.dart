@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:vayu/config/sqflite_config.dart';
+import 'package:latlong2/latlong.dart';
 
 class DataSave {
   Random random = Random();
@@ -9,7 +10,6 @@ class DataSave {
     double pm = random.nextInt(300).toDouble();
     double hum = random.nextInt(100).toDouble();
     double temp = random.nextInt(50).toDouble();
-
 
     UserData userData = UserData(
       latitude: lat,
@@ -25,11 +25,10 @@ class DataSave {
     print('Data saved successfully');
   }
 
-  Future<void> showData() async {
+  Future<List<LatLng>> getSavedLocations() async {
     List<UserData> users = await UserProvider.readTable();
-    for (var user in users) {
-      print(
-          'Lat: ${user.latitude}, Long: ${user.longitude}, Alt: ${user.altitude}, PM: ${user.pm}, Humidity: ${user.humidity}, Temp: ${user.tempInCelsius}, Sync: ${user.syncVal}, Time: ${user.time}');
-    }
+    List<LatLng> locations =
+        users.map((user) => LatLng(user.latitude, user.longitude)).toList();
+    return locations;
   }
 }

@@ -8,9 +8,7 @@ class DataShowing extends StatelessWidget {
 
   final String name = 'Yubraj Adhikari';
   final String location = "Balkumari";
-
   final double aqi = 40;
-
   final String msg = "Check Your Air Quality Today";
 
   @override
@@ -18,254 +16,224 @@ class DataShowing extends StatelessWidget {
     final String status = QualityDefine(aqi).keys.first;
 
     return Scaffold(
-      body: Stack(
-        children: <Widget>[
-          Column(
-            children: [
-              Container(
-                height: 220,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
+      body: SingleChildScrollView(
+        child: Stack(
+          children: <Widget>[
+            Column(
+              children: [
+                Container(
+                  height: 220,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      stops: const [
-                        0.0084,
-                        0.9565
-                      ],
-                      colors: [
-                        backgroundColor,
-                        backgroundColor,
-                      ]),
+                      stops: const [0.0084, 0.9565],
+                      colors: [backgroundColor, backgroundColor],
+                    ),
+                  ),
                 ),
-              ),
-
-              Container(
-                height: 150,
-                width: MediaQuery.of(context).size.width / 1.2,
-                decoration: BoxDecoration(
-                  color: greenColor,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.grey,
-                      blurRadius: 10,
-                      offset: Offset(0, 5),
-                    )
-                  ],
-                ),
-                child: Align(
+                Container(
+                  height: 160,
+                  width: MediaQuery.of(context).size.width / 1.2,
+                  decoration: BoxDecoration(
+                    color: greenColor,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.grey,
+                        blurRadius: 10,
+                        offset: Offset(0, 5),
+                      )
+                    ],
+                  ),
+                  child: Align(
                     alignment: Alignment.bottomCenter,
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text('Last Update at 08:50 12th Jun 2024',
                           style: Theme.of(context).primaryTextTheme.bodyMedium),
-                    )),
-              ),
-              // Container(
-              //   height: 450,
-              //   decoration: BoxDecoration(color: greenColor),
-              // )
-
-              SizedBox(
-                height: 50,
-              ),
-
-              Container(
-                height: 310,
-                width: MediaQuery.of(context).size.width / 1.1,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.grey,
-                      blurRadius: 10,
-                      offset: Offset(0, 5),
-                    )
-                  ],
+                    ),
+                  ),
                 ),
-                child: Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('Favorite',
-                              style: Theme.of(context)
-                                  .primaryTextTheme
-                                  .titleSmall),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: Color.fromARGB(255, 223, 239, 223),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: greenColor),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: const [
-                                Text(
-                                  '  See All ',
-                                  style: TextStyle(
-                                      color: greenColor, fontSize: 15),
-                                ),
-                                Icon(Icons.arrow_right_alt_outlined,
-                                    color: greenColor, size: 22),
-                              ],
-                            ),
-                          )
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          cardContainer(
-                            'Lalitpur',
-                            10,
-                          ),
-                          cardContainer(
-                            'Kathmandu',
-                            40,
-                          )
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          cardContainer(
-                            'Bhaktapur',
-                            100,
-                          ),
-                          cardContainer(
-                            'Pokhara',
-                            300,
-                          )
-                        ],
+                const SizedBox(height: 25),
+                Container(
+                  height: 310,
+                  width: MediaQuery.of(context).size.width / 1.1,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.grey,
+                        blurRadius: 10,
+                        offset: Offset(0, 5),
                       )
                     ],
                   ),
-                ),
-              ), // Container(
-            ],
-          ),
-          Positioned(
-            top: 80,
-            left: 20,
-            right: 20,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Hi $name  👋',
-                      style: Theme.of(context).primaryTextTheme.titleMedium,
-                    ),
-                    SizedBox(
-                      height: 5,
-                    ),
-                    Text(
-                      msg,
-                      style: Theme.of(context).primaryTextTheme.bodyMedium,
-                    ),
-                  ],
-                ),
-                const CircleAvatar(
-                  radius: 30,
-                  backgroundImage: AssetImage('assets/images/profile.jpg'),
-                )
-              ],
-            ),
-          ),
-          Positioned(
-            top: 150,
-            left: 20,
-            right: 20,
-            child: Center(
-              child: Column(
-                children: [
-                  Container(
-                    height: 170,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[100],
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.grey,
-                          blurRadius: 10,
-                          offset: Offset(0, 5),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Favorite',
+                                style: Theme.of(context)
+                                    .primaryTextTheme
+                                    .titleSmall),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: const Color.fromARGB(255, 223, 239, 223),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: greenColor),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: const [
+                                  Text(
+                                    '  See All ',
+                                    style: TextStyle(
+                                        color: greenColor, fontSize: 15),
+                                  ),
+                                  Icon(Icons.arrow_right_alt_outlined,
+                                      color: greenColor, size: 22),
+                                ],
+                              ),
+                            )
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            Expanded(child: cardContainer('Lalitpur', 10)),
+                            const SizedBox(width: 10),
+                            Expanded(child: cardContainer('Kathmandu', 40)),
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            Expanded(child: cardContainer('Bhaktapur', 100)),
+                            const SizedBox(width: 10),
+                            Expanded(child: cardContainer('Pokhara', 300)),
+                          ],
                         )
                       ],
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        top: 20,
+                  ),
+                ),
+              ],
+            ),
+            Positioned(
+              top: 80,
+              left: 20,
+              right: 20,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Hi $name  👋',
+                        style: Theme.of(context).primaryTextTheme.titleMedium,
                       ),
-                      child: Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Padding(
-                                padding:
-                                    const EdgeInsets.only(left: 12, right: 12),
-                                child: Column(
+                      const SizedBox(height: 5),
+                      Text(
+                        msg,
+                        style: Theme.of(context).primaryTextTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                  const CircleAvatar(
+                    radius: 30,
+                    backgroundImage: AssetImage('assets/images/profile.jpg'),
+                  )
+                ],
+              ),
+            ),
+            Positioned(
+              top: 150,
+              left: 20,
+              right: 20,
+              child: Center(
+                child: Column(
+                  children: [
+                    Container(
+                      height: 190,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.grey,
+                            blurRadius: 10,
+                            offset: Offset(0, 5),
+                          )
+                        ],
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          top: 20,
+                          left: 18,
+                          right: 18,
+                          bottom: 10,
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Icon(
+                                        const Icon(
                                           Icons.location_on_outlined,
                                           color: Colors.grey,
                                         ),
                                         Text(
                                           location,
-                                          style: TextStyle(
+                                          style: const TextStyle(
                                               fontSize: 18, color: Colors.grey),
                                         ),
                                       ],
                                     ),
                                     Text(
                                       status,
-                                      style: TextStyle(
+                                      style: const TextStyle(
                                         fontSize: 22,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                              Row(
-                                children: [
-                                  progressCircle(aqi),
-                                  SizedBox(
-                                    width: 15,
-                                  ),
-                                  progressCircle(aqi),
-                                ],
-                              ),
-                              IconButton(
-                                icon: const Icon(
-                                  size: 22,
-                                  Icons.info_outlined,
-                                  color: Colors.grey,
+                                Row(
+                                  children: [
+                                    progressCircle(aqi),
+                                    const SizedBox(width: 15),
+                                    progressCircle(aqi),
+                                  ],
                                 ),
-                                onPressed: () {},
-                              )
-                            ],
-                          ),
-                          const SizedBox(
-                            height: 10,
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 10, right: 10),
-                            child: Row(
+                                IconButton(
+                                  icon: const Icon(
+                                    size: 22,
+                                    Icons.info_outlined,
+                                    color: Colors.grey,
+                                  ),
+                                  onPressed: () {},
+                                )
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 const Text(
@@ -283,23 +251,64 @@ class DataShowing extends StatelessWidget {
                                 )
                               ],
                             ),
-                          )
-                        ],
+                            const Padding(
+                              padding: EdgeInsets.only(left: 0, right: 0),
+                              child: Divider(
+                                color: Colors.grey,
+                                thickness: 1,
+                              ),
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                iconVal(
+                                    icon: Icons.thermostat_outlined,
+                                    value: '25°C'),
+                                iconVal(
+                                    icon: Icons.water_drop_outlined,
+                                    value: '50%'),
+                                iconVal(
+                                    icon: Icons.wb_sunny_outlined,
+                                    value: 'Sunny')
+                              ],
+                            )
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+
+  Row iconVal({required IconData icon, required String value}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          icon,
+          color: const Color.fromARGB(180, 0, 0, 0),
+          size: 21,
+        ),
+        Text(
+          ' $value',
+          style: const TextStyle(
+            fontSize: 15,
+            color: Color.fromARGB(180, 0, 0, 0),
+          ),
+        ),
+      ],
     );
   }
 
   Stack progressCircle(double progressValue) {
     final Color color = QualityDefine(aqi).values.first;
-
     double percentage = aqi / 300;
 
     return Stack(
@@ -316,27 +325,27 @@ class DataShowing extends StatelessWidget {
           ),
         ),
         Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               '$progressValue',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            Text('PM2.5', style: TextStyle(fontSize: 9)),
+            const Text('PM2.5', style: TextStyle(fontSize: 9)),
           ],
         ),
       ],
     );
   }
-}
 
-Container cardContainer(String location, double aqi) {
-  final String status = QualityDefine(aqi).keys.first;
-  final Color color = QualityDefine(aqi).values.first;
+  Container cardContainer(String location, double aqi) {
+    final String status = QualityDefine(aqi).keys.first;
+    final Color color = QualityDefine(aqi).values.first;
 
-  return Container(
+    return Container(
       height: 110,
       width: 160,
       decoration: BoxDecoration(
@@ -351,41 +360,42 @@ Container cardContainer(String location, double aqi) {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.only(left: 20, right: 10, top: 10),
+        padding: const EdgeInsets.only(left: 10, right: 10, top: 10),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-                width: 80,
-                height: 30,
-                decoration: BoxDecoration(
-                    color: color.withOpacity(0.5),
-                    borderRadius: BorderRadius.circular(10)),
-                child: Row(
-                  children: [
-                    Text(
-                      ' ' + aqi.toString(),
-                      style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white),
-                    ),
-                    Text(
-                      '  AQI',
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white),
-                    ),
-                  ],
-                )),
-            SizedBox(
-              height: 10,
+              width: 87,
+              height: 30,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.white),
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    ' $aqi',
+                    style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white),
+                  ),
+                  const Text(
+                    ' PM2.5',
+                    style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white),
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(height: 10),
             Text(
               status,
-              style: TextStyle(
+              style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Colors.white),
@@ -393,14 +403,20 @@ Container cardContainer(String location, double aqi) {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Icon(Icons.location_on_outlined, color: Colors.white, size: 15),
-                Text(
-                  ' ' + location,
-                  style: TextStyle(fontSize: 16, color: Colors.white),
+                const Icon(Icons.location_on_outlined,
+                    color: Colors.white, size: 15),
+                Flexible(
+                  child: Text(
+                    ' $location',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 16, color: Colors.white),
+                  ),
                 ),
               ],
             ),
           ],
         ),
-      ));
+      ),
+    );
+  }
 }

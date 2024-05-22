@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
@@ -15,20 +16,22 @@ class MapScreen extends StatefulWidget {
 class _MapScreenState extends State<MapScreen> {
   LatLng _initialLocation = LatLng(27.7172, 85.3240);
   MapController _mapController = MapController();
-
-  // ignore: unused_field
   bool _locationPermissionGranted = false;
-
-  List<LatLng> location = [];
+  List<LatLng> _routeLocations = [];
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-
-    //uncomment this for work
     _checkGps();
     _getCurrentLocation();
-    // UserProvider.createTable();
+    _startPeriodicLocationUpdates();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   Future<void> _checkGps() async {
@@ -54,7 +57,6 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
-//provides location permission
   Future<void> _getCurrentLocation() async {
     try {
       bool serviceEnabled;
@@ -85,20 +87,12 @@ class _MapScreenState extends State<MapScreen> {
         _locationPermissionGranted = true;
       });
 
+      // Save current location data
+      DataSave dataSave = DataSave();
+      await dataSave.saveData(position.latitude, position.longitude);
 
-
-//unlike the previous version, this version will save the data in the database 
-      // DataSave dataSave = DataSave();
-      // dataSave.saveData(
-      //   position.latitude,
-      //   position.longitude,
-      // );
-
-      ///write into the table after getting the location
-
-      //     UserProvider.writeTable(
-      //       UserData(latitude: 0, longitude: 1, altitude: 2, pm: 87.51, humidity: 0.8, tempInCelsius: 34)
-      // );
+      // Fetch route data to update the map
+      _fetchRouteData();
 
       // Move the map to the new location
       _mapController.move(_initialLocation, _mapController.zoom);
@@ -107,25 +101,31 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
-  void getData() async {
-    List<UserData> users = await UserProvider.readTable();
-    for (var user in users) {
-      print(users);
-    }
+  Future<void> _fetchRouteData() async {
+    DataSave dataSave = DataSave();
+    List<LatLng> locations = await dataSave.getSavedLocations();
+    setState(() {
+      _routeLocations = locations;
+    });
+  }
+
+  void _startPeriodicLocationUpdates() {
+    _timer = Timer.periodic(Duration(seconds: 30), (timer) async {
+      await _getCurrentLocation();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    // _getCurrentLocation();
-    getData();
-
     return Container(
       child: Stack(
         children: [
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-                initialCenter: _initialLocation, initialZoom: 13.0, zoom: 17),
+              initialCenter: _initialLocation,
+              initialZoom: 13.0,
+            ),
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -139,7 +139,7 @@ class _MapScreenState extends State<MapScreen> {
                     height: 80,
                     child: const Icon(Icons.location_pin),
                   ),
-                  ...location.map(
+                  ..._routeLocations.map(
                     (element) => Marker(
                       point: element,
                       width: 80,
@@ -152,17 +152,14 @@ class _MapScreenState extends State<MapScreen> {
                   ),
                 ],
               ),
-              //adding circle to the map
-              CircleLayer(
-                circles: [
-                  CircleMarker(
-                    point: const LatLng(26.8065, 87.2846), // center of 't Gooi
-                    radius: 1000,
-                    useRadiusInMeter: true,
-                    color: Colors.red.withOpacity(0.1),
-                    borderColor: Colors.red.withOpacity(0.7),
-                    borderStrokeWidth: 2,
-                  )
+              // Adding polyline to the map
+              PolylineLayer(
+                polylines: [
+                  Polyline(
+                    points: _routeLocations,
+                    strokeWidth: 4.0,
+                    color: Colors.blue,
+                  ),
                 ],
               ),
             ],
