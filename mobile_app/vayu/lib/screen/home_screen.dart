@@ -31,8 +31,8 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Map',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.route_outlined),
-            label: 'Routes',
+            icon: Icon(Icons.data_saver_off_rounded),
+            label: 'Air Qualtiy',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.article_outlined),

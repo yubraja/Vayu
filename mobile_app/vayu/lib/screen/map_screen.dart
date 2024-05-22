@@ -85,11 +85,14 @@ class _MapScreenState extends State<MapScreen> {
         _locationPermissionGranted = true;
       });
 
-      DataSave dataSave = DataSave();
-      dataSave.saveData(
-        position.latitude,
-        position.longitude,
-      );
+
+
+//unlike the previous version, this version will save the data in the database 
+      // DataSave dataSave = DataSave();
+      // dataSave.saveData(
+      //   position.latitude,
+      //   position.longitude,
+      // );
 
       ///write into the table after getting the location
 

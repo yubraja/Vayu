@@ -1,0 +1,406 @@
+import 'package:flutter/material.dart';
+import 'package:vayu/config/constant.dart';
+import 'package:vayu/constants.dart';
+import 'package:vayu/utils/value.dart';
+
+class DataShowing extends StatelessWidget {
+  const DataShowing({super.key});
+
+  final String name = 'Yubraj Adhikari';
+  final String location = "Balkumari";
+
+  final double aqi = 40;
+
+  final String msg = "Check Your Air Quality Today";
+
+  @override
+  Widget build(BuildContext context) {
+    final String status = QualityDefine(aqi).keys.first;
+
+    return Scaffold(
+      body: Stack(
+        children: <Widget>[
+          Column(
+            children: [
+              Container(
+                height: 220,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      stops: const [
+                        0.0084,
+                        0.9565
+                      ],
+                      colors: [
+                        backgroundColor,
+                        backgroundColor,
+                      ]),
+                ),
+              ),
+
+              Container(
+                height: 150,
+                width: MediaQuery.of(context).size.width / 1.2,
+                decoration: BoxDecoration(
+                  color: greenColor,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.grey,
+                      blurRadius: 10,
+                      offset: Offset(0, 5),
+                    )
+                  ],
+                ),
+                child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text('Last Update at 08:50 12th Jun 2024',
+                          style: Theme.of(context).primaryTextTheme.bodyMedium),
+                    )),
+              ),
+              // Container(
+              //   height: 450,
+              //   decoration: BoxDecoration(color: greenColor),
+              // )
+
+              SizedBox(
+                height: 50,
+              ),
+
+              Container(
+                height: 310,
+                width: MediaQuery.of(context).size.width / 1.1,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.grey,
+                      blurRadius: 10,
+                      offset: Offset(0, 5),
+                    )
+                  ],
+                ),
+                child: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Favorite',
+                              style: Theme.of(context)
+                                  .primaryTextTheme
+                                  .titleSmall),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Color.fromARGB(255, 223, 239, 223),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: greenColor),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: const [
+                                Text(
+                                  '  See All ',
+                                  style: TextStyle(
+                                      color: greenColor, fontSize: 15),
+                                ),
+                                Icon(Icons.arrow_right_alt_outlined,
+                                    color: greenColor, size: 22),
+                              ],
+                            ),
+                          )
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          cardContainer(
+                            'Lalitpur',
+                            10,
+                          ),
+                          cardContainer(
+                            'Kathmandu',
+                            40,
+                          )
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          cardContainer(
+                            'Bhaktapur',
+                            100,
+                          ),
+                          cardContainer(
+                            'Pokhara',
+                            300,
+                          )
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+              ), // Container(
+            ],
+          ),
+          Positioned(
+            top: 80,
+            left: 20,
+            right: 20,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Hi $name  👋',
+                      style: Theme.of(context).primaryTextTheme.titleMedium,
+                    ),
+                    SizedBox(
+                      height: 5,
+                    ),
+                    Text(
+                      msg,
+                      style: Theme.of(context).primaryTextTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+                const CircleAvatar(
+                  radius: 30,
+                  backgroundImage: AssetImage('assets/images/profile.jpg'),
+                )
+              ],
+            ),
+          ),
+          Positioned(
+            top: 150,
+            left: 20,
+            right: 20,
+            child: Center(
+              child: Column(
+                children: [
+                  Container(
+                    height: 170,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.grey,
+                          blurRadius: 10,
+                          offset: Offset(0, 5),
+                        )
+                      ],
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        top: 20,
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Padding(
+                                padding:
+                                    const EdgeInsets.only(left: 12, right: 12),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Icon(
+                                          Icons.location_on_outlined,
+                                          color: Colors.grey,
+                                        ),
+                                        Text(
+                                          location,
+                                          style: TextStyle(
+                                              fontSize: 18, color: Colors.grey),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      status,
+                                      style: TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  progressCircle(aqi),
+                                  SizedBox(
+                                    width: 15,
+                                  ),
+                                  progressCircle(aqi),
+                                ],
+                              ),
+                              IconButton(
+                                icon: const Icon(
+                                  size: 22,
+                                  Icons.info_outlined,
+                                  color: Colors.grey,
+                                ),
+                                onPressed: () {},
+                              )
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 10, right: 10),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Click the bell icon to get notification',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.notification_add_outlined,
+                                    color: Colors.red,
+                                  ),
+                                  onPressed: () {},
+                                )
+                              ],
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Stack progressCircle(double progressValue) {
+    final Color color = QualityDefine(aqi).values.first;
+
+    double percentage = aqi / 300;
+
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox(
+          height: 60,
+          width: 60,
+          child: CircularProgressIndicator(
+            backgroundColor: Colors.grey[300],
+            strokeWidth: 8,
+            value: percentage,
+            valueColor: AlwaysStoppedAnimation<Color>(color),
+          ),
+        ),
+        Column(
+          children: [
+            Text(
+              '$progressValue',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text('PM2.5', style: TextStyle(fontSize: 9)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+Container cardContainer(String location, double aqi) {
+  final String status = QualityDefine(aqi).keys.first;
+  final Color color = QualityDefine(aqi).values.first;
+
+  return Container(
+      height: 110,
+      width: 160,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.grey,
+            blurRadius: 10,
+            offset: Offset(0, 5),
+          )
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 20, right: 10, top: 10),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+                width: 80,
+                height: 30,
+                decoration: BoxDecoration(
+                    color: color.withOpacity(0.5),
+                    borderRadius: BorderRadius.circular(10)),
+                child: Row(
+                  children: [
+                    Text(
+                      ' ' + aqi.toString(),
+                      style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white),
+                    ),
+                    Text(
+                      '  AQI',
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white),
+                    ),
+                  ],
+                )),
+            SizedBox(
+              height: 10,
+            ),
+            Text(
+              status,
+              style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Icon(Icons.location_on_outlined, color: Colors.white, size: 15),
+                Text(
+                  ' ' + location,
+                  style: TextStyle(fontSize: 16, color: Colors.white),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ));
+}
