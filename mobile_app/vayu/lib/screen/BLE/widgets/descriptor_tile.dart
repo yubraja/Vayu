@@ -3,8 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:vayu/utils/customToast.dart';
 
+import "../utils/snackbar.dart";
 
 class DescriptorTile extends StatefulWidget {
   final BluetoothDescriptor descriptor;
@@ -47,18 +47,19 @@ class _DescriptorTileState extends State<DescriptorTile> {
   Future onReadPressed() async {
     try {
       await d.read();
-      CustomToast.showSuccessMsg("Descriptor Read : Success");
+      Snackbar.show(ABC.c, "Descriptor Read : Success", success: true);
     } catch (e) {
-      CustomToast.showErrorMsg("Descriptor Read Error: $e");
+      Snackbar.show(ABC.c, prettyException("Descriptor Read Error:", e), success: false);
     }
   }
 
   Future onWritePressed() async {
     try {
       await d.write(_getRandomBytes());
-      CustomToast.showSuccessMsg("Descriptor Write: Success");
+      Snackbar.show(ABC.c, "Descriptor Write : Success", success: true);
     } catch (e) {
-      CustomToast.showErrorMsg("Descriptor Write Error: $e");}
+      Snackbar.show(ABC.c, prettyException("Descriptor Write Error:", e), success: false);
+    }
   }
 
   Widget buildUuid(BuildContext context) {

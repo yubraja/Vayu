@@ -10,6 +10,7 @@ class DataSave {
     double pm = random.nextInt(300).toDouble();
     double hum = random.nextInt(100).toDouble();
     double temp = random.nextInt(50).toDouble();
+    
 
     UserData userData = UserData(
       latitude: lat,
@@ -31,4 +32,13 @@ class DataSave {
         users.map((user) => LatLng(user.latitude, user.longitude)).toList();
     return locations;
   }
+
+
+  Future<List<double>> getSavedData() async {
+    List<UserData> users = await UserProvider.readTable();
+    List<double> data = users.map((user) => user.pm).toList();
+    return data;
+  }
+
+
 }

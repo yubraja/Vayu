@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:vayu/auth/Screens/Login/login_screen.dart';
 import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
 import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
@@ -14,6 +15,8 @@ import './constants.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+    FlutterBluePlus.setLogLevel(LogLevel.verbose, color: true);
+
   // await initializeService();
 
   runApp(const MyApp());

@@ -57,14 +57,13 @@ class _ScanResultTileState extends State<ScanResultTile> {
   }
 
   Widget _buildTitle(BuildContext context) {
-    print(widget.result.device.toString());
     if (widget.result.device.platformName.isNotEmpty) {
       return Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            widget.result.device.toString(),
+            widget.result.device.platformName,
             overflow: TextOverflow.ellipsis,
           ),
           Text(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:vayu/screen/data_screen.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:vayu/screen/BLE/ble_screen.dart';
+// import 'package:vayu/screen/data_screen.dart';
 import 'package:vayu/screen/map_screen.dart';
 import 'package:vayu/screen/profile_screen.dart';
 
@@ -25,6 +27,8 @@ class ApiConstants {
 const List<Widget> widgets = [
   MapScreen(),
   DataShowing(),
-  DataScreen(),
+  // DataScreen(),
+
+  FlutterBlueApp(),
   ProfileScreen(),
 ];

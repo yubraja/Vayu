@@ -3,8 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:vayu/utils/customToast.dart';
 
+import "../utils/snackbar.dart";
 
 import "descriptor_tile.dart";
 
@@ -50,21 +50,21 @@ class _CharacteristicTileState extends State<CharacteristicTile> {
   Future onReadPressed() async {
     try {
       await c.read();
-      CustomToast.showSuccessMsg("Read: Success");
+      Snackbar.show(ABC.c, "Read: Success", success: true);
     } catch (e) {
-      CustomToast.showErrorMsg("Read Error: $e");
+      Snackbar.show(ABC.c, prettyException("Read Error:", e), success: false);
     }
   }
 
   Future onWritePressed() async {
     try {
       await c.write(_getRandomBytes(), withoutResponse: c.properties.writeWithoutResponse);
-      CustomToast.showSuccessMsg("Write: Success");
+      Snackbar.show(ABC.c, "Write: Success", success: true);
       if (c.properties.read) {
         await c.read();
       }
     } catch (e) {
-      CustomToast.showErrorMsg("Write Error: $e");
+      Snackbar.show(ABC.c, prettyException("Write Error:", e), success: false);
     }
   }
 
@@ -72,7 +72,7 @@ class _CharacteristicTileState extends State<CharacteristicTile> {
     try {
       String op = c.isNotifying == false ? "Subscribe" : "Unubscribe";
       await c.setNotifyValue(c.isNotifying == false);
-      CustomToast.showSuccessMsg("$op: Success");
+      Snackbar.show(ABC.c, "$op : Success", success: true);
       if (c.properties.read) {
         await c.read();
       }
@@ -80,7 +80,8 @@ class _CharacteristicTileState extends State<CharacteristicTile> {
         setState(() {});
       }
     } catch (e) {
-      CustomToast.showErrorMsg("Subscribe Error: $e");}
+      Snackbar.show(ABC.c, prettyException("Subscribe Error:", e), success: false);
+    }
   }
 
   Widget buildUuid(BuildContext context) {

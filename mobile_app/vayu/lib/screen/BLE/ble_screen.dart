@@ -1,22 +1,19 @@
-// Copyright 2017-2023, Charles Weinberger & Paul DeMarco.
-// All rights reserved. Use of this source code is governed by a
-// BSD-style license that can be found in the LICENSE file.
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:vayu/screen/ble_screen/bluetooth_off_screen.dart';
-import 'package:vayu/screen/scan_screen.dart';
+import 'package:vayu/constants.dart';
+import 'package:vayu/screen/BLE/screens/bluetooth_off_screen.dart';
+import 'package:vayu/screen/BLE/screens/scan_screen.dart';
 
-class DataScreen extends StatefulWidget {
-  const DataScreen({Key? key}) : super(key: key);
+class FlutterBlueApp extends StatefulWidget {
+  const FlutterBlueApp({Key? key}) : super(key: key);
 
   @override
-  State<DataScreen> createState() => _DataScreenState();
+  State<FlutterBlueApp> createState() => _FlutterBlueAppState();
 }
 
-class _DataScreenState extends State<DataScreen> {
+class _FlutterBlueAppState extends State<FlutterBlueApp> {
   BluetoothAdapterState _adapterState = BluetoothAdapterState.unknown;
 
   late StreamSubscription<BluetoothAdapterState> _adapterStateStateSubscription;
@@ -45,7 +42,12 @@ class _DataScreenState extends State<DataScreen> {
         ? const ScanScreen()
         : BluetoothOffScreen(adapterState: _adapterState);
 
-    return screen;
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      color: kPrimaryColor,
+      home: screen,
+      navigatorObservers: [BluetoothAdapterStateObserver()],
+    );
   }
 }
 

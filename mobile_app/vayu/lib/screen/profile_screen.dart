@@ -40,8 +40,7 @@ class ProfileScreen extends StatelessWidget {
                   height: 20,
                 ),
                 SizedBox(
-                    width: 120,
-                    height: 45,
+                    width: 130,
                     child: ElevatedButton(
                         onPressed: () => {},
                         child: Text(

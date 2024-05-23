@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:vayu/screen/ble_screen/device_screen.dart';
-import 'package:vayu/utils/customToast.dart';
-import 'package:vayu/widgets/ble_widgets/scan_result_tile.dart';
-import 'package:vayu/widgets/ble_widgets/system_device_tile.dart';
 
-
+import 'device_screen.dart';
+import '../utils/snackbar.dart';
+import '../widgets/system_device_tile.dart';
+import '../widgets/scan_result_tile.dart';
+import '../utils/extra.dart';
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({Key? key}) : super(key: key);
@@ -33,7 +33,7 @@ class _ScanScreenState extends State<ScanScreen> {
         setState(() {});
       }
     }, onError: (e) {
-      CustomToast.showErrorMsg("Scan Error: $e");
+      Snackbar.show(ABC.b, prettyException("Scan Error:", e), success: false);
     });
 
     _isScanningSubscription = FlutterBluePlus.isScanning.listen((state) {
@@ -55,12 +55,12 @@ class _ScanScreenState extends State<ScanScreen> {
     try {
       _systemDevices = await FlutterBluePlus.systemDevices;
     } catch (e) {
-      CustomToast.showErrorMsg("System Devices Error: $e");
+      Snackbar.show(ABC.b, prettyException("System Devices Error:", e), success: false);
     }
     try {
       await FlutterBluePlus.startScan(timeout: const Duration(seconds: 15));
     } catch (e) {
-      CustomToast.showErrorMsg("Start Scan Error: $e");
+      Snackbar.show(ABC.b, prettyException("Start Scan Error:", e), success: false);
     }
     if (mounted) {
       setState(() {});
@@ -71,17 +71,16 @@ class _ScanScreenState extends State<ScanScreen> {
     try {
       FlutterBluePlus.stopScan();
     } catch (e) {
-      CustomToast.showErrorMsg("Stop Scan Error: $e");
+      Snackbar.show(ABC.b, prettyException("Stop Scan Error:", e), success: false);
     }
   }
 
   void onConnectPressed(BluetoothDevice device) {
-    device.connect().catchError((e) {
-      CustomToast.showErrorMsg("Connect Error: $e");
+    device.connectAndUpdateStream().catchError((e) {
+      Snackbar.show(ABC.c, prettyException("Connect Error:", e), success: false);
     });
     MaterialPageRoute route = MaterialPageRoute(
-        builder: (context) => DeviceScreen(device: device),
-        settings: RouteSettings(name: '/DeviceScreen'));
+        builder: (context) => DeviceScreen(device: device), settings: RouteSettings(name: '/DeviceScreen'));
     Navigator.of(context).push(route);
   }
 
@@ -103,8 +102,7 @@ class _ScanScreenState extends State<ScanScreen> {
         backgroundColor: Colors.red,
       );
     } else {
-      return FloatingActionButton(
-          child: const Text("SCAN"), onPressed: onScanPressed);
+      return FloatingActionButton(child: const Text("SCAN"), onPressed: onScanPressed);
     }
   }
 
@@ -139,6 +137,7 @@ class _ScanScreenState extends State<ScanScreen> {
   @override
   Widget build(BuildContext context) {
     return ScaffoldMessenger(
+      key: Snackbar.snackBarKeyB,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Find Devices'),

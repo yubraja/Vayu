@@ -4,7 +4,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vayu/services/data_save.dart';
-import '../config/sqflite_config.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({Key? key}) : super(key: key);
@@ -25,7 +24,7 @@ class _MapScreenState extends State<MapScreen> {
     super.initState();
     _checkGps();
     _getCurrentLocation();
-    _startPeriodicLocationUpdates();
+    // _startPeriodicLocationUpdates();
   }
 
   @override
@@ -109,11 +108,11 @@ class _MapScreenState extends State<MapScreen> {
     });
   }
 
-  void _startPeriodicLocationUpdates() {
-    _timer = Timer.periodic(Duration(seconds: 30), (timer) async {
-      await _getCurrentLocation();
-    });
-  }
+  // void _startPeriodicLocationUpdates() {
+  //   _timer = Timer.periodic(Duration(seconds: 30), (timer) async {
+  //     await _getCurrentLocation();
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +123,7 @@ class _MapScreenState extends State<MapScreen> {
             mapController: _mapController,
             options: MapOptions(
               initialCenter: _initialLocation,
-              initialZoom: 13.0,
+              initialZoom: 20.0,
             ),
             children: [
               TileLayer(
@@ -139,27 +138,29 @@ class _MapScreenState extends State<MapScreen> {
                     height: 80,
                     child: const Icon(Icons.location_pin),
                   ),
-                  ..._routeLocations.map(
-                    (element) => Marker(
-                      point: element,
-                      width: 80,
-                      height: 80,
-                      child: const Icon(
-                        Icons.location_pin,
-                        color: Colors.red,
-                      ),
-                    ),
-                  ),
+
+                  //adding markers for each location in the route
+                  // ..._routeLocations.map(
+                  //   (element) => Marker(
+                  //     point: element,
+                  //     width: 80,
+                  //     height: 80,
+                  //     child: const Icon(
+                  //       Icons.location_pin,
+                  //       color: Colors.red,
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
               // Adding polyline to the map
               PolylineLayer(
                 polylines: [
                   Polyline(
-                    points: _routeLocations,
-                    strokeWidth: 4.0,
-                    color: Colors.blue,
-                  ),
+                      points: _routeLocations,
+                      strokeWidth: 4.0,
+                      color: Colors.blue,
+                      isDotted: true),
                 ],
               ),
             ],

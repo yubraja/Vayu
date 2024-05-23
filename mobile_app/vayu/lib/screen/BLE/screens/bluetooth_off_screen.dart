@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:vayu/utils/customToast.dart';
+import 'package:vayu/constants.dart';
+
+import '../utils/snackbar.dart';
 
 class BluetoothOffScreen extends StatelessWidget {
   const BluetoothOffScreen({Key? key, this.adapterState}) : super(key: key);
@@ -10,10 +12,10 @@ class BluetoothOffScreen extends StatelessWidget {
   final BluetoothAdapterState? adapterState;
 
   Widget buildBluetoothOffIcon(BuildContext context) {
-    return Icon(
+    return const Icon(
       Icons.bluetooth_disabled,
-      size: 180.0,
-      color: Colors.purple,
+      size: 200.0,
+      color: Colors.white54,
     );
   }
 
@@ -39,7 +41,8 @@ class BluetoothOffScreen extends StatelessWidget {
               await FlutterBluePlus.turnOn();
             }
           } catch (e) {
-            CustomToast.showErrorMsg(e.toString());
+            Snackbar.show(ABC.a, prettyException("Error Turning On:", e),
+                success: false);
           }
         },
       ),
@@ -49,7 +52,9 @@ class BluetoothOffScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScaffoldMessenger(
+      key: Snackbar.snackBarKeyA,
       child: Scaffold(
+        backgroundColor: kPrimaryColor  ,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,

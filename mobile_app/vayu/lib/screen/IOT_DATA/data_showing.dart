@@ -34,7 +34,7 @@ class DataShowing extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  height: 160,
+                  height: 140,
                   width: MediaQuery.of(context).size.width / 1.2,
                   decoration: BoxDecoration(
                     color: greenColor,
@@ -89,10 +89,10 @@ class DataShowing extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(color: greenColor),
                               ),
-                              child: Row(
+                              child: const Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceEvenly,
-                                children: const [
+                                children: [
                                   Text(
                                     '  See All ',
                                     style: TextStyle(
@@ -128,7 +128,7 @@ class DataShowing extends StatelessWidget {
               ],
             ),
             Positioned(
-              top: 80,
+              top: 40,
               left: 20,
               right: 20,
               child: Row(
@@ -157,7 +157,7 @@ class DataShowing extends StatelessWidget {
               ),
             ),
             Positioned(
-              top: 150,
+              top: 130,
               left: 20,
               right: 20,
               child: Center(
@@ -179,8 +179,7 @@ class DataShowing extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.only(
                           top: 20,
-                          left: 18,
-                          right: 18,
+                          left: 16,
                           bottom: 10,
                         ),
                         child: Column(
@@ -189,7 +188,7 @@ class DataShowing extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
                                     Row(
                                       mainAxisAlignment:
@@ -202,14 +201,14 @@ class DataShowing extends StatelessWidget {
                                         Text(
                                           location,
                                           style: const TextStyle(
-                                              fontSize: 18, color: Colors.grey),
+                                              fontSize: 14, color: Colors.grey),
                                         ),
                                       ],
                                     ),
                                     Text(
                                       status,
                                       style: const TextStyle(
-                                        fontSize: 22,
+                                        fontSize: 18,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -224,7 +223,7 @@ class DataShowing extends StatelessWidget {
                                 ),
                                 IconButton(
                                   icon: const Icon(
-                                    size: 22,
+                                    size: 18,
                                     Icons.info_outlined,
                                     color: Colors.grey,
                                   ),
@@ -239,8 +238,8 @@ class DataShowing extends StatelessWidget {
                                 const Text(
                                   'Click the bell icon to get notification',
                                   style: TextStyle(
-                                    fontSize: 15,
-                                  ),
+                                      fontSize: 12,
+                                      overflow: TextOverflow.ellipsis),
                                 ),
                                 IconButton(
                                   icon: const Icon(
@@ -315,8 +314,8 @@ class DataShowing extends StatelessWidget {
       alignment: Alignment.center,
       children: [
         SizedBox(
-          height: 60,
-          width: 60,
+          height: 55,
+          width: 55,
           child: CircularProgressIndicator(
             backgroundColor: Colors.grey[300],
             strokeWidth: 8,
@@ -378,14 +377,15 @@ class DataShowing extends StatelessWidget {
                   Text(
                     ' $aqi',
                     style: const TextStyle(
-                        fontSize: 16,
+                        overflow: TextOverflow.ellipsis,
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: Colors.white),
                   ),
                   const Text(
                     ' PM2.5',
                     style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 8,
                         fontWeight: FontWeight.bold,
                         color: Colors.white),
                   ),
@@ -396,7 +396,7 @@ class DataShowing extends StatelessWidget {
             Text(
               status,
               style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.white),
             ),
@@ -409,7 +409,7 @@ class DataShowing extends StatelessWidget {
                   child: Text(
                     ' $location',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 16, color: Colors.white),
+                    style: const TextStyle(fontSize: 14, color: Colors.white),
                   ),
                 ),
               ],
