@@ -1,92 +1,102 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vayu/auth/Screens/Login/bloc/login_event.dart';
+
 import 'package:vayu/provider/authService.dart';
 import 'package:vayu/utils/customToast.dart';
-
 import '../../../components/already_have_an_account_acheck.dart';
 import '../../../../constants.dart';
-import '../../Signup/signup_screen.dart';
+import '../bloc/login_bloc.dart';
+import '../bloc/login_state.dart';
 
 class LoginForm extends StatelessWidget {
-  const LoginForm({
-    Key? key,
-  }) : super(key: key);
-
-  void login(String email, String password) async {
-    // Replace this with your actual authentication logic
-
-    print(email);
-    print(password);
-    final val = await AuthService().login(email, password);
-
-    if (val) {
-      CustomToast.showSuccessMsg('Login successful');
-    } else {
-      CustomToast.showErrorMsg('Login failed');
-    }
-  }
+  const LoginForm({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     final TextEditingController emailController = TextEditingController();
     final TextEditingController passwordController = TextEditingController();
-    return Form(
-      child: Column(
-        children: [
-          TextFormField(
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            cursorColor: kPrimaryColor,
-            onSaved: (email) {},
-            decoration: const InputDecoration(
-              hintText: "Your email",
-              prefixIcon: Padding(
-                padding: EdgeInsets.all(defaultPadding),
-                child: Icon(Icons.person),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: defaultPadding),
-            child: TextFormField(
-              textInputAction: TextInputAction.done,
-              obscureText: true,
-              cursorColor: kPrimaryColor,
-              decoration: const InputDecoration(
-                hintText: "Your password",
-                prefixIcon: Padding(
-                  padding: EdgeInsets.all(defaultPadding),
-                  child: Icon(Icons.lock),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: defaultPadding),
-          ElevatedButton(
-            onPressed: () {
-              login(emailController.text, passwordController.text);
-            },
-            child: Text(
-                        "Login".toUpperCase(),
+
+    return BlocProvider(
+      create: (context) => LoginBloc(),
+      child: BlocListener<LoginBloc, LoginState>(
+        listener: (context, state) {
+          if (state is LoginSuccess) {
+            // Navigate to the home screen or another screen
+            Navigator.pushNamed(context, '/home');
+          } else if (state is LoginFailure) {
+            CustomToast.showErrorMsg(state.error);
+          }
+        },
+        child: BlocBuilder<LoginBloc, LoginState>(
+          builder: (context, state) {
+            return Form(
+              child: Column(
+                children: [
+                  TextFormField(
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    cursorColor: kPrimaryColor,
+                    controller: emailController,
+                    onSaved: (email) {},
+                    decoration: const InputDecoration(
+                      hintText: "Your email",
+                      prefixIcon: Padding(
+                        padding: EdgeInsets.all(defaultPadding),
+                        child: Icon(Icons.person),
                       ),
-            
-            
-          ),
-          TextButton(
-              onPressed: () {
-                Navigator.pushNamed(context, '/forgot_password');
-              },
-              child: const Text(
-                'Forgot Password?',
-                style: TextStyle(
-                    color: kPrimaryColor, fontWeight: FontWeight.bold),
-              )),
-          const SizedBox(height: defaultPadding),
-          AlreadyHaveAnAccountCheck(
-            press: () {
-              Navigator.pushNamed(context, '/signup');
-            },
-          ),
-        ],
+                    ),
+                  ),
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(vertical: defaultPadding),
+                    child: TextFormField(
+                      textInputAction: TextInputAction.done,
+                      obscureText: true,
+                      cursorColor: kPrimaryColor,
+                      controller: passwordController,
+                      decoration: const InputDecoration(
+                        hintText: "Your password",
+                        prefixIcon: Padding(
+                          padding: EdgeInsets.all(defaultPadding),
+                          child: Icon(Icons.lock),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: defaultPadding),
+                  state is LoginLoading
+                      ? CircularProgressIndicator()
+                      : ElevatedButton(
+                          onPressed: () {
+                            context.read<LoginBloc>().add(LoginSubmitted(
+                                  email: emailController.text,
+                                  password: passwordController.text,
+                                ));
+                          },
+                          child: Text("Login".toUpperCase()),
+                        ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/forgot_password');
+                    },
+                    child: const Text(
+                      'Forgot Password?',
+                      style: TextStyle(
+                          color: kPrimaryColor, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  const SizedBox(height: defaultPadding),
+                  AlreadyHaveAnAccountCheck(
+                    press: () {
+                      Navigator.pushNamed(context, '/signup');
+                    },
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

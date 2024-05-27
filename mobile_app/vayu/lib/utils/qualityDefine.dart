@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 Map<String, Color> QualityDefine(double value) {
   if (value < 12) {
     return {
-      "Good": Colors.green,
+      "Good":  Color.fromARGB(255, 5, 109, 9)
+,
     };
   } else if (value < 35.4) {
     return {

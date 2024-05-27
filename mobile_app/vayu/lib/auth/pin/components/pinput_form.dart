@@ -19,6 +19,7 @@ class _PInputFormState extends State<PInputForm> {
   final focusNode = FocusNode();
   final formKey = GlobalKey<FormState>();
   final newPasswordController = TextEditingController();
+  bool isLoading = false;
 
   @override
   void dispose() {
@@ -27,37 +28,38 @@ class _PInputFormState extends State<PInputForm> {
     super.dispose();
   }
 
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-  }
+  Future<void> _submit(String otp, String newPassword) async {
+    setState(() {
+      isLoading = true;
+    });
 
-  Future _submit(String otp, String newPassword) async {
-    print(otp);
     if (otp.length < 6) {
       CustomToast.showErrorMsg('Please enter a valid pin');
+      setState(() {
+        isLoading = false;
+      });
       return;
     }
 
+    bool success = false;
+
     if (widget.text == 'signup') {
-      // verfiy pin logic
-
-      bool val = await AuthService().verifyPin(otp, widget.email);
-
-      if (val) {
-        Navigator.pushNamed(context, '/login');
-
-        CustomToast.showSuccessMsg('Pin verified');
-      }
+      // Verify pin logic
+      success = await AuthService().verifyPin(otp, widget.email);
     } else {
-//if for reset also paassword field is required here so visibility is used
-      bool val = await AuthService().resetPassword(otp, newPassword);
-      if (val) {
-        Navigator.pushNamed(context, '/login');
-        CustomToast.showSuccessMsg('Pin verified');
-      }
-      // Login logic
+      // Reset password logic
+      success = await AuthService().resetPassword(otp, newPassword);
+    }
+
+    setState(() {
+      isLoading = false;
+    });
+
+    if (success) {
+      Navigator.pushNamed(context, '/login');
+      CustomToast.showSuccessMsg('Pin verified');
+    } else {
+      CustomToast.showErrorMsg('Verification failed');
     }
   }
 
@@ -66,7 +68,6 @@ class _PInputFormState extends State<PInputForm> {
     const focusedBorderColor = kPrimaryColor;
     const borderColor = Colors.black;
 
-    /// Optionally you can use form to validate the Pinput
     return Padding(
       padding: const EdgeInsets.only(left: 12.0, right: 12, top: 60),
       child: Column(
@@ -98,28 +99,32 @@ class _PInputFormState extends State<PInputForm> {
           ),
           const SizedBox(height: 80),
           Visibility(
-              visible: widget.text != 'signup',
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: defaultPadding),
-                child: TextFormField(
-                  textInputAction: TextInputAction.done,
-                  controller: newPasswordController,
-                  obscureText: true,
-                  cursorColor: kPrimaryColor,
-                  decoration: const InputDecoration(
-                    hintText: "New password",
-                    prefixIcon: Padding(
-                      padding: EdgeInsets.all(defaultPadding),
-                      child: Icon(Icons.lock),
-                    ),
+            visible: widget.text != 'signup',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: defaultPadding),
+              child: TextFormField(
+                textInputAction: TextInputAction.done,
+                controller: newPasswordController,
+                obscureText: true,
+                cursorColor: kPrimaryColor,
+                decoration: const InputDecoration(
+                  hintText: "New password",
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.all(defaultPadding),
+                    child: Icon(Icons.lock),
                   ),
                 ),
-              )),
-          ElevatedButton(
-            child: const Text('Submit'),
-            onPressed: () =>
-                _submit(pinController.text, newPasswordController.text),
-          )
+              ),
+            ),
+          ),
+          const SizedBox(height: defaultPadding),
+          isLoading
+              ? CircularProgressIndicator()
+              : ElevatedButton(
+                  child: const Text('Submit'),
+                  onPressed: () =>
+                      _submit(pinController.text, newPasswordController.text),
+                ),
         ],
       ),
     );

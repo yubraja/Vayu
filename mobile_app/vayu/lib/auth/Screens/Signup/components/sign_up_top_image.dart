@@ -21,13 +21,13 @@ class SignUpScreenTopImage extends StatelessWidget {
           children: [
             const Spacer(),
             Expanded(
-              flex: 8,
+              flex: 3,
               child: SvgPicture.asset("assets/icons/signup.svg"),
             ),
             const Spacer(),
           ],
         ),
-        const SizedBox(height: defaultPadding),
+        // const SizedBox(height: defaultPadding),
       ],
     );
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vayu/config/constant.dart';
 import 'package:vayu/constants.dart';
-import 'package:vayu/utils/value.dart';
+import 'package:vayu/utils/qualityDefine.dart';
 
 class DataShowing extends StatelessWidget {
   const DataShowing({super.key});
@@ -37,7 +37,7 @@ class DataShowing extends StatelessWidget {
                   height: 140,
                   width: MediaQuery.of(context).size.width / 1.2,
                   decoration: BoxDecoration(
-                    color: greenColor,
+                    color: backgroundColor,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: const [
                       BoxShadow(
@@ -150,7 +150,7 @@ class DataShowing extends StatelessWidget {
                     ],
                   ),
                   const CircleAvatar(
-                    radius: 30,
+                    radius: 22,
                     backgroundImage: AssetImage('assets/images/profile.jpg'),
                   )
                 ],
@@ -293,12 +293,12 @@ class DataShowing extends StatelessWidget {
         Icon(
           icon,
           color: const Color.fromARGB(180, 0, 0, 0),
-          size: 21,
+          size: 19,
         ),
         Text(
           ' $value',
           style: const TextStyle(
-            fontSize: 15,
+            fontSize: 14,
             color: Color.fromARGB(180, 0, 0, 0),
           ),
         ),
@@ -365,7 +365,7 @@ class DataShowing extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 87,
+              width: 79,
               height: 30,
               decoration: BoxDecoration(
                 color: color,
@@ -378,7 +378,7 @@ class DataShowing extends StatelessWidget {
                     ' $aqi',
                     style: const TextStyle(
                         overflow: TextOverflow.ellipsis,
-                        fontSize: 14,
+                        fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: Colors.white),
                   ),
@@ -396,20 +396,23 @@ class DataShowing extends StatelessWidget {
             Text(
               status,
               style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
                   color: Colors.white),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 const Icon(Icons.location_on_outlined,
-                    color: Colors.white, size: 15),
+                    color: Colors.white, size: 13),
                 Flexible(
                   child: Text(
                     ' $location',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, color: Colors.white),
+                    style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w300,
+                        color: Colors.white),
                   ),
                 ),
               ],

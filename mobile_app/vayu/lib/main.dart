@@ -15,7 +15,7 @@ import './constants.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-    FlutterBluePlus.setLogLevel(LogLevel.verbose, color: true);
+  FlutterBluePlus.setLogLevel(LogLevel.verbose, color: true);
 
   // await initializeService();
 

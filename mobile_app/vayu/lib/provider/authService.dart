@@ -6,7 +6,6 @@ import 'package:vayu/utils/customToast.dart';
 
 import '../models/user.dart';
 
-
 class AuthService {
   final String _baseUrl = ApiConstants.baseUrl;
 
@@ -101,7 +100,7 @@ class AuthService {
   Future<bool> verifyPin(String otp, String email) async {
     try {
       var response = await http.post(Uri.parse('$_baseUrl/auth/verify-otp'),
-          body: jsonEncode({'otp': otp, 'phone': email}));
+          body: jsonEncode({'email': email, 'otpCode': otp}));
 
       if (response.statusCode == 201) {
         var data = jsonDecode(response.body);
@@ -114,6 +113,7 @@ class AuthService {
         return true;
       } else {
         var data = jsonDecode(response.body);
+        print(data);
         var errorMessage = data['message'];
         CustomToast.showErrorMsg(errorMessage);
         throw Exception(

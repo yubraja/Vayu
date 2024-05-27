@@ -18,7 +18,7 @@ class _InputPinState extends State<InputPin> {
     final val = ModalRoute.of(context)!.settings.arguments as ParameterVal;
 
     return Scaffold(
-      resizeToAvoidBottomInset: true,
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(),
       body: Column(
         children: [

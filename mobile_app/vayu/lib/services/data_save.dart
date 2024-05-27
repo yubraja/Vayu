@@ -39,6 +39,20 @@ class DataSave {
     List<double> data = users.map((user) => user.pm).toList();
     return data;
   }
-
-
+ Future<List<PollutionData>> getPollutionData() async {
+    List<UserData> users = await UserProvider.readTable();
+    List<PollutionData> pollutionData = users.map((user) => PollutionData(
+      LatLng(user.latitude, user.longitude), user.pm)).toList();
+    return pollutionData;
+  }   
 }
+
+
+
+
+  class PollutionData {
+    final LatLng location;
+    final double value;
+
+    PollutionData(this.location, this.value);
+  }

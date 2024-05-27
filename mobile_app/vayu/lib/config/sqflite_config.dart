@@ -15,6 +15,7 @@ const String columnHumidity = 'Humidity';
 const String columnTemp = 'Temperature';
 const String columnSync = 'sync';
 const String columnTime = 'time';
+
 class UserData {
   double latitude;
   double longitude;
@@ -55,12 +56,12 @@ class UserData {
         pm = map[columnPM],
         humidity = map[columnHumidity],
         tempInCelsius = map[columnTemp],
-        syncVal = map[columnSync]??false,
+        syncVal = map[columnSync] ?? false,
         time = DateTime.parse(map[columnTime]); // Parse string back to DateTime
 }
 
 class UserProvider {
-static Future<void> _createTable(Database db) async {
+  static Future<void> _createTable(Database db) async {
     await db.execute('''
     CREATE TABLE IF NOT EXISTS $tableLocation (
       $columnLocationId INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -75,8 +76,6 @@ static Future<void> _createTable(Database db) async {
     )
   ''');
   }
-
-
 
   static Future<void> writeTable(UserData user) async {
     var databasesPath = await getDatabasesPath();

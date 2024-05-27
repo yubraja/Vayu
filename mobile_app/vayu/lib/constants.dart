@@ -10,18 +10,17 @@ import 'screen/IOT_DATA/data_showing.dart';
 const kPrimaryColor = Color(0xFF6F35A5);
 const kPrimaryLightColor = Color(0xFFF1E6FF);
 
-
-const greenColor =Color.fromARGB(
-                    255,
-                    46,
-                    164,
-                    106,
-                  ) ;
+const greenColor = Color.fromARGB(
+  255,
+  46,
+  164,
+  106,
+);
 
 const double defaultPadding = 16.0;
 
 class ApiConstants {
-  static String baseUrl = "http://10.0.2.2:2610";
+  static String baseUrl = "http://159.65.157.137:2610";
 }
 
 const List<Widget> widgets = [

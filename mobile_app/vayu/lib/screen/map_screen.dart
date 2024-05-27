@@ -4,6 +4,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vayu/services/data_save.dart';
+import 'package:vayu/widgets/heatMap.dart';
+import 'package:vayu/utils/qualityDefine.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({Key? key}) : super(key: key);
@@ -12,11 +14,19 @@ class MapScreen extends StatefulWidget {
   _MapScreenState createState() => _MapScreenState();
 }
 
+class PollutionData {
+  final LatLng location;
+  final double value;
+
+  PollutionData(this.location, this.value);
+}
+
 class _MapScreenState extends State<MapScreen> {
   LatLng _initialLocation = LatLng(27.7172, 85.3240);
   MapController _mapController = MapController();
   bool _locationPermissionGranted = false;
   List<LatLng> _routeLocations = [];
+  List<PollutionData>? _pollutionData = [];
   Timer? _timer;
 
   @override
@@ -24,6 +34,7 @@ class _MapScreenState extends State<MapScreen> {
     super.initState();
     _checkGps();
     _getCurrentLocation();
+    _fetchPollutionData();
     // _startPeriodicLocationUpdates();
   }
 
@@ -103,27 +114,37 @@ class _MapScreenState extends State<MapScreen> {
   Future<void> _fetchRouteData() async {
     DataSave dataSave = DataSave();
     List<LatLng> locations = await dataSave.getSavedLocations();
+    print(locations);
     setState(() {
       _routeLocations = locations;
     });
   }
 
-  // void _startPeriodicLocationUpdates() {
-  //   _timer = Timer.periodic(Duration(seconds: 30), (timer) async {
-  //     await _getCurrentLocation();
-  //   });
-  // }
+  Future<void> _fetchPollutionData() async {
+    DataSave dataSave = DataSave();
+    List<PollutionData> pollutionData =
+        (await dataSave.getPollutionData())?.cast<PollutionData>() ?? [];
+    setState(() {
+      _pollutionData = pollutionData;
+    });
+  }
+
+  void _startPeriodicLocationUpdates() {
+    _timer = Timer.periodic(Duration(seconds: 30), (timer) async {
+      await _getCurrentLocation();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      child: Stack(
+    return Scaffold(
+      body: Stack(
         children: [
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: _initialLocation,
-              initialZoom: 20.0,
+              center: _initialLocation,
+              zoom: 13.0,
             ),
             children: [
               TileLayer(
@@ -136,32 +157,30 @@ class _MapScreenState extends State<MapScreen> {
                     point: _initialLocation,
                     width: 80,
                     height: 80,
-                    child: const Icon(Icons.location_pin),
+                    child: const Icon(
+                      Icons.location_pin,
+                      color: Colors.red,
+                      size: 50.0,
+                    ),
                   ),
-
-                  //adding markers for each location in the route
-                  // ..._routeLocations.map(
-                  //   (element) => Marker(
-                  //     point: element,
-                  //     width: 80,
-                  //     height: 80,
-                  //     child: const Icon(
-                  //       Icons.location_pin,
-                  //       color: Colors.red,
-                  //     ),
-                  //   ),
-                  // ),
+                  // Add markers for route locations if needed
                 ],
               ),
-              // Adding polyline to the map
               PolylineLayer(
                 polylines: [
                   Polyline(
-                      points: _routeLocations,
-                      strokeWidth: 4.0,
-                      color: Colors.blue,
-                      isDotted: true),
+                    points: _routeLocations,
+                    strokeWidth: 4.0,
+                    color: Colors.blue,
+                    isDotted: true,
+                  ),
                 ],
+              ),
+              // Custom paint layer for heatmap
+
+              CustomPaint(
+                size: Size(double.infinity, double.infinity),
+                painter: HeatmapPainter(_pollutionData, getColorForPollution),
               ),
             ],
           ),

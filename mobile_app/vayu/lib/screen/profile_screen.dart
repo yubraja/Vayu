@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:vayu/widgets/profile_menu_widget';
+import 'package:vayu/widgets/profileMenuWidget.dart';
+
+
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
