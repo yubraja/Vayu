@@ -5,7 +5,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/services/data_save.dart';
-import '../utils/qualityDefine.dart'; // Import qualityDefine.dart
+
+import 'package:geocoding/geocoding.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({Key? key}) : super(key: key);
@@ -22,6 +23,7 @@ class _MapScreenState extends State<MapScreen> {
   List<LatLng> _routeLocations = [];
   List<PollutionData>? _pollutionData = [];
   Timer? _timer;
+  TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -29,13 +31,26 @@ class _MapScreenState extends State<MapScreen> {
     _checkGps();
     _getCurrentLocation();
     _fetchPollutionData();
-    // _startPeriodicLocationUpdates();
+    _startPeriodicLocationUpdates();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  Future<void> _searchLocation(String query) async {
+    try {
+      List<Location> locations = await locationFromAddress(query);
+      if (locations.isNotEmpty) {
+        Location location = locations.first;
+        LatLng latLng = LatLng(location.latitude, location.longitude);
+        _mapController.move(latLng, 18);
+      }
+    } catch (e) {
+      print('Error searching location: $e');
+    }
   }
 
   Future<void> _checkGps() async {
@@ -132,42 +147,68 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        body: FlutterMap(
-            mapController: _mapController,
-            options: MapOptions(
-              initialZoom: 18,
-              initialCenter: _initialLocation,
-            ),
-            children: [
-          TileLayer(
-            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: 'com.example.vayu',
+        floatingActionButton: FloatingActionButton(
+          onPressed: _getCurrentLocation,
+          backgroundColor: Colors.white,
+          child: Icon(
+            Icons.location_on,
+            color: kPrimaryColor,
           ),
-          MarkerLayer(
-            markers: [
-              Marker(
-                width: 80.0,
-                height: 80.0,
-                point: _initialLocation,
-                child: Icon(
-                  Icons.location_on,
-                  color: Colors.red,
-                  size: 50.0,
+        ),
+        body: Stack(
+          children: [
+            FlutterMap(
+                mapController: _mapController,
+                options: MapOptions(
+                  initialZoom: 18,
+                  initialCenter: _initialLocation,
                 ),
-              )
-            ],
-          ),
-          CircleLayer(circles: _buildPollutionCircles()),
-        ]));
+                children: [
+                  TileLayer(
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'com.example.vayu',
+                  ),
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        width: 80.0,
+                        height: 80.0,
+                        point: _initialLocation,
+                        child: Icon(
+                          Icons.location_on,
+                          color: Colors.red,
+                          size: 50.0,
+                        ),
+                      )
+                    ],
+                  ),
+                  CircleLayer(circles: _buildPollutionCircles()),
+                ]),
+            Positioned(
+              top: 30,
+              left: 5,
+              right: 5,
+              child: Container(
+                child: SearchBar(
+                  controller: _searchController,
+                  padding: WidgetStateProperty.all(
+                      EdgeInsets.only(left: 20, right: 10)),
+                  leading: Icon(Icons.search),
+                  backgroundColor: WidgetStateProperty.all(Colors.white),
+                  hintText: 'Search for a location',
+                  onSubmitted: (value) => _searchLocation(value),
+                ),
+              ),
+            ),
+          ],
+        ));
   }
 
   List<CircleMarker> _buildPollutionCircles() {
     if (_pollutionData == null) return [];
 
     return _pollutionData!.map((data) {
-      print('inside');
-
-      print(data.location);
       return CircleMarker(
         point: data.location,
         color: _getColorForPollutionIndex(data.value).withOpacity(0.5),
