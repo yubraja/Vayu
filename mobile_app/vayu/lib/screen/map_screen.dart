@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:vayu/constants.dart';
 import 'package:vayu/services/data_save.dart';
-import 'package:vayu/widgets/heatMap.dart';
-import 'package:vayu/utils/qualityDefine.dart';
+import '../utils/qualityDefine.dart'; // Import qualityDefine.dart
 
 class MapScreen extends StatefulWidget {
   const MapScreen({Key? key}) : super(key: key);
@@ -14,15 +14,9 @@ class MapScreen extends StatefulWidget {
   _MapScreenState createState() => _MapScreenState();
 }
 
-class PollutionData {
-  final LatLng location;
-  final double value;
-
-  PollutionData(this.location, this.value);
-}
-
 class _MapScreenState extends State<MapScreen> {
   LatLng _initialLocation = LatLng(27.7172, 85.3240);
+
   MapController _mapController = MapController();
   bool _locationPermissionGranted = false;
   List<LatLng> _routeLocations = [];
@@ -138,54 +132,67 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          FlutterMap(
+        body: FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              center: _initialLocation,
-              zoom: 13.0,
+              initialZoom: 18,
+              initialCenter: _initialLocation,
             ),
             children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.example.app',
-              ),
-              MarkerLayer(
-                markers: [
-                  Marker(
-                    point: _initialLocation,
-                    width: 80,
-                    height: 80,
-                    child: const Icon(
-                      Icons.location_pin,
-                      color: Colors.red,
-                      size: 50.0,
-                    ),
-                  ),
-                  // Add markers for route locations if needed
-                ],
-              ),
-              PolylineLayer(
-                polylines: [
-                  Polyline(
-                    points: _routeLocations,
-                    strokeWidth: 4.0,
-                    color: Colors.blue,
-                    isDotted: true,
-                  ),
-                ],
-              ),
-              // Custom paint layer for heatmap
-
-              CustomPaint(
-                size: Size(double.infinity, double.infinity),
-                painter: HeatmapPainter(_pollutionData, getColorForPollution),
-              ),
+          TileLayer(
+            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            userAgentPackageName: 'com.example.vayu',
+          ),
+          MarkerLayer(
+            markers: [
+              Marker(
+                width: 80.0,
+                height: 80.0,
+                point: _initialLocation,
+                child: Icon(
+                  Icons.location_on,
+                  color: Colors.red,
+                  size: 50.0,
+                ),
+              )
             ],
           ),
-        ],
-      ),
-    );
+          CircleLayer(circles: _buildPollutionCircles()),
+        ]));
+  }
+
+  List<CircleMarker> _buildPollutionCircles() {
+    if (_pollutionData == null) return [];
+
+    return _pollutionData!.map((data) {
+      print('inside');
+
+      print(data.location);
+      return CircleMarker(
+        point: data.location,
+        color: _getColorForPollutionIndex(data.value).withOpacity(0.5),
+        radius: 10.0,
+        useRadiusInMeter: true,
+      );
+    }).toList();
+  }
+
+  Color _getColorForPollutionIndex(double index) {
+    // Define your color logic based on the pollution index
+    // For example, you can use a gradient or predefined color ranges
+    // Here's a simple example:
+    if (index < 50) {
+      return Colors.green; // Good
+    } else if (index < 100) {
+      return Colors.yellow; // Moderate
+    } else if (index < 150) {
+      return Colors.orange; // Unhealthy for Sensitive Groups
+    } else if (index < 200) {
+      return Colors.red; // Unhealthy
+    } else if (index < 300) {
+      return Colors.purple; // Very Unhealthy
+    } else {
+      return Colors.deepPurple; // Hazardous
+    }
   }
 }
