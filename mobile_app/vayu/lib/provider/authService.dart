@@ -1,4 +1,5 @@
 import 'package:http/http.dart' as http;
+import 'package:vayu/config/apiResponse.dart';
 import 'dart:convert';
 
 import 'package:vayu/constants.dart';
@@ -9,170 +10,181 @@ import '../models/user.dart';
 class AuthService {
   final String _baseUrl = ApiConstants.baseUrl;
 
-  Future<bool> login(String email, String password) async {
+  Future<APIResponse<bool>> login(String email, String password) async {
     try {
-      var response = await http.post(Uri.parse('$_baseUrl/auth/login'),
-          body: jsonEncode({'email': email, 'password': password}));
+      var response = await http.post(
+        Uri.parse('$_baseUrl/auth/login'),
+        body: jsonEncode({'email': email, 'password': password}),
+        headers: {'Content-Type': 'application/json'},
+      );
 
-      if (response.statusCode == 201) {
+      if (response.statusCode == 200) {
         var data = jsonDecode(response.body);
-
         print(data);
-        // Replace this with your actual authentication logic
 
-        CustomToast.showSuccessMsg('Login successful');
-
-        return true;
+        return APIResponse(success: true, data: true);
       } else {
         var data = jsonDecode(response.body);
-        var errorMessage = data['message'];
+        print(data);
+        var errorMessage = data['message'] ?? 'Unknown error';
         CustomToast.showErrorMsg(errorMessage);
-        throw Exception(
-            'Failed to signup. Status code: ${response.statusCode}');
+        return APIResponse(
+            success: false,
+            message: errorMessage,
+            statusCode: response.statusCode);
       }
     } catch (e) {
       print('Error: $e');
-
-      return false;
+      return APIResponse(success: false, message: e.toString());
     }
   }
 
-  Future<bool> signup(User user) async {
-    print(User.toJson(user));
-
+  Future<APIResponse<dynamic>> signup(User user) async {
     try {
-      print('before response');
-      print('$_baseUrl/users/signup');
       var response = await http.post(
         Uri.parse('$_baseUrl/users/signup'),
-        body: User.toJson(user),
+        body: jsonEncode(User.toJson(user)),
+        headers: {'Content-Type': 'application/json'},
       );
-      print('after response');
-      print('Response status code: ${response.statusCode}');
-      print('Response body: ${response.body}');
 
       if (response.statusCode == 201) {
         var data = jsonDecode(response.body);
         print(data);
-
-        // Replace this with your actual signup logic
-        return true;
-      } else {
-        var data = jsonDecode(response.body);
-        var errorMessage = data['message'];
-        CustomToast.showErrorMsg(errorMessage);
-        throw Exception(
-            'Failed to signup. Status code: ${response.statusCode}');
-      }
-    } catch (e) {
-      print('Error: $e');
-
-      return false;
-    }
-  }
-
-  //requestpin
-
-  Future<bool> requestOTP(String email) async {
-    try {
-      var response = await http.post(Uri.parse('$_baseUrl/auth/request-otp'),
-          body: jsonEncode({'email': email}));
-
-      if (response.statusCode == 201) {
-        var data = jsonDecode(response.body);
-        print(data);
-        return true;
-      } else {
-        var data = jsonDecode(response.body);
-        var errorMessage = data['message'];
-        CustomToast.showErrorMsg(errorMessage);
-
-        throw Exception(
-            'Failed to request pin. Status code: ${response.statusCode}');
-      }
-    } catch (e) {
-      print('Error: $e');
-
-      return false;
-    }
-  }
-
-  Future<bool> verifyPin(String otp, String email) async {
-    try {
-      var response = await http.post(Uri.parse('$_baseUrl/auth/verify-otp'),
-          body: jsonEncode({'email': email, 'otpCode': otp}));
-
-      if (response.statusCode == 201) {
-        var data = jsonDecode(response.body);
-
-        print(data);
-        // Replace this with your actual verification logic
-
-        CustomToast.showSuccessMsg('Pin verification successful');
-
-        return true;
+        return APIResponse(success: true, data: data);
       } else {
         var data = jsonDecode(response.body);
         print(data);
-        var errorMessage = data['message'];
+        var errorMessage = _extractErrorMessage(data['message']);
         CustomToast.showErrorMsg(errorMessage);
-        throw Exception(
-            'Failed to verify pin. Status code: ${response.statusCode}');
+        return APIResponse(
+            success: false,
+            message: errorMessage,
+            statusCode: response.statusCode);
       }
     } catch (e) {
       print('Error: $e');
-
-      return false;
+      return APIResponse(success: false, message: e.toString());
     }
   }
 
-  Future<bool> forgotPassword(String email) async {
+  String _extractErrorMessage(dynamic message) {
+    if (message is String) {
+      return message;
+    } else if (message is List<dynamic> && message.isNotEmpty) {
+      return message.first.toString(); // Extract the first item from the list
+    } else {
+      return 'Unknown error';
+    }
+  }
+
+  Future<APIResponse<bool>> requestOTP(String email) async {
     try {
       var response = await http.post(
-          Uri.parse('$_baseUrl/auth/forgot-password'),
-          body: jsonEncode({'email': email}));
+        Uri.parse('$_baseUrl/auth/request-otp'),
+        body: jsonEncode({'email': email}),
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (response.statusCode == 201) {
+        var data = jsonDecode(response.body);
+        print(data);
+        return APIResponse(success: true, data: true);
+      } else {
+        var data = jsonDecode(response.body);
+        var errorMessage = data['message'] ?? 'Unknown error';
+        CustomToast.showErrorMsg(errorMessage);
+        return APIResponse(
+            success: false,
+            message: errorMessage,
+            statusCode: response.statusCode);
+      }
+    } catch (e) {
+      print('Error: $e');
+      return APIResponse(success: false, message: e.toString());
+    }
+  }
+
+  Future<APIResponse<bool>> verifyPin(String otp, String email) async {
+    try {
+      var response = await http.post(
+        Uri.parse('$_baseUrl/auth/verify-otp'),
+        body: jsonEncode({'email': email, 'otpCode': otp}),
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (response.statusCode == 201) {
+        var data = jsonDecode(response.body);
+        print(data);
+        return APIResponse(success: true, data: true);
+      } else {
+        var data = jsonDecode(response.body);
+        var errorMessage = data['message'] ?? 'Unknown error';
+        CustomToast.showErrorMsg(errorMessage);
+        return APIResponse(
+            success: false,
+            message: errorMessage,
+            statusCode: response.statusCode);
+      }
+    } catch (e) {
+      print('Error: $e');
+      return APIResponse(success: false, message: e.toString());
+    }
+  }
+
+  Future<APIResponse<bool>> forgotPassword(String email) async {
+    try {
+      var response = await http.post(
+        Uri.parse('$_baseUrl/auth/forgot-password'),
+        body: jsonEncode({'email': email}),
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 201) {
         var data = jsonDecode(response.body);
         print(data);
         CustomToast.showSuccessMsg('Pin successfully sent');
-        return true;
+        return APIResponse(success: true, data: true);
       } else {
         var data = jsonDecode(response.body);
-        var errorMessage = data['message'];
+        var errorMessage = data['message'] ?? 'Unknown error';
         CustomToast.showErrorMsg(errorMessage);
-
-        throw Exception(
-            'Failed to send code . Status code: ${response.statusCode}');
+        return APIResponse(
+          success: false,
+          message: errorMessage,
+          statusCode: response.statusCode,
+        );
       }
     } catch (e) {
       print('Error: $e');
-
-      return false;
+      return APIResponse(success: false, message: e.toString());
     }
   }
 
-  Future<bool> resetPassword(String password, String otp) async {
+  Future<APIResponse<bool>> resetPassword(String password, String otp) async {
     try {
       var response = await http.post(
         Uri.parse('$_baseUrl/auth/reset-password'),
         body: jsonEncode({'token': otp, 'password': password}),
+        headers: {'Content-Type': 'application/json'},
       );
+
       if (response.statusCode == 201) {
         var data = jsonDecode(response.body);
         print(data);
         CustomToast.showSuccessMsg('Password reset successful');
-        return true;
+        return APIResponse(success: true, data: true);
       } else {
         var data = jsonDecode(response.body);
-        var errorMessage = data['message'];
+        var errorMessage = data['message'] ?? 'Unknown error';
         CustomToast.showErrorMsg(errorMessage);
-        throw Exception(
-            'Failed to reset password. Status code: ${response.statusCode}');
+        return APIResponse(
+            success: false,
+            message: errorMessage,
+            statusCode: response.statusCode);
       }
     } catch (e) {
       print('Error: $e');
-      return false;
+      return APIResponse(success: false, message: e.toString());
     }
   }
 }
