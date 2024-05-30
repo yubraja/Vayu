@@ -3,6 +3,7 @@ import 'login_event.dart';
 import 'login_state.dart';
 import 'package:vayu/provider/authService.dart';
 import 'package:vayu/utils/customToast.dart';
+import 'package:vayu/config/apiResponse.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   LoginBloc() : super(LoginInitial()) {
@@ -13,13 +14,20 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       LoginSubmitted event, Emitter<LoginState> emit) async {
     emit(LoginLoading());
     try {
-      final val = await AuthService().login(event.email, event.password);
+      APIResponse<bool> loginResponse =
+          await AuthService().login(event.email, event.password).timeout(
+        const Duration(seconds: 20),
+        onTimeout: () {
+          emit(LoginFailure('Login timeout'));
+          return APIResponse(success: false, message: 'Login timeout');
+        },
+      );
 
-      if (val) {
+      if (loginResponse.success) {
         CustomToast.showSuccessMsg('Login successful');
         emit(LoginSuccess());
       } else {
-        emit(LoginFailure('Login failed'));
+        emit(LoginFailure(loginResponse.message ?? 'Login failed'));
       }
     } catch (e) {
       emit(LoginFailure(e.toString()));

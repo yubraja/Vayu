@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:vayu/config/apiResponse.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/provider/authService.dart';
 import 'package:vayu/utils/parameterVal.dart';
+import 'package:vayu/utils/customToast.dart';
 
 import '../../../../utils/customToast.dart';
 import '../../../components/already_have_an_account_acheck.dart';
@@ -16,38 +18,24 @@ class ForgetForm extends StatefulWidget {
 class _ForgetFormState extends State<ForgetForm> {
   static final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController emailController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  Future<void> _submit() async {
-    if (formKey.currentState!.validate()) {
-      formKey.currentState!.save();
-
-      final val = await AuthService().requestOTP(emailController.text);
-      if (val) {
-        Navigator.pushNamed(context, '/verifypin',
-            arguments:
-                ParameterVal(email: emailController.text, text: "forget"));//if for reset also paassword field is required here so visibility is used
-
-        CustomToast.showSuccessMsg('Pin is sent to your email');
-      }
-      // Navigate to a new screen or perform other actions upon successful signup
-    }
-  }
+  bool _isLoading = false;
 
   @override
   Widget build(BuildContext context) {
     return Form(
+      key: formKey,
       child: Column(
         children: [
           TextFormField(
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             cursorColor: kPrimaryColor,
-            onSaved: (email) {},
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'Please enter your email';
+              }
+              return null;
+            },
             controller: emailController,
             decoration: const InputDecoration(
               hintText: "Your email",
@@ -58,14 +46,54 @@ class _ForgetFormState extends State<ForgetForm> {
             ),
           ),
           const SizedBox(height: defaultPadding),
-          ElevatedButton(
-            onPressed: () {
-              _submit();
-            },
-            child: Text(
-              "Get OTP".toUpperCase(),
-            ),
-          ),
+          _isLoading
+              ? CircularProgressIndicator()
+              : ElevatedButton(
+                  onPressed: () async {
+                    if (formKey.currentState!.validate()) {
+                      setState(() {
+                        _isLoading = true;
+                      });
+                      final authService =
+                          AuthService(); // Initialize AuthService
+                      final val = await authService
+                          .forgotPassword(
+                              emailController.text) // Use forgotPassword method
+                          .timeout(
+                        const Duration(seconds: 20),
+                        onTimeout: () {
+                          setState(() {
+                            _isLoading = false;
+                          });
+
+                          return APIResponse(
+                            success: false,
+                            message: 'Request OTP timeout',
+                          ); // Return appropriate APIResponse here
+                        },
+                      );
+                      if (val.success) {
+                        // Check if the request was successful
+                        setState(() {
+                          _isLoading = false;
+                        });
+                        Navigator.pushNamed(context, '/verifypin',
+                            arguments: ParameterVal(
+                                email: emailController.text, text: "forget"));
+                        CustomToast.showSuccessMsg('Pin is sent to your email');
+                      } else {
+                        setState(() {
+                          _isLoading = false;
+                        });
+                        CustomToast.showErrorMsg(
+                            val.message ?? 'Unknown error');
+                      }
+                    }
+                  },
+                  child: Text(
+                    "Get OTP".toUpperCase(),
+                  ),
+                ),
           const SizedBox(height: defaultPadding),
           AlreadyHaveAnAccountCheck(
             press: () {

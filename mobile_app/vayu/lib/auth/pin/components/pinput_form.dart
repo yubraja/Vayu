@@ -45,10 +45,14 @@ class _PInputFormState extends State<PInputForm> {
 
     if (widget.text == 'signup') {
       // Verify pin logic
-      success = await AuthService().verifyPin(otp, widget.email);
+      final authService = AuthService();
+      final response = await authService.verifyPin(otp, widget.email);
+      success = response.success;
     } else {
       // Reset password logic
-      success = await AuthService().resetPassword(otp, newPassword);
+      final authService = AuthService();
+      final response = await authService.resetPassword(otp, newPassword);
+      success = response.success;
     }
 
     setState(() {
@@ -97,7 +101,7 @@ class _PInputFormState extends State<PInputForm> {
               appContext: context,
             ),
           ),
-          const SizedBox(height: 80),
+          const SizedBox(height: 30),
           Visibility(
             visible: widget.text != 'signup',
             child: Padding(

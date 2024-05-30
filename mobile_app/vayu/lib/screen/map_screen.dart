@@ -51,11 +51,14 @@ class _MapScreenState extends State<MapScreen> {
 
       if (locations.isNotEmpty) {
         Location location = locations.first;
-        _searchLocationVal = LatLng(location.latitude, location.longitude);
-        _mapController.move(_searchLocationVal!, 18);
+        setState(() {
+          _searchLocationVal = LatLng(location.latitude, location.longitude);
+          _mapController.move(_searchLocationVal!, 18);
+        });
       }
     } catch (e) {
       print('Error searching location: $e');
+      CustomToast.showErrorMsg('Error searching location. Please try again.');
     }
   }
 
@@ -129,6 +132,8 @@ class _MapScreenState extends State<MapScreen> {
       _mapController.move(_initialLocation, _mapController.zoom);
     } catch (e) {
       print("Error getting current location: $e");
+      CustomToast.showErrorMsg(
+          'Error getting current location. Please try again.');
     }
   }
 
@@ -177,8 +182,8 @@ class _MapScreenState extends State<MapScreen> {
           builder: (BuildContext context) {
             return AlertDialog(
               title: Text('Add to Favorites'),
-              content: Text(
-                  'Do you want to add {$_searchLocationName} to favorites?'),
+              content:
+                  Text('Do you want to add $_searchLocationName to favorites?'),
               actions: <Widget>[
                 TextButton(
                   child: Text('Cancel'),
@@ -214,7 +219,6 @@ class _MapScreenState extends State<MapScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          SizedBox(height: 10),
           FloatingActionButton(
             onPressed: _addFavoriteLocation,
             backgroundColor: Colors.white,
@@ -222,7 +226,7 @@ class _MapScreenState extends State<MapScreen> {
               Icons.favorite,
               color: Colors.red,
             ),
-          )
+          ),
         ],
       ),
       body: Stack(
@@ -230,11 +234,8 @@ class _MapScreenState extends State<MapScreen> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
+              initialCenter: _searchLocationVal ?? _initialLocation,
               initialZoom: 18,
-              initialCenter:
-                  _searchController.text.isEmpty || _searchLocationVal == null
-                      ? _initialLocation
-                      : _searchLocationVal!,
             ),
             children: [
               TileLayer(
@@ -282,23 +283,27 @@ class _MapScreenState extends State<MapScreen> {
             ],
           ),
           Positioned(
-            top: 30,
+            top: 20,
             left: 5,
             right: 5,
             child: Column(
               children: [
                 Container(
+                  margin: EdgeInsets.only(left: 10, right: 10, top: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
                       prefixIcon: Icon(Icons.search),
                       hintText: 'Search for a location',
+                      fillColor: Colors.white,
                       border: InputBorder.none,
                     ),
+                    onSubmitted: (value) => _searchLocation(value),
                   ),
                 ),
               ],

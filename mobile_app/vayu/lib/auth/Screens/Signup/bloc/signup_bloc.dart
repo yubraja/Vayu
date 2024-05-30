@@ -1,9 +1,10 @@
-import 'signup_event.dart';
-import 'signup_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vayu/auth/Screens/Signup/bloc/signup_event.dart';
+import 'package:vayu/auth/Screens/Signup/bloc/signup_state.dart';
+import 'package:vayu/config/apiResponse.dart';
 import 'package:vayu/models/user.dart';
 import 'package:vayu/provider/authService.dart';
 import 'package:vayu/utils/customToast.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SignUpBloc extends Bloc<SignUpEvent, SignUpState> {
   SignUpBloc() : super(SignUpInitial()) {
@@ -21,21 +22,27 @@ class SignUpBloc extends Bloc<SignUpEvent, SignUpState> {
         lastName: event.lastName,
       );
 
-      bool signupSuccess = await AuthService().signup(user);
+      var signupResponse = await AuthService().signup(user);
 
-      if (signupSuccess) {
+      if (signupResponse.success) {
         CustomToast.showSuccessMsg('Signup successful');
+        APIResponse<bool> requestOtpResponse =
+            await AuthService().requestOTP(event.email).timeout(
+          const Duration(seconds: 20),
+          onTimeout: () {
+            emit(SignUpFailure('Request OTP timeout'));
+            return APIResponse(success: false, message: 'Request OTP timeout');
+          },
+        );
 
-        print(signupSuccess);
-        bool requestOtp = await AuthService().requestOTP(event.email);
-
-        if (requestOtp) {
+        if (requestOtpResponse.success) {
           emit(SignUpSuccess());
         } else {
-          emit(SignUpFailure('Failed to send OTP'));
+          emit(SignUpFailure(
+              requestOtpResponse.message ?? 'Failed to send OTP'));
         }
       } else {
-        emit(SignUpFailure('Signup failed'));
+        emit(SignUpFailure(signupResponse.message ?? 'Signup failed'));
       }
     } catch (e) {
       emit(SignUpFailure(e.toString()));

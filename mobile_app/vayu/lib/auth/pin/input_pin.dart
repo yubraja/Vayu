@@ -22,9 +22,6 @@ class _InputPinState extends State<InputPin> {
       appBar: AppBar(),
       body: Column(
         children: [
-          const SizedBox(
-            height: 20,
-          ),
           titleText('Verification'),
           const SizedBox(
             height: 40,
