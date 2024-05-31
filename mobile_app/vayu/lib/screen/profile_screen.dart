@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vayu/widgets/profileMenuWidget.dart';
 
-
-
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -52,6 +50,12 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(
                   height: 50,
                 ),
+                ProfileMenuWidget(
+                    title: 'Add Route',
+                    icon: Icons.add_location_rounded,
+                    onPress: () {
+                      Navigator.pushNamed(context, '/route_screen');
+                    }),
                 ProfileMenuWidget(
                     title: 'Edit Profile', icon: Icons.edit, onPress: () {}),
                 ProfileMenuWidget(

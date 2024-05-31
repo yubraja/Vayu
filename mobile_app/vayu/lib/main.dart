@@ -98,6 +98,7 @@ class MyApp extends StatelessWidget {
 
         '/forgot_password': (context) => const ForgotPassword(),
         '/profile_screen': (context) => const ProfileScreen(),
+        '/route_screen': (context) => const RouteMapScreen(),
       },
     );
   }
