@@ -27,8 +27,10 @@ class _MapScreenState extends State<MapScreen> {
   Timer? _timer;
   TextEditingController _searchController = TextEditingController();
   LatLng? _searchLocationVal;
+  String _currentLocationName = '';
 
   List<LatLng> _favoriteLocations = [];
+  bool _isSearchActive = false;
 
   @override
   void initState() {
@@ -54,6 +56,7 @@ class _MapScreenState extends State<MapScreen> {
         setState(() {
           _searchLocationVal = LatLng(location.latitude, location.longitude);
           _mapController.move(_searchLocationVal!, 18);
+          _isSearchActive = true; // Set search active flag to true
         });
       }
     } catch (e) {
@@ -88,6 +91,7 @@ class _MapScreenState extends State<MapScreen> {
   void _getCurrentLocationButtonPressed() {
     _searchLocationVal = null;
     _searchController.text = '';
+    _isSearchActive = false; // Set search active flag to false
     _getCurrentLocation();
   }
 
@@ -116,10 +120,13 @@ class _MapScreenState extends State<MapScreen> {
 
       Position position = await Geolocator.getCurrentPosition();
 
-      setState(() {
-        _initialLocation = LatLng(position.latitude, position.longitude);
-        _locationPermissionGranted = true;
-      });
+      if (!_isSearchActive) {
+        setState(() {
+          _initialLocation = LatLng(position.latitude, position.longitude);
+          _locationPermissionGranted = true;
+          _mapController.move(_initialLocation, _mapController.zoom);
+        });
+      }
 
       // Save current location data
       DataSave dataSave = DataSave();
@@ -127,14 +134,20 @@ class _MapScreenState extends State<MapScreen> {
 
       // Fetch route data to update the map
       _fetchRouteData();
-
-      // Move the map to the new location
-      _mapController.move(_initialLocation, _mapController.zoom);
     } catch (e) {
       print("Error getting current location: $e");
       CustomToast.showErrorMsg(
           'Error getting current location. Please try again.');
     }
+  }
+
+  Future<List<String>> _getAddress(double lat, double long) async {
+    List<Placemark> placemarks = await placemarkFromCoordinates(lat, long);
+    Placemark place = placemarks[0];
+    print(place.name);
+    print(place.street);
+
+    return [place.name ?? '', place.street ?? ''];
   }
 
   Future<void> _fetchRouteData() async {
@@ -177,6 +190,7 @@ class _MapScreenState extends State<MapScreen> {
     final String _searchLocationName = _searchController.text.isNotEmpty
         ? _searchController.text
         : 'Current Location';
+
     return await showDialog<bool>(
           context: context,
           builder: (BuildContext context) {
@@ -206,110 +220,113 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      floatingActionButton: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          FloatingActionButton(
-            onPressed: _getCurrentLocationButtonPressed,
-            backgroundColor: Colors.white,
-            child: Icon(
-              Icons.location_on,
-              color: kPrimaryColor,
-            ),
-          ),
-          const SizedBox(height: 10),
-          FloatingActionButton(
-            onPressed: _addFavoriteLocation,
-            backgroundColor: Colors.white,
-            child: Icon(
-              Icons.favorite,
-              color: Colors.red,
-            ),
-          ),
-        ],
-      ),
-      body: Stack(
-        children: [
-          FlutterMap(
-            mapController: _mapController,
-            options: MapOptions(
-              initialCenter: _searchLocationVal ?? _initialLocation,
-              initialZoom: 18,
-            ),
-            children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.example.vayu',
+    print(_getAddress(_initialLocation.latitude, _initialLocation.longitude));
+    return SafeArea(
+      child: Scaffold(
+        floatingActionButton: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            FloatingActionButton(
+              onPressed: _getCurrentLocationButtonPressed,
+              backgroundColor: Colors.white,
+              child: Icon(
+                Icons.location_on,
+                color: kPrimaryColor,
               ),
-              MarkerLayer(
-                markers: [
-                  Marker(
-                    width: 80.0,
-                    height: 80.0,
-                    point: _initialLocation,
-                    child: Icon(
-                      Icons.location_on,
-                      color: kPrimaryColor,
-                      size: 50.0,
-                    ),
-                  ),
-                  if (_searchLocationVal != null)
+            ),
+            const SizedBox(height: 10),
+            FloatingActionButton(
+              onPressed: _addFavoriteLocation,
+              backgroundColor: Colors.white,
+              child: Icon(
+                Icons.favorite,
+                color: Colors.red,
+              ),
+            ),
+          ],
+        ),
+        body: Stack(
+          children: [
+            FlutterMap(
+              mapController: _mapController,
+              options: MapOptions(
+                initialCenter: _searchLocationVal ?? _initialLocation,
+                initialZoom: 18,
+              ),
+              children: [
+                TileLayer(
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.example.vayu',
+                ),
+                MarkerLayer(
+                  markers: [
                     Marker(
                       width: 80.0,
                       height: 80.0,
-                      point: _searchLocationVal!,
+                      point: _initialLocation,
                       child: Icon(
                         Icons.location_on,
-                        color: Colors.red,
+                        color: kPrimaryColor,
                         size: 50.0,
                       ),
                     ),
-                  ..._favoriteLocations
-                      .map((loc) => Marker(
-                            width: 80.0,
-                            height: 80.0,
-                            point: loc,
-                            child: Icon(
-                              Icons.favorite,
-                              color: Colors.red,
-                              size: 50.0,
-                            ),
-                          ))
-                      .toList(),
-                ],
-              ),
-              CircleLayer(circles: _buildPollutionCircles()),
-            ],
-          ),
-          Positioned(
-            top: 20,
-            left: 5,
-            right: 5,
-            child: Column(
-              children: [
-                Container(
-                  margin: EdgeInsets.only(left: 10, right: 10, top: 10),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(Icons.search),
-                      hintText: 'Search for a location',
-                      fillColor: Colors.white,
-                      border: InputBorder.none,
-                    ),
-                    onSubmitted: (value) => _searchLocation(value),
-                  ),
+                    if (_searchLocationVal != null)
+                      Marker(
+                        width: 80.0,
+                        height: 80.0,
+                        point: _searchLocationVal!,
+                        child: Icon(
+                          Icons.location_on,
+                          color: Colors.red,
+                          size: 50.0,
+                        ),
+                      ),
+                    ..._favoriteLocations
+                        .map((loc) => Marker(
+                              width: 80.0,
+                              height: 80.0,
+                              point: loc,
+                              child: Icon(
+                                Icons.favorite,
+                                color: Colors.red,
+                                size: 50.0,
+                              ),
+                            ))
+                        .toList(),
+                  ],
                 ),
+                CircleLayer(circles: _buildPollutionCircles()),
               ],
             ),
-          ),
-        ],
+            Positioned(
+              top: 5,
+              left: 5,
+              right: 5,
+              child: Column(
+                children: [
+                  Container(
+                    margin: EdgeInsets.only(left: 10, right: 10, top: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(Icons.search),
+                        hintText: 'Search for a location',
+                        fillColor: Colors.white,
+                        border: InputBorder.none,
+                      ),
+                      onSubmitted: (value) => _searchLocation(value),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -321,7 +338,7 @@ class _MapScreenState extends State<MapScreen> {
       return CircleMarker(
         point: data.location,
         color: _getColorForPollutionIndex(data.value).withOpacity(0.5),
-        radius: 10.0,
+        radius: 40.0,
         useRadiusInMeter: true,
       );
     }).toList();

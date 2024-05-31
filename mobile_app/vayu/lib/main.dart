@@ -9,6 +9,7 @@ import 'package:vayu/auth/pin/input_pin.dart';
 import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/screen/map_screen.dart';
 import 'package:vayu/screen/profile_screen.dart';
+import 'package:vayu/screen/route_screen.dart';
 
 // import './provider/background_services.dart';
 import './constants.dart';
@@ -79,7 +80,7 @@ class MyApp extends StatelessWidget {
             ),
           )),
       // home: const HomePage(),
-      initialRoute: '/home',
+      initialRoute: '/route_screen',
       routes: {
         // '/': (context) => const MapScreen(),
 
@@ -87,6 +88,8 @@ class MyApp extends StatelessWidget {
         '/welcome': (context) => const WelcomeScreen(),
 
         '/map_screen': ((context) => const MapScreen()),
+
+        '/route_screen': ((context) => const RouteMapScreen()),
         //'/welcome
         '/verifypin': (context) => const InputPin(),
 
