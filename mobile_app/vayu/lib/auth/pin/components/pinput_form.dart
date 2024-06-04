@@ -82,6 +82,7 @@ class _PInputFormState extends State<PInputForm> {
               backgroundColor: Colors.transparent,
               controller: pinController,
               length: 6,
+              keyboardType: TextInputType.number,
               obscureText: false,
               animationType: AnimationType.fade,
               pinTheme: PinTheme(

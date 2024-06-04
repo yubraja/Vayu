@@ -20,7 +20,7 @@ const greenColor = Color.fromARGB(
 const double defaultPadding = 16.0;
 
 class ApiConstants {
-  static String baseUrl = "http://159.65.157.137:2610";
+  static String baseUrl = "http://159.65.157.137";
 }
 
 

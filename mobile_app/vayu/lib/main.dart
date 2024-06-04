@@ -80,7 +80,7 @@ class MyApp extends StatelessWidget {
             ),
           )),
       // home: const HomePage(),
-      initialRoute: '/route_screen',
+      initialRoute: '/welcome',
       routes: {
         // '/': (context) => const MapScreen(),
 

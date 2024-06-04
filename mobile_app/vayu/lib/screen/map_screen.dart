@@ -296,6 +296,7 @@ class _MapScreenState extends State<MapScreen> {
                   ],
                 ),
                 CircleLayer(circles: _buildPollutionCircles()),
+                MarkerLayer(markers: _buildPollutionMarkers()),
               ],
             ),
             Positioned(
@@ -331,6 +332,19 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
+  // List<CircleMarker> _buildPollutionCircles() {
+  //   if (_pollutionData == null) return [];
+
+  //   return _pollutionData!.map((data) {
+  //     return CircleMarker(
+  //       point: data.location,
+  //       color: _getColorForPollutionIndex(data.value).withOpacity(0.5),
+  //       radius: 40.0,
+  //       useRadiusInMeter: true,
+  //     );
+  //   }).toList();
+  // }
+
   List<CircleMarker> _buildPollutionCircles() {
     if (_pollutionData == null) return [];
 
@@ -340,6 +354,28 @@ class _MapScreenState extends State<MapScreen> {
         color: _getColorForPollutionIndex(data.value).withOpacity(0.5),
         radius: 40.0,
         useRadiusInMeter: true,
+      );
+    }).toList();
+  }
+
+  List<Marker> _buildPollutionMarkers() {
+    if (_pollutionData == null) return [];
+
+    return _pollutionData!.map((data) {
+      return Marker(
+        width: 80.0,
+        height: 80.0,
+        point: data.location,
+        child: Center(
+          child: Text(
+            data.value.toStringAsFixed(2),
+            style: TextStyle(
+              fontSize: 8,
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
       );
     }).toList();
   }

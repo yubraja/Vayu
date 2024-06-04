@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vayu/auth/Screens/Login/bloc/login_event.dart';
-
 import 'package:vayu/provider/authService.dart';
 import 'package:vayu/utils/customToast.dart';
 import '../../../components/already_have_an_account_acheck.dart';
@@ -23,7 +22,7 @@ class LoginForm extends StatelessWidget {
         listener: (context, state) {
           if (state is LoginSuccess) {
             // Navigate to the home screen or another screen
-            Navigator.pushNamed(context, '/home');
+            Navigator.pushNamed(context, '/home', arguments: state.token);
           } else if (state is LoginFailure) {
             CustomToast.showErrorMsg(state.error);
           }

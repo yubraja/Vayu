@@ -12,6 +12,7 @@ class ProfileScreen extends StatelessWidget {
     final userEmail = 'adk@gmail.com';
     return SafeArea(
       child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         child: Padding(
           padding: const EdgeInsets.only(left: 10, right: 10),
           child: SizedBox(

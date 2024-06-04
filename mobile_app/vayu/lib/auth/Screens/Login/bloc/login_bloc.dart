@@ -14,7 +14,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       LoginSubmitted event, Emitter<LoginState> emit) async {
     emit(LoginLoading());
     try {
-      APIResponse<bool> loginResponse =
+      APIResponse<String> loginResponse =
           await AuthService().login(event.email, event.password).timeout(
         const Duration(seconds: 20),
         onTimeout: () {
@@ -25,7 +25,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
       if (loginResponse.success) {
         CustomToast.showSuccessMsg('Login successful');
-        emit(LoginSuccess());
+        emit(LoginSuccess(
+            token: loginResponse.data!)); // Pass the token to the success state
       } else {
         emit(LoginFailure(loginResponse.message ?? 'Login failed'));
       }

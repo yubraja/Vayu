@@ -10,28 +10,31 @@ import '../models/user.dart';
 class AuthService {
   final String _baseUrl = ApiConstants.baseUrl;
 
-  Future<APIResponse<bool>> login(String email, String password) async {
+  Future<APIResponse<String>> login(String email, String password) async {
     try {
       var response = await http.post(
         Uri.parse('$_baseUrl/auth/login'),
         body: jsonEncode({'email': email, 'password': password}),
         headers: {'Content-Type': 'application/json'},
       );
-
-      if (response.statusCode == 200) {
+      print(response.statusCode);
+      if (response.statusCode == 201) {
         var data = jsonDecode(response.body);
         print(data);
 
-        return APIResponse(success: true, data: true);
+        // Assuming the JWT is in `data['jwt']`
+        String jwtToken = data['jwt'];
+        return APIResponse(success: true, data: jwtToken);
       } else {
         var data = jsonDecode(response.body);
         print(data);
         var errorMessage = data['message'] ?? 'Unknown error';
         CustomToast.showErrorMsg(errorMessage);
         return APIResponse(
-            success: false,
-            message: errorMessage,
-            statusCode: response.statusCode);
+          success: false,
+          message: errorMessage,
+          statusCode: response.statusCode,
+        );
       }
     } catch (e) {
       print('Error: $e');

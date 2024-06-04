@@ -1,6 +1,6 @@
 class APIResponse<T> {
   final bool success;
-  final T? data;
+  final  T? data;
   final String? message;
   final int? statusCode;
 
