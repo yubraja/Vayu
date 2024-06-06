@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vayu/auth/Screens/Signup/bloc/signup_event.dart';
 import 'package:vayu/auth/Screens/Signup/bloc/signup_state.dart';
 import 'package:vayu/config/apiResponse.dart';
+import 'package:vayu/models/signup_user.dart';
 import 'package:vayu/models/user.dart';
 import 'package:vayu/provider/authService.dart';
 import 'package:vayu/utils/customToast.dart';
@@ -15,7 +16,7 @@ class SignUpBloc extends Bloc<SignUpEvent, SignUpState> {
       SignUpSubmitted event, Emitter<SignUpState> emit) async {
     emit(SignUpLoading());
     try {
-      final user = User(
+      final user = SignUpUser(
         email: event.email,
         password: event.password,
         firstName: event.firstName,

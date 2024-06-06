@@ -43,7 +43,7 @@ class _PInputFormState extends State<PInputForm> {
 
     bool success = false;
 
-    if (widget.text == 'signup') {
+    if (widget.text == 'signup' || widget.text == 'login') {
       // Verify pin logic
       final authService = AuthService();
       final response = await authService.verifyPin(otp, widget.email);
@@ -58,6 +58,11 @@ class _PInputFormState extends State<PInputForm> {
     setState(() {
       isLoading = false;
     });
+
+    if (success && widget.text == 'login') {
+      Navigator.pushNamed(context, '/home');
+      CustomToast.showSuccessMsg('Pin Verified');
+    }
 
     if (success) {
       Navigator.pushNamed(context, '/login');

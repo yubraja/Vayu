@@ -3,14 +3,16 @@ import 'package:vayu/config/apiResponse.dart';
 import 'dart:convert';
 
 import 'package:vayu/constants.dart';
+import 'package:vayu/models/signup_user.dart';
+import 'package:vayu/models/token.dart';
+import 'package:vayu/provider/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
 
 import '../models/user.dart';
 
 class AuthService {
   final String _baseUrl = ApiConstants.baseUrl;
-
-  Future<APIResponse<String>> login(String email, String password) async {
+  Future<APIResponse<User>> login(String email, String password) async {
     try {
       var response = await http.post(
         Uri.parse('$_baseUrl/auth/login'),
@@ -24,7 +26,13 @@ class AuthService {
 
         // Assuming the JWT is in `data['jwt']`
         String jwtToken = data['jwt'];
-        return APIResponse(success: true, data: jwtToken);
+        User user = User.fromJson(data['user']);
+
+        print(user);
+
+        await TokenStorage.saveAccessToken(jwtToken);
+        await TokenStorage.saveUser(data['user']);
+        return APIResponse(success: true, data: user);
       } else {
         var data = jsonDecode(response.body);
         print(data);
@@ -42,11 +50,12 @@ class AuthService {
     }
   }
 
-  Future<APIResponse<dynamic>> signup(User user) async {
+
+  Future<APIResponse<dynamic>> signup(SignUpUser user) async {
     try {
       var response = await http.post(
         Uri.parse('$_baseUrl/users/signup'),
-        body: jsonEncode(User.toJson(user)),
+        body: jsonEncode(SignUpUser.toJson(user)),
         headers: {'Content-Type': 'application/json'},
       );
 

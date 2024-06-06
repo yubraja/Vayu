@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vayu/models/user.dart';
 import 'login_event.dart';
 import 'login_state.dart';
 import 'package:vayu/provider/authService.dart';
@@ -14,7 +15,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       LoginSubmitted event, Emitter<LoginState> emit) async {
     emit(LoginLoading());
     try {
-      APIResponse<String> loginResponse =
+      APIResponse<User> loginResponse =
           await AuthService().login(event.email, event.password).timeout(
         const Duration(seconds: 20),
         onTimeout: () {
@@ -25,8 +26,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
       if (loginResponse.success) {
         CustomToast.showSuccessMsg('Login successful');
-        emit(LoginSuccess(
-            token: loginResponse.data!)); // Pass the token to the success state
+        emit(LoginSuccess(user: loginResponse.data!));
       } else {
         emit(LoginFailure(loginResponse.message ?? 'Login failed'));
       }

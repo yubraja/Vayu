@@ -4,15 +4,16 @@ class User {
   String password;
   String firstName;
   String lastName;
-  String? roles;
-  
+  String? profilePicture;
+  bool isVerified;
+
   User({
     required this.email,
-     required this.firstName,
+    required this.firstName,
     required this.lastName,
     required this.password,
-   
-    this.roles,
+    this.profilePicture,
+    required this.isVerified,
   });
 
   static User fromJson(Map<String, dynamic> json) {
@@ -21,6 +22,8 @@ class User {
       firstName: json['firstName'],
       lastName: json['lastName'],
       password: json['password'],
+      profilePicture: json['profilePicture'],
+      isVerified: json['isVerified'],
     );
   }
 
@@ -30,6 +33,11 @@ class User {
       'firstName': user.firstName,
       'lastName': user.lastName,
       'password': user.password,
+      'profilePicture': user.profilePicture,
+      'isVerified': user.isVerified
     };
   }
+
+
+  
 }
