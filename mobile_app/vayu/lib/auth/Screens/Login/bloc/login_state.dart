@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:vayu/models/user.dart';
 
 abstract class LoginState extends Equatable {
   const LoginState();
@@ -12,7 +13,7 @@ class LoginInitial extends LoginState {}
 class LoginLoading extends LoginState {}
 
 class LoginSuccess extends LoginState {
-  final String user;
+  final User user;
 
   LoginSuccess({required this.user});
 }

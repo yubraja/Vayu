@@ -23,22 +23,18 @@ class LoginForm extends StatelessWidget {
       child: BlocListener<LoginBloc, LoginState>(
         listener: (context, state) {
           if (state is LoginSuccess) {
-            // Navigate to the home screen or another screen
-            User user = state.user as User;
+            User user = state.user;
 
-            if(user.isVerified)
-            {
+            if (user.isVerified) {
+              Navigator.pushNamed(context, '/home');
+            } else {
               Navigator.pushNamed(
                 context,
-                '/home',
-              );
-
-            }
-
-            Navigator.pushNamed(context, '/verifypin',
+                '/verifypin',
                 arguments:
-                    ParameterVal(email: emailController.text, text: 'login'));            
-            
+                    ParameterVal(email: emailController.text, text: 'login'),
+              );
+            }
           } else if (state is LoginFailure) {
             CustomToast.showErrorMsg(state.error);
           }

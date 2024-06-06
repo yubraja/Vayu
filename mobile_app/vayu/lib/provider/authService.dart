@@ -12,6 +12,7 @@ import '../models/user.dart';
 
 class AuthService {
   final String _baseUrl = ApiConstants.baseUrl;
+   
   Future<APIResponse<User>> login(String email, String password) async {
     try {
       var response = await http.post(
@@ -24,14 +25,13 @@ class AuthService {
         var data = jsonDecode(response.body);
         print(data);
 
-        // Assuming the JWT is in `data['jwt']`
         String jwtToken = data['jwt'];
         User user = User.fromJson(data['user']);
 
         print(user);
 
         await TokenStorage.saveAccessToken(jwtToken);
-        await TokenStorage.saveUser(data['user']);
+        await TokenStorage.saveUser(user);
         return APIResponse(success: true, data: user);
       } else {
         var data = jsonDecode(response.body);

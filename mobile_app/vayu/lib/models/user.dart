@@ -1,6 +1,5 @@
 class User {
   String email;
-
   String password;
   String firstName;
   String lastName;
@@ -16,7 +15,7 @@ class User {
     required this.isVerified,
   });
 
-  static User fromJson(Map<String, dynamic> json) {
+  factory User.fromJson(Map<String, dynamic> json) {
     return User(
       email: json['email'],
       firstName: json['firstName'],
@@ -27,17 +26,14 @@ class User {
     );
   }
 
-  static Map<String, dynamic> toJson(User user) {
+  Map<String, dynamic> toJson() {
     return {
-      'email': user.email,
-      'firstName': user.firstName,
-      'lastName': user.lastName,
-      'password': user.password,
-      'profilePicture': user.profilePicture,
-      'isVerified': user.isVerified
+      'email': email,
+      'firstName': firstName,
+      'lastName': lastName,
+      'password': password,
+      'profilePicture': profilePicture,
+      'isVerified': isVerified,
     };
   }
-
-
-  
 }

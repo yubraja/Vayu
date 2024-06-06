@@ -17,18 +17,18 @@ class TokenStorage {
     await _storage.deleteAll();
   }
 
-  static Future<void> saveUser(Map<String, dynamic> user) async {
-    final json = jsonEncode(user);
+  static Future<void> saveUser(User user) async {
+    final json = jsonEncode(user.toJson());
     await _storage.write(key: 'user', value: json);
   }
 
   static Future<User?> getUser() async {
-    final json = await _storage.read(key: 'user');
-    if (json == null) {
+    final jsonString = await _storage.read(key: 'user');
+    if (jsonString == null) {
       return null;
     }
 
-    final userMap = jsonDecode(json);
+    final userMap = jsonDecode(jsonString);
     return User.fromJson(userMap);
   }
 }
