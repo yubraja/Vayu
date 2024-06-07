@@ -1,15 +1,13 @@
 import 'dart:async';
-
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:vayu/constants.dart';
 
 class ScanResultTile extends StatefulWidget {
-  const ScanResultTile({Key? key, required this.result, this.onTap})
-      : super(key: key);
+  const ScanResultTile({Key? key, required this.result}) : super(key: key);
 
   final ScanResult result;
-  final VoidCallback? onTap;
 
   @override
   State<ScanResultTile> createState() => _ScanResultTileState();
@@ -18,9 +16,10 @@ class ScanResultTile extends StatefulWidget {
 class _ScanResultTileState extends State<ScanResultTile> {
   BluetoothConnectionState _connectionState =
       BluetoothConnectionState.disconnected;
-
   late StreamSubscription<BluetoothConnectionState>
       _connectionStateSubscription;
+  BluetoothCharacteristic? _targetCharacteristic;
+  List<int> _receivedValues = [];
 
   @override
   void initState() {
@@ -45,6 +44,38 @@ class _ScanResultTileState extends State<ScanResultTile> {
     return _connectionState == BluetoothConnectionState.connected;
   }
 
+  Future<void> _connectAndGetServices() async {
+    try {
+      await widget.result.device.connect();
+      List<BluetoothService> services =
+          await widget.result.device.discoverServices();
+      for (BluetoothService service in services) {
+        for (BluetoothCharacteristic characteristic
+            in service.characteristics) {
+          if (characteristic.properties.notify) {
+            _targetCharacteristic = characteristic;
+            await _subscribeToCharacteristic(_targetCharacteristic!);
+            break;
+          }
+        }
+      }
+    } catch (e) {
+      print('Error: $e');
+    }
+  }
+
+  Future<void> _subscribeToCharacteristic(
+      BluetoothCharacteristic characteristic) async {
+    await characteristic.setNotifyValue(true);
+    characteristic.value.listen((value) {
+      if (mounted) {
+        setState(() {
+          _receivedValues = value;
+        });
+      }
+    });
+  }
+
   Widget _buildTitle(BuildContext context) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -66,24 +97,44 @@ class _ScanResultTileState extends State<ScanResultTile> {
 
   Widget _buildConnectButton(BuildContext context) {
     return ElevatedButton(
-      child: isConnected ? const Text('OPEN') : const Text('CONNECT'),
+      child: isConnected ? const Text('DISCONNECT') : const Text('CONNECT'),
       style: ElevatedButton.styleFrom(
         backgroundColor: kPrimaryColor,
         foregroundColor: Colors.white,
       ),
-      onPressed:
-          (widget.result.advertisementData.connectable) ? widget.onTap : null,
+      onPressed: isConnected ? _disconnect : _connectAndGetServices,
     );
+  }
+
+  Future<void> _disconnect() async {
+    await widget.result.device.disconnect();
+    setState(() {
+      _receivedValues = [];
+    });
+  }
+
+  String _bytesToReadableString(List<int> bytes) {
+    if (bytes.isEmpty) return '';
+
+    // Assuming each byte is a separate value
+    return bytes.map((byte) => byte.toString()).join(', ');
   }
 
   @override
   Widget build(BuildContext context) {
+    print(_receivedValues);
     var adv = widget.result.advertisementData;
     return ExpansionTile(
       title: _buildTitle(context),
       leading: Text(widget.result.rssi.toString()),
       trailing: _buildConnectButton(context),
       children: <Widget>[
+        if (_receivedValues.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(
+                'Received Values: ${_bytesToReadableString(_receivedValues)}'),
+          ),
         if (adv.advName.isNotEmpty) _buildAdvRow(context, 'Name', adv.advName),
         if (adv.txPowerLevel != null)
           _buildAdvRow(context, 'Tx Power Level', '${adv.txPowerLevel}'),
@@ -110,9 +161,7 @@ class _ScanResultTileState extends State<ScanResultTile> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(title, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(
-            width: 12.0,
-          ),
+          const SizedBox(width: 12.0),
           Expanded(
             child: Text(
               value,
