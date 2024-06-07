@@ -10,6 +10,7 @@ import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/screen/map_screen.dart';
 import 'package:vayu/screen/profile_screen.dart';
 import 'package:vayu/screen/route_screen.dart';
+import 'package:vayu/screen/select_screen.dart';
 
 // import './provider/background_services.dart';
 import './constants.dart';
@@ -80,9 +81,11 @@ class MyApp extends StatelessWidget {
             ),
           )),
       // home: const HomePage(),
-      initialRoute: '/home',
+      initialRoute: '/selectScreen',
       routes: {
         // '/': (context) => const MapScreen(),
+
+        '/selectScreen': (context) => const SelectScreen(),
 
         '/home': (context) => const HomeScreen(),
         '/welcome': (context) => const WelcomeScreen(),
