@@ -12,6 +12,19 @@ class RouteMapScreen extends StatefulWidget {
 }
 
 class _RouteMapScreenState extends State<RouteMapScreen> {
+  @override
+  void initState() {
+    // TODO: implement initState
+
+    Future.delayed(Duration(seconds: 0)).then((_) {
+      showModalBottomSheet(
+        context: context,
+        builder: (context) => _buildLocationModal(),
+      );
+    });
+    super.initState();
+  }
+
   LatLng? _initialLocation;
   LatLng? _finalLocation;
   MapController _mapController = MapController();
@@ -20,7 +33,9 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
 
   Future<void> _searchLocation(String query, bool isInitial) async {
     try {
-      List<Location> locations = await locationFromAddress(query);
+      List<Location> locations = await locationFromAddress(query.trim());
+
+      print(locations);
       if (locations.isNotEmpty) {
         Location location = locations.first;
         setState(() {
@@ -53,19 +68,6 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       resizeToAvoidBottomInset:
           false, // prevent resizing the body when keyboard is displayed
 
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: kPrimaryColor,
-        onPressed: () {
-          showModalBottomSheet(
-            context: context,
-            builder: (context) => _buildLocationModal(),
-          );
-        },
-        child: Icon(
-          Icons.add_location,
-          color: Colors.white,
-        ),
-      ),
       body: Stack(
         children: [
           FlutterMap(
@@ -115,6 +117,46 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                 ],
               ),
             ],
+          ),
+          _initialLocation != null && _finalLocation != null
+              ? Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: Align(
+                    alignment: Alignment.bottomRight,
+                    child: FloatingActionButton(
+                      child: IconButton(
+                          onPressed: null,
+                          icon: Icon(
+                            Icons.done,
+                            color: Colors.white,
+                          )),
+                      backgroundColor: kPrimaryColor,
+                      onPressed: () =>
+                          Navigator.pushNamed(context, '/select_screen'),
+                    ),
+                  ),
+                )
+              : Container(),
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Align(
+              alignment: _initialLocation != null && _finalLocation != null
+                  ? Alignment.bottomLeft
+                  : Alignment.bottomRight,
+              child: FloatingActionButton(
+                backgroundColor: kPrimaryColor,
+                onPressed: () {
+                  showModalBottomSheet(
+                    context: context,
+                    builder: (context) => _buildLocationModal(),
+                  );
+                },
+                child: Icon(
+                  Icons.add_location,
+                  color: Colors.white,
+                ),
+              ),
+            ),
           ),
         ],
       ),

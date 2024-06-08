@@ -9,7 +9,7 @@ import 'package:vayu/auth/pin/input_pin.dart';
 import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/screen/map_screen.dart';
 import 'package:vayu/screen/profile_screen.dart';
-import 'package:vayu/screen/route_screen.dart';
+import 'package:vayu/screen/Modes/route_screen.dart';
 import 'package:vayu/screen/select_screen.dart';
 
 // import './provider/background_services.dart';
@@ -101,7 +101,6 @@ class MyApp extends StatelessWidget {
 
         '/forgot_password': (context) => const ForgotPassword(),
         '/profile_screen': (context) => const ProfileScreen(),
-        '/route_screen': (context) => const RouteMapScreen(),
       },
     );
   }
