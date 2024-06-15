@@ -132,7 +132,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                           )),
                       backgroundColor: kPrimaryColor,
                       onPressed: () =>
-                          Navigator.pushNamed(context, '/select_screen'),
+                          Navigator.pushReplacementNamed(context, '/ble_screen', ),
                     ),
                   ),
                 )

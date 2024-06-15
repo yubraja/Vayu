@@ -6,14 +6,14 @@ import 'package:vayu/constants.dart';
 import 'package:vayu/screen/BLE/screens/bluetooth_off_screen.dart';
 import 'package:vayu/screen/BLE/screens/scan_screen.dart';
 
-class FlutterBlueApp extends StatefulWidget {
-  const FlutterBlueApp({Key? key}) : super(key: key);
+class BLEScreen extends StatefulWidget {
+  const BLEScreen({Key? key}) : super(key: key);
 
   @override
-  State<FlutterBlueApp> createState() => _FlutterBlueAppState();
+  State<BLEScreen> createState() => _BLEScreenState();
 }
 
-class _FlutterBlueAppState extends State<FlutterBlueApp> {
+class _BLEScreenState extends State<BLEScreen> {
   BluetoothAdapterState _adapterState = BluetoothAdapterState.unknown;
 
   late StreamSubscription<BluetoothAdapterState> _adapterStateStateSubscription;

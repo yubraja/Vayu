@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class SelectScreen extends StatelessWidget {
-  const SelectScreen({Key? key}) : super(key: key);
+  const     SelectScreen({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -34,7 +34,7 @@ class SelectScreen extends StatelessWidget {
                     onPressed: () {
                       Navigator.pushNamed(context, '/route_screen');
                     },
-                    child: Text('Mobile Mode'),
+                    child: Text('Mobile Route Mode'),
                   ),
                   SizedBox(height: 10),
                   ElevatedButton(
@@ -46,7 +46,7 @@ class SelectScreen extends StatelessWidget {
                     onPressed: () {
                       Navigator.pushNamed(context, '/second');
                     },
-                    child: Text('Stationary Mode'),
+                    child: Text('Mobile Mode'),
                   ),
                   SizedBox(height: 10),
                   ElevatedButton(
@@ -56,7 +56,7 @@ class SelectScreen extends StatelessWidget {
                         ),
                       ),
                       onPressed: () {},
-                      child: Text('Direct Device Connection')),
+                      child: Text('Stationary Mode')),
                 ],
               ),
             ),

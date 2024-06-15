@@ -51,7 +51,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
     try {
       await widget.device.connectAndUpdateStream();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Connected to device')),
+        const SnackBar(content: Text('Connected to device')),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -64,7 +64,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
     try {
       await widget.device.disconnectAndUpdateStream();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Disconnected from device')),
+        const SnackBar(content: Text('Disconnected from device')),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -83,7 +83,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
             onPressed: () {
               if (_connectionState == BluetoothConnectionState.connected) {
                 _disconnectFromDevice();
-              } else {
+              } else {    
                 _connectToDevice();
               }
             },
@@ -101,7 +101,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Connection State: $_connectionState'),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             if (_rssi != null) Text('RSSI: $_rssi dBm'),
           ],
         ),
