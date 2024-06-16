@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/signup_user.dart';
 import 'package:vayu/models/token.dart';
-import 'package:vayu/provider/tokenStorage.dart';
+import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
 
 import '../models/user.dart';

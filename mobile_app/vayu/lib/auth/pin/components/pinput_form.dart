@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vayu/constants.dart';
-import 'package:vayu/provider/authService.dart';
+import 'package:vayu/services/authService.dart';
 import '../../../utils/customToast.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 

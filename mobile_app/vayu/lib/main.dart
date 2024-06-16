@@ -21,7 +21,7 @@ void main() async {
   // await initializeService();
 
   runApp(const MyApp());
-} 
+}
 
 class MyApp extends StatelessWidget {
   const MyApp({Key? key}) : super(key: key);
@@ -80,7 +80,7 @@ class MyApp extends StatelessWidget {
             ),
           )),
       // home: const HomePage(),
-      initialRoute: '/login',
+      initialRoute: '/home',
       routes: {
         // '/': (context) => const MapScreen(),
 

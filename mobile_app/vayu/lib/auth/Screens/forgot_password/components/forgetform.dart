@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vayu/config/apiResponse.dart';
 import 'package:vayu/constants.dart';
-import 'package:vayu/provider/authService.dart';
+import 'package:vayu/services/authService.dart';
 import 'package:vayu/utils/parameterVal.dart';
 import 'package:vayu/utils/customToast.dart';
 

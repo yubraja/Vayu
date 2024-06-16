@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'login_event.dart';
 import 'login_state.dart';
-import 'package:vayu/provider/authService.dart';
+import 'package:vayu/services/authService.dart';
 import 'package:vayu/utils/customToast.dart';
 import 'package:vayu/config/apiResponse.dart';
 import 'package:vayu/models/user.dart';

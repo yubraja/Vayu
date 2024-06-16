@@ -38,7 +38,7 @@ class _MapScreenState extends State<MapScreen> {
     _checkGps();
     _getCurrentLocation();
     _fetchPollutionData();
-    _startPeriodicLocationUpdates();
+    // _startPeriodicLocationUpdates();
   }
 
   @override

@@ -14,11 +14,12 @@ class RouteMapScreen extends StatefulWidget {
 class _RouteMapScreenState extends State<RouteMapScreen> {
   LatLng? _initialLocation;
   LatLng? _finalLocation;
+  LatLng? _tempLocation;
+  bool _isSettingInitial = true;
   MapController _mapController = MapController();
   TextEditingController _initialLocationController = TextEditingController();
   TextEditingController _finalLocationController = TextEditingController();
   List<Location> _locationSuggestions = [];
-  bool _isInitialLocation = true;
 
   @override
   void initState() {
@@ -36,7 +37,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       List<Location> locations = await locationFromAddress(query.trim());
       setState(() {
         _locationSuggestions = locations;
-        _isInitialLocation = isInitial;
+        _isSettingInitial = isInitial;
       });
     } catch (e) {
       print('Error searching location: $e');
@@ -45,7 +46,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
 
   void _selectLocation(Location location) {
     setState(() {
-      if (_isInitialLocation) {
+      if (_isSettingInitial) {
         _initialLocation = LatLng(location.latitude, location.longitude);
         _initialLocationController.text =
             "${location.latitude}, ${location.longitude}";
@@ -56,6 +57,28 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       }
       _mapController.move(LatLng(location.latitude, location.longitude), 15.0);
       _locationSuggestions = [];
+    });
+  }
+
+  void _setTempLocationFromTap(LatLng latLng) {
+    setState(() {
+      _tempLocation = latLng;
+    });
+  }
+
+  void _confirmLocation() {
+    setState(() {
+      if (_isSettingInitial) {
+        _initialLocation = _tempLocation;
+        _initialLocationController.text =
+            "${_tempLocation!.latitude}, ${_tempLocation!.longitude}";
+        _isSettingInitial = false;
+      } else {
+        _finalLocation = _tempLocation;
+        _finalLocationController.text =
+            "${_tempLocation!.latitude}, ${_tempLocation!.longitude}";
+      }
+      _tempLocation = null;
     });
   }
 
@@ -75,8 +98,11 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: LatLng(27.7172, 85.3240), // Default center
-              initialZoom: 13.0,
+              center: LatLng(27.7172, 85.3240), // Default center
+              zoom: 13.0,
+              onTap: (tapPosition, point) {
+                _setTempLocationFromTap(point);
+              },
             ),
             children: [
               TileLayer(
@@ -107,6 +133,17 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                         size: 50.0,
                       ),
                     ),
+                  if (_tempLocation != null)
+                    Marker(
+                      width: 80.0,
+                      height: 80.0,
+                      point: _tempLocation!,
+                      child: Icon(
+                        Icons.location_on,
+                        color: Colors.grey,
+                        size: 50.0,
+                      ),
+                    ),
                 ],
               ),
               PolylineLayer(
@@ -133,6 +170,21 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                   backgroundColor: kPrimaryColor,
                   onPressed: () =>
                       Navigator.pushReplacementNamed(context, '/ble_screen'),
+                ),
+              ),
+            ),
+          if (_tempLocation != null)
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Align(
+                alignment: Alignment.topRight,
+                child: FloatingActionButton(
+                  child: Icon(
+                    Icons.check,
+                    color: Colors.white,
+                  ),
+                  backgroundColor: kPrimaryColor,
+                  onPressed: _confirmLocation,
                 ),
               ),
             ),
