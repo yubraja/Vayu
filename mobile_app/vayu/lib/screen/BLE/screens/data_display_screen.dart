@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:vayu/constants.dart';
+import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/utils/customToast.dart';
 
 class DataDisplayScreen extends StatefulWidget {
@@ -55,7 +56,12 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
     try {
       await widget.device.disconnect();
 
-      Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
+      if (mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => HomeScreen()),
+        );
+      }
 
       CustomToast.showErrorMsg('Disconnected from device');
     } catch (e) {
@@ -69,8 +75,12 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
       appBar: AppBar(
         leading: IconButton(
           onPressed: () {
-            Navigator.pushNamedAndRemoveUntil(
-                context, '/home', (route) => false);
+            //push to HomeScreen()
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => HomeScreen()),
+            );
           },
           icon: const Icon(
             Icons.arrow_back,
@@ -112,6 +122,27 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
                 ],
               ),
             ),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                style: Theme.of(context).elevatedButtonTheme.style?.copyWith(
+                          backgroundColor:
+                              MaterialStateProperty.all(kPrimaryColor),
+                        ) ??
+                    ElevatedButton.styleFrom(
+                      backgroundColor: kPrimaryColor,
+                      foregroundColor: Colors.white,
+                    ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => HomeScreen()),
+                  );
+                },
+                child: const Text('Provide History'),
+              ),
+            ),
           ],
         ),
       ),
@@ -128,7 +159,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.0),
           gradient: LinearGradient(
-            colors: [Colors.white, Colors.white],
+            colors: [Colors.white, Colors.grey.shade200],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -149,7 +180,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
                   label,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 16.0, // Reduced font size to prevent overflow
+                    fontSize: 16.0,
                     fontWeight: FontWeight.w500,
                     color: kPrimaryColor,
                   ),
@@ -160,7 +191,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
                 child: Text(
                   value.toString(),
                   style: const TextStyle(
-                    fontSize: 24.0, // Reduced font size to prevent overflow
+                    fontSize: 24.0,
                     fontWeight: FontWeight.bold,
                     color: kPrimaryColor,
                   ),

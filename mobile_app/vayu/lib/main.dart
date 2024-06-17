@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:vayu/auth/Screens/Login/login_screen.dart';
 import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
@@ -18,97 +17,86 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterBluePlus.setLogLevel(LogLevel.verbose, color: true);
 
-  // await initializeService();
-
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({Key? key}) : super(key: key);
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Vayu',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-          primaryColor: kPrimaryColor,
-          scaffoldBackgroundColor: Color.fromARGB(255, 250, 249, 249),
-          primaryTextTheme: const TextTheme(
-            bodyMedium: TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-            ),
-            titleMedium: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-            titleSmall: TextStyle(
-              color: Colors.black,
-              fontSize: 22,
-              fontWeight: FontWeight.w500,
-            ),
-            titleLarge: TextStyle(
-              color: kPrimaryColor,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+        primaryColor: kPrimaryColor,
+        scaffoldBackgroundColor: const Color.fromARGB(255, 250, 249, 249),
+        primaryTextTheme: const TextTheme(
+          bodyMedium: TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
           ),
-          appBarTheme: AppBarTheme(
-            backgroundColor: Colors.white,
+          titleMedium: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+          titleSmall: TextStyle(
+            color: Colors.black,
+            fontSize: 22,
+            fontWeight: FontWeight.w500,
+          ),
+          titleLarge: TextStyle(
+            color: kPrimaryColor,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        appBarTheme: AppBarTheme(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          iconTheme: const IconThemeData(color: Colors.black),
+          titleTextStyle: TextStyle(
+            color: kPrimaryColor,
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
             elevation: 0,
-            iconTheme: const IconThemeData(color: Colors.black),
-            titleTextStyle: TextStyle(
-              color: kPrimaryColor,
-              fontSize: 20,
-              fontWeight: FontWeight.w500,
-            ),
+            foregroundColor: Colors.white,
+            backgroundColor: kPrimaryColor,
+            shape: const StadiumBorder(),
+            maximumSize: const Size(double.infinity, 56),
+            minimumSize: const Size(double.infinity, 56),
           ),
-          elevatedButtonTheme: ElevatedButtonThemeData(
-            style: ElevatedButton.styleFrom(
-              elevation: 0,
-              foregroundColor: Colors.white,
-              backgroundColor: kPrimaryColor,
-              shape: const StadiumBorder(),
-              maximumSize: const Size(double.infinity, 56),
-              minimumSize: const Size(double.infinity, 56),
-            ),
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          filled: true,
+          fillColor: kPrimaryLightColor,
+          iconColor: kPrimaryColor,
+          prefixIconColor: kPrimaryColor,
+          contentPadding: EdgeInsets.symmetric(
+              horizontal: defaultPadding, vertical: defaultPadding),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(30)),
+            borderSide: BorderSide.none,
           ),
-          inputDecorationTheme: const InputDecorationTheme(
-            filled: true,
-            fillColor: kPrimaryLightColor,
-            iconColor: kPrimaryColor,
-            prefixIconColor: kPrimaryColor,
-            contentPadding: EdgeInsets.symmetric(
-                horizontal: defaultPadding, vertical: defaultPadding),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(30)),
-              borderSide: BorderSide.none,
-            ),
-          )),
-      // home: const HomePage(),
+        ),
+      ),
       initialRoute: '/home',
       routes: {
-        // '/': (context) => const MapScreen(),
-
         '/selectScreen': (context) => const SelectScreen(),
-
         '/home': (context) => const HomeScreen(),
         '/welcome': (context) => const WelcomeScreen(),
-
-        '/map_screen': ((context) => const MapScreen()),
-
-        '/route_screen': ((context) => const RouteMapScreen()),
-        //'/welcome
+        '/map_screen': (context) => const MapScreen(),
+        '/route_screen': (context) => const RouteMapScreen(),
         '/verifypin': (context) => const InputPin(),
         '/ble_screen': (context) => const BLEScreen(),
-
         '/login': (context) => const LoginScreen(),
         '/signup': (context) => const SignUpScreen(),
-
         '/forgot_password': (context) => const ForgotPassword(),
         '/profile_screen': (context) => const ProfileScreen(),
       },

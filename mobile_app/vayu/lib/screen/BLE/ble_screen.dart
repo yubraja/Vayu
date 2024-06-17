@@ -51,6 +51,7 @@ class _BLEScreenState extends State<BLEScreen> {
   }
 }
 
+
 //
 // This observer listens for Bluetooth Off and dismisses the DeviceScreen
 //
@@ -66,11 +67,22 @@ class BluetoothAdapterStateObserver extends NavigatorObserver {
           FlutterBluePlus.adapterState.listen((state) {
         if (state != BluetoothAdapterState.on) {
           // Pop the current route if Bluetooth is off
-          navigator?.pop();
+          navigator?.popUntil(ModalRoute.withName('/'));
+          navigator?.pushNamed('/ble_screen');
         }
       });
     }
+  
+
+  @override
+  void didPop(Route route, Route? previousRoute) {
+    super.didPop(route, previousRoute);
+    // Cancel the subscription when the route is popped
+    _adapterStateSubscription?.cancel();
+    _adapterStateSubscription = null;
   }
+}
+
 
   @override
   void didPop(Route route, Route? previousRoute) {
