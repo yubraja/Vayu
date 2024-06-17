@@ -1,14 +1,9 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:vayu/constants.dart';
-
-import 'device_screen.dart';
-import '../utils/snackbar.dart';
-import '../widgets/system_device_tile.dart';
-import '../widgets/scan_result_tile.dart';
-import '../utils/extra.dart';
+import 'package:vayu/utils/customToast.dart';
+import 'data_display_screen.dart';
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({Key? key}) : super(key: key);
@@ -18,7 +13,6 @@ class ScanScreen extends StatefulWidget {
 }
 
 class _ScanScreenState extends State<ScanScreen> {
-  List<BluetoothDevice> _systemDevices = [];
   List<ScanResult> _scanResults = [];
   bool _isScanning = false;
   late StreamSubscription<List<ScanResult>> _scanResultsSubscription;
@@ -29,19 +23,17 @@ class _ScanScreenState extends State<ScanScreen> {
     super.initState();
 
     _scanResultsSubscription = FlutterBluePlus.scanResults.listen((results) {
-      _scanResults = results;
-      if (mounted) {
-        setState(() {});
-      }
+      setState(() {
+        _scanResults = results;
+      });
     }, onError: (e) {
-      Snackbar.show(ABC.b, prettyException("Scan Error:", e), success: false);
+      CustomToast.showErrorMsg("Error: $e");
     });
 
     _isScanningSubscription = FlutterBluePlus.isScanning.listen((state) {
-      _isScanning = state;
-      if (mounted) {
-        setState(() {});
-      }
+      setState(() {
+        _isScanning = state;
+      });
     });
   }
 
@@ -52,56 +44,41 @@ class _ScanScreenState extends State<ScanScreen> {
     super.dispose();
   }
 
-  Future onScanPressed() async {
-    try {
-      _systemDevices = await FlutterBluePlus.systemDevices;
-    } catch (e) {
-      Snackbar.show(ABC.b, prettyException("System Devices Error:", e),
-          success: false);
-    }
+  Future<void> onScanPressed() async {
     try {
       await FlutterBluePlus.startScan(timeout: const Duration(seconds: 15));
     } catch (e) {
-      Snackbar.show(ABC.b, prettyException("Start Scan Error:", e),
-          success: false);
-    }
-    if (mounted) {
-      setState(() {});
+      CustomToast.showErrorMsg("Start Scan Error: $e");
     }
   }
 
-  Future onStopPressed() async {
+  Future<void> onStopPressed() async {
     try {
       FlutterBluePlus.stopScan();
     } catch (e) {
-      Snackbar.show(ABC.b, prettyException("Stop Scan Error:", e),
-          success: false);
+      CustomToast.showErrorMsg("Stop Scan Error: $e");
     }
   }
 
-  void onConnectPressed(BluetoothDevice device) {
-    device.connectAndUpdateStream().catchError((e) {
-      Snackbar.show(ABC.c, prettyException("Connect Error:", e),
-          success: false);
-    });
-    MaterialPageRoute route = MaterialPageRoute(
-        builder: (context) => DeviceScreen(device: device),
-        settings: const RouteSettings(name: '/DeviceScreen'));
-    Navigator.of(context).push(route);
-  }
+  Future<void> onDeviceSelected(BluetoothDevice device) async {
+    try {
+      await device.connect();
+      CustomToast.showSuccessMsg("Connected to device");
 
-  Future onRefresh() {    
-    if (_isScanning == false) {
-      FlutterBluePlus.startScan(timeout: const Duration(seconds: 15));
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              DataDisplayScreen(device: device, initialData: []),
+        ),
+      );
+    } catch (e) {
+      CustomToast.showErrorMsg("Failed to connect: $e");
     }
-    if (mounted) {
-      setState(() {});
-    }
-    return Future.delayed(const Duration(milliseconds: 500));
   }
 
   Widget buildScanButton(BuildContext context) {
-    if (FlutterBluePlus.isScanningNow) {
+    if (_isScanning) {
       return FloatingActionButton(
         onPressed: onStopPressed,
         backgroundColor: Colors.red,
@@ -109,65 +86,63 @@ class _ScanScreenState extends State<ScanScreen> {
       );
     } else {
       return FloatingActionButton(
-          onPressed: onScanPressed,
-          child: const Text("SCAN"));
+        onPressed: onScanPressed,
+        child: const Text("SCAN"),
+      );
     }
-  }
-
-  List<Widget> _buildSystemDeviceTiles(BuildContext context) {
-    return _systemDevices
-        .map(
-          (d) => SystemDeviceTile(
-            device: d,
-            onOpen: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => DeviceScreen(device: d),
-                settings: const RouteSettings(name: '/DeviceScreen'),
-              ),
-            ),
-            onConnect: () => onConnectPressed(d),
-          ),
-        )
-        .toList();
-  }
-
-  List<Widget> _buildScanResultTiles(BuildContext context) {
-    return _scanResults
-        .map(
-          (r) => ScanResultTile(
-            result: r,
-          ),
-        )
-        .toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldMessenger(
-      key: Snackbar.snackBarKeyB,
-      child: Scaffold(
-        appBar: AppBar(
-          centerTitle: true,
-          title: const Text(
-            'Find Devices',
-            style: TextStyle(
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+            icon: Icon(
+              Icons.arrow_back,
               color: kPrimaryColor,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
             ),
+            onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                context, '/select_screen', (route) => false)),
+        title: const Text(
+          'Find Devices',
+          style: TextStyle(
+            color: kPrimaryColor,
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
           ),
         ),
-        body: RefreshIndicator(
-          onRefresh: onRefresh,
-          child: ListView(
-            children: <Widget>[
-              ..._buildSystemDeviceTiles(context),
-              ..._buildScanResultTiles(context),
-            ],
-          ),
-        ),
-        floatingActionButton: buildScanButton(context),
       ),
+      body: RefreshIndicator(
+        onRefresh: onScanPressed,
+        child: ListView.builder(
+          itemBuilder: (context, index) {
+            final result = _scanResults[index];
+            return Padding(
+              padding: const EdgeInsets.all(10.0),
+              child: ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(color: kPrimaryColor, width: 1),
+                ),
+                isThreeLine: true,
+                leading: Icon(Icons.bluetooth),
+                title: Text(result.device.name.isEmpty
+                    ? "Unknown Device"
+                    : result.device.name),
+                subtitle: Text(result.device.id.toString()),
+                trailing: TextButton(
+                    onPressed: () {
+                      onDeviceSelected(result.device);
+                    },
+                    child: Text('Connect')),
+                onTap: () => onDeviceSelected(result.device),
+              ),
+            );
+          },
+          itemCount: _scanResults.length,
+        ),
+      ),
+      floatingActionButton: buildScanButton(context),
     );
   }
 }

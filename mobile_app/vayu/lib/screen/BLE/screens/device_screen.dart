@@ -1,9 +1,7 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:vayu/constants.dart';
-import 'package:vayu/screen/BLE/utils/extra.dart';
+import 'data_display_screen.dart';
 
 class DeviceScreen extends StatefulWidget {
   final BluetoothDevice device;
@@ -17,42 +15,37 @@ class DeviceScreen extends StatefulWidget {
 class _DeviceScreenState extends State<DeviceScreen> {
   BluetoothConnectionState _connectionState =
       BluetoothConnectionState.disconnected;
-  int? _rssi;
-
-  late StreamSubscription<BluetoothConnectionState>
-      _connectionStateSubscription;
+  bool _isNavigating = false;
+  StreamSubscription<BluetoothConnectionState>? _deviceStateSubscription;
 
   @override
   void initState() {
     super.initState();
-
-    _connectionStateSubscription =
-        widget.device.connectionState.listen((state) {
-      setState(() {
-        _connectionState = state;
-      });
-      if (state == BluetoothConnectionState.connected && _rssi == null) {
-        widget.device.readRssi().then((value) {
-          setState(() {
-            _rssi = value;
-          });
-        });
-      }
-    });
+    _connectToDevice();
   }
 
   @override
   void dispose() {
-    _connectionStateSubscription.cancel();
+    _deviceStateSubscription?.cancel();
     super.dispose();
   }
 
   Future<void> _connectToDevice() async {
     try {
-      await widget.device.connectAndUpdateStream();
+      await widget.device.connect();
+      setState(() {
+        _connectionState = BluetoothConnectionState.connected;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Connected to device')),
       );
+
+      // Listen to device state
+      _deviceStateSubscription = widget.device.connectionState.listen((state) {
+        if (state == BluetoothConnectionState.connected && !_isNavigating) {
+          _startListeningToCharacteristics();
+        }
+      });
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to connect: $e')),
@@ -60,9 +53,37 @@ class _DeviceScreenState extends State<DeviceScreen> {
     }
   }
 
+  void _startListeningToCharacteristics() {
+    widget.device.discoverServices().then((services) {
+      for (var service in services) {
+        for (var characteristic in service.characteristics) {
+          if (characteristic.uuid.toString() ==
+              "beb5483e-36e1-4688-b7f5-ea07361b26a8") {
+            characteristic.value.listen((value) {
+              if (!_isNavigating) {
+                _isNavigating = true;
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => DataDisplayScreen(
+                        device: widget.device, initialData: value),
+                  ),
+                );
+              }
+            });
+            characteristic.setNotifyValue(true);
+          }
+        }
+      }
+    });
+  }
+
   Future<void> _disconnectFromDevice() async {
     try {
-      await widget.device.disconnectAndUpdateStream();
+      await widget.device.disconnect();
+      setState(() {
+        _connectionState = BluetoothConnectionState.disconnected;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Disconnected from device')),
       );
@@ -77,13 +98,13 @@ class _DeviceScreenState extends State<DeviceScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.device.platformName),
+        title: Text(widget.device.name),
         actions: [
           IconButton(
             onPressed: () {
               if (_connectionState == BluetoothConnectionState.connected) {
                 _disconnectFromDevice();
-              } else {    
+              } else {
                 _connectToDevice();
               }
             },
@@ -101,8 +122,8 @@ class _DeviceScreenState extends State<DeviceScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Connection State: $_connectionState'),
-            const SizedBox(height: 8),
-            if (_rssi != null) Text('RSSI: $_rssi dBm'),
+            if (_connectionState == BluetoothConnectionState.connected)
+              const Text('Receiving data...'),
           ],
         ),
       ),

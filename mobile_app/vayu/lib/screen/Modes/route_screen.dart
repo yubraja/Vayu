@@ -16,14 +16,14 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
   LatLng? _finalLocation;
   LatLng? _tempLocation;
   bool _isSettingInitial = true;
-  MapController _mapController = MapController();
-  TextEditingController _initialLocationController = TextEditingController();
-  TextEditingController _finalLocationController = TextEditingController();
+  final MapController _mapController = MapController();
+  final TextEditingController _initialLocationController = TextEditingController();
+  final TextEditingController _finalLocationController = TextEditingController();
   List<Location> _locationSuggestions = [];
 
   @override
   void initState() {
-    Future.delayed(Duration(seconds: 0)).then((_) {
+    Future.delayed(const Duration(seconds: 0)).then((_) {
       showModalBottomSheet(
         context: context,
         builder: (context) => _buildLocationModal(),
@@ -98,7 +98,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              center: LatLng(27.7172, 85.3240), // Default center
+              center: const LatLng(27.7172, 85.3240), // Default center
               zoom: 13.0,
               onTap: (tapPosition, point) {
                 _setTempLocationFromTap(point);
@@ -116,7 +116,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                       width: 80.0,
                       height: 80.0,
                       point: _initialLocation!,
-                      child: Icon(
+                      child: const Icon(
                         Icons.location_on,
                         color: kPrimaryColor,
                         size: 50.0,
@@ -127,7 +127,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                       width: 80.0,
                       height: 80.0,
                       point: _finalLocation!,
-                      child: Icon(
+                      child: const Icon(
                         Icons.flag,
                         color: kPrimaryColor,
                         size: 50.0,
@@ -138,7 +138,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                       width: 80.0,
                       height: 80.0,
                       point: _tempLocation!,
-                      child: Icon(
+                      child: const Icon(
                         Icons.location_on,
                         color: Colors.grey,
                         size: 50.0,
@@ -163,13 +163,14 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
               child: Align(
                 alignment: Alignment.bottomRight,
                 child: FloatingActionButton(
-                  child: Icon(
-                    Icons.done,
-                    color: Colors.white,
-                  ),
+                  heroTag: 'confirmLocationBtn',
                   backgroundColor: kPrimaryColor,
                   onPressed: () =>
                       Navigator.pushReplacementNamed(context, '/ble_screen'),
+                  child: const Icon(
+                    Icons.done,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
@@ -179,12 +180,13 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
               child: Align(
                 alignment: Alignment.topRight,
                 child: FloatingActionButton(
-                  child: Icon(
+                  heroTag: 'tempLocationBtn',
+                  backgroundColor: kPrimaryColor,
+                  onPressed: _confirmLocation,
+                  child: const Icon(
                     Icons.check,
                     color: Colors.white,
                   ),
-                  backgroundColor: kPrimaryColor,
-                  onPressed: _confirmLocation,
                 ),
               ),
             ),
@@ -195,6 +197,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                   ? Alignment.bottomLeft
                   : Alignment.bottomRight,
               child: FloatingActionButton(
+                heroTag: 'addLocationBtn',
                 backgroundColor: kPrimaryColor,
                 onPressed: () {
                   showModalBottomSheet(
@@ -202,7 +205,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                     builder: (context) => _buildLocationModal(),
                   );
                 },
-                child: Icon(
+                child: const Icon(
                   Icons.add_location,
                   color: Colors.white,
                 ),
@@ -221,7 +224,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
           bottom: MediaQuery.of(context).viewInsets.bottom + 20,
         ),
         child: Container(
-          padding: EdgeInsets.all(20),
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -236,7 +239,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                child: Text('Save Locations'),
+                child: const Text('Save Locations'),
               ),
             ],
           ),
@@ -256,7 +259,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       child: TextField(
         controller: controller,
         decoration: InputDecoration(
-          prefixIcon: Icon(Icons.search),
+          prefixIcon: const Icon(Icons.search),
           hintText: hint,
           fillColor: Colors.white,
           border: InputBorder.none,
