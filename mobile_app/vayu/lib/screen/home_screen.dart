@@ -17,13 +17,15 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: _onItemTapped,
-        selectedItemColor: Colors.purple,
+        selectedItemColor: kPrimaryColor,
         type: BottomNavigationBarType.fixed,
         items: const <BottomNavigationBarItem>[
           BottomNavigationBarItem(
@@ -32,14 +34,16 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.data_saver_off_rounded),
-            label: 'Air Qualtiy',
+            label: 'Air Quality',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.article_outlined),
             label: 'Device',
           ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline_sharp), label: 'Profile')
+            icon: Icon(Icons.person_outline_sharp),
+            label: 'Profile',
+          ),
         ],
       ),
       body: widgets[selectedIndex],

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:vayu/constants.dart';
+import 'package:vayu/main.dart';
 import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/utils/customToast.dart';
 
@@ -59,7 +60,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
       if (mounted) {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => HomeScreen()),
+          MaterialPageRoute(builder: (context) => MyApp()),
         );
       }
 
@@ -79,7 +80,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
 
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => HomeScreen()),
+              MaterialPageRoute(builder: (context) => MyApp()),
             );
           },
           icon: const Icon(
@@ -137,7 +138,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
                 onPressed: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => HomeScreen()),
+                    MaterialPageRoute(builder: (context) => MyApp()),
                   );
                 },
                 child: const Text('Provide History'),

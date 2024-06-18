@@ -5,14 +5,6 @@ class SelectScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-            onPressed: () {},
-            icon: Icon(
-              Icons.chevron_left,
-              size: 30,
-            )),
-      ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
         child: Column(

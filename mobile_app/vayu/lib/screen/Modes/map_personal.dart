@@ -47,8 +47,6 @@ class _MapPersonalState extends State<MapPersonal> {
     super.dispose();
   }
 
- 
-
   Future<void> _checkGps() async {
     if (!(await Geolocator.isLocationServiceEnabled())) {
       showDialog(
@@ -71,8 +69,6 @@ class _MapPersonalState extends State<MapPersonal> {
       );
     }
   }
-
-
 
   Future<void> _getCurrentLocation() async {
     try {
@@ -98,7 +94,6 @@ class _MapPersonalState extends State<MapPersonal> {
       }
 
       Position position = await Geolocator.getCurrentPosition();
-
 
       // Save current location data
       DataSave dataSave = DataSave();
@@ -136,20 +131,16 @@ class _MapPersonalState extends State<MapPersonal> {
     });
   }
 
- 
-
-
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-       
         body: Stack(
           children: [
             FlutterMap(
               mapController: _mapController,
               options: MapOptions(
-                initialCenter:  _initialLocation,
+                initialCenter: _initialLocation,
                 initialZoom: 18,
               ),
               children: [
@@ -198,13 +189,11 @@ class _MapPersonalState extends State<MapPersonal> {
                 MarkerLayer(markers: _buildPollutionMarkers()),
               ],
             ),
-            
           ],
         ),
       ),
     );
   }
-
 
   List<CircleMarker> _buildPollutionCircles() {
     if (_pollutionData == null) return [];
