@@ -6,6 +6,8 @@ import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
+import 'package:vayu/screen/change_password_screen.dart';
+import 'package:vayu/screen/edit_profile_screen.dart';
 import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/screen/map_screen.dart';
 import 'package:vayu/screen/profile_screen.dart';
@@ -81,7 +83,7 @@ class MyApp extends StatelessWidget {
           contentPadding: EdgeInsets.symmetric(
               horizontal: defaultPadding, vertical: defaultPadding),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(30)),
+            borderRadius: BorderRadius.all(Radius.circular(10)),
             borderSide: BorderSide.none,
           ),
         ),
@@ -99,6 +101,8 @@ class MyApp extends StatelessWidget {
         '/signup': (context) => const SignUpScreen(),
         '/forgot_password': (context) => const ForgotPassword(),
         '/profile_screen': (context) => const ProfileScreen(),
+        '/edit_profile': (context) => const EditProfileScreen(),
+        '/change_password': (context) => const ChangePasswordScreen(),
       },
     );
   }

@@ -31,4 +31,8 @@ class TokenStorage {
     final userMap = jsonDecode(jsonString);
     return User.fromJson(userMap);
   }
+
+  static Future<void> clearUser() async {
+    await _storage.delete(key: 'user');
+  }
 }
