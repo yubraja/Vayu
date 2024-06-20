@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vayu/constants.dart';
+import 'package:vayu/services/edit_val.dart';
 import 'package:vayu/utils/customToast.dart';
 
 class ChangePasswordState {
@@ -15,13 +16,15 @@ class ChangePasswordState {
 
   Future<bool> changePassword(
       String oldPassword, String newPassword, String confirmPassword) async {
-    // Simulate API call
-    await Future.delayed(const Duration(seconds: 1));
-    print('Old Password: $oldPassword');
-    print('New Password: $newPassword');
-    print('Confirm Password: $confirmPassword');
-
-    return true;
+    try {
+      EditVal editVal = EditVal();
+      bool val = await editVal.changePassword(
+          oldPassword, newPassword, confirmPassword);
+      return val;
+    } catch (e) {
+      print('Error changing password: $e');
+      return false;
+    }
   }
 }
 
@@ -30,12 +33,13 @@ class ChangePasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final editProfileState =
+    final changePasswordState =
         ValueNotifier<ChangePasswordState>(ChangePasswordState(
       oldPasswordController: TextEditingController(),
       newPasswordController: TextEditingController(),
       confirmPasswordController: TextEditingController(),
     ));
+    final isLoading = ValueNotifier<bool>(false);
 
     return Scaffold(
       appBar: AppBar(
@@ -51,7 +55,7 @@ class ChangePasswordScreen extends StatelessWidget {
         title: const Text('Change Password'),
       ),
       body: ValueListenableBuilder<ChangePasswordState>(
-        valueListenable: editProfileState,
+        valueListenable: changePasswordState,
         builder: (context, state, child) {
           return Container(
             padding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
@@ -87,7 +91,7 @@ class ChangePasswordScreen extends StatelessWidget {
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      labelText: 'Confirm Password',
+                      labelText: 'New Password',
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -103,37 +107,58 @@ class ChangePasswordScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () async {
-                      //validate first
-                      if (state.oldPasswordController.text.isEmpty ||
-                          state.newPasswordController.text.isEmpty ||
-                          state.confirmPasswordController.text.isEmpty) {
-                        CustomToast.showErrorMsg('Please fill all fields');
-                        return;
-                      } else if (state.newPasswordController.text !=
-                          state.confirmPasswordController.text) {
-                        CustomToast.showErrorMsg('Passwords do not match');
-                        return;
-                      }
+                  ValueListenableBuilder<bool>(
+                    valueListenable: isLoading,
+                    builder: (context, loading, child) {
+                      return ElevatedButton(
+                        onPressed: loading
+                            ? null
+                            : () async {
+                                // Validate inputs
+                                if (state.oldPasswordController.text.isEmpty ||
+                                    state.newPasswordController.text.isEmpty ||
+                                    state.confirmPasswordController.text
+                                        .isEmpty) {
+                                  CustomToast.showErrorMsg(
+                                      'Please fill all fields');
+                                  return;
+                                } else if (state.newPasswordController.text !=
+                                    state.confirmPasswordController.text) {
+                                  CustomToast.showErrorMsg(
+                                      'Passwords do not match');
+                                  return;
+                                }
 
-                      bool val = await state.changePassword(
-                          state.oldPasswordController.text,
-                          state.newPasswordController.text,
-                          state.confirmPasswordController.text);
+                                isLoading.value = true;
 
-                      if (val) {
-                        CustomToast.showSuccessMsg(
-                            'Password changed successfully');
-                        Navigator.pop(context);
-                      } else {
-                        CustomToast.showErrorMsg('Password change failed');
-                      }
+                                bool val = await state.changePassword(
+                                    state.oldPasswordController.text,
+                                    state.newPasswordController.text,
+                                    state.confirmPasswordController.text);
+
+                                isLoading.value = false;
+
+                                if (val) {
+                                  CustomToast.showSuccessMsg(
+                                      'Password changed successfully');
+                                  Navigator.pop(context);
+                                } else {
+                                  CustomToast.showErrorMsg(
+                                      'Password change failed');
+                                }
+                              },
+                        child: loading
+                            ? const CircularProgressIndicator(
+                                valueColor:
+                                    AlwaysStoppedAnimation<Color>(Colors.white),
+                              )
+                            : const Text(
+                                'Save Changes',
+                                style: TextStyle(
+                                    color: Colors.white, fontSize: 15),
+                              ),
+                      );
                     },
-                    child: const Text(
-                      'Save Changes',
-                      style: TextStyle(color: Colors.white, fontSize: 15),
-                    ),
                   ),
                 ],
               ),
