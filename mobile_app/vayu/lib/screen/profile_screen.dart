@@ -4,11 +4,32 @@ import 'package:vayu/services/data_load.dart';
 import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/widgets/profileMenuWidget.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
+  @override
+  _ProfileScreenState createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
+  late Future<User?> _userFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _userFuture = getUser();
+  }
+
   Future<User?> getUser() async {
-    return await TokenStorage.getUser()??await DataLoad().fetchUser();
+    return await TokenStorage.getUser() ?? await DataLoad().fetchUser();
+  }
+
+  @override
+  void didPopNext() {
+    // Refresh user data when coming back from another screen
+    setState(() {
+      _userFuture = getUser();
+    });
   }
 
   @override
@@ -23,7 +44,7 @@ class ProfileScreen extends StatelessWidget {
           child: SizedBox(
             width: double.infinity,
             child: FutureBuilder<User?>(
-              future: getUser(),
+              future: _userFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
@@ -67,7 +88,7 @@ class ProfileScreen extends StatelessWidget {
                       height: 50,
                       child: ElevatedButton(
                         onPressed: () =>
-                            {Navigator.pushNamed(context, '/edit_profile')},
+                            Navigator.pushNamed(context, '/edit_profile'),
                         child: const Text(
                           'Edit Profile',
                           style: TextStyle(color: Colors.white),
@@ -117,5 +138,29 @@ class ProfileScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Subscribe to route observer to detect when this screen is popped back to
+    ModalRoute.of(context)?.addScopedWillPopCallback(() async {
+      setState(() {
+        _userFuture = getUser();
+      });
+      return true;
+    });
+  }
+
+  @override
+  void dispose() {
+    // Unsubscribe from route observer
+    ModalRoute.of(context)?.removeScopedWillPopCallback(() async {
+      setState(() {
+        _userFuture = getUser();
+      });
+      return true;
+    });
+    super.dispose();
   }
 }

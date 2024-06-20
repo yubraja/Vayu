@@ -11,8 +11,10 @@ Future<User?> getUser() async {
   User? user = await TokenStorage.getUser();
 
   if (user == null) {
-    return DataLoad().fetchUser();
+    user = await DataLoad().fetchUser();
   }
+
+  return user;
 }
 
 class DataShowing extends StatelessWidget {
@@ -28,7 +30,7 @@ class DataShowing extends StatelessWidget {
     final String status = QualityDefine(aqi).keys.first;
 
     return Scaffold(
-      body: FutureBuilder(
+      body: FutureBuilder<User?>(
           future: getUser(),
           builder: (ctx, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
@@ -37,9 +39,9 @@ class DataShowing extends StatelessWidget {
               return const Center(
                 child: Text('An error occurred'),
               );
-            
             } else if (snapshot.hasData) {
-              SingleChildScrollView(
+              final user = snapshot.data!;
+              return SingleChildScrollView(
                 child: Stack(
                   children: <Widget>[
                     Column(
@@ -173,7 +175,7 @@ class DataShowing extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Hi $name  👋',
+                                'Hi ${user.firstName} ${user.lastName} 👋',
                                 style: Theme.of(context)
                                     .primaryTextTheme
                                     .titleMedium,
@@ -329,7 +331,7 @@ class DataShowing extends StatelessWidget {
                 ),
               );
             }
-              return const Center(child: Text('No data found'));
+            return const Center(child: Text('No data found'));
           }),
     );
   }

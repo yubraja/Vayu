@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/screen/components/edit_profile_state.dart';
 import 'package:vayu/services/data_load.dart';
-
 import 'package:vayu/utils/customToast.dart';
 
 class EditProfileScreen extends StatelessWidget {
@@ -16,6 +15,8 @@ class EditProfileScreen extends StatelessWidget {
       emailController: TextEditingController(),
       lastNameController: TextEditingController(),
     ));
+    final isLoading = ValueNotifier<bool>(false);
+
     editProfileState.value.fetchUser(editProfileState);
 
     DataLoad dataLoad = DataLoad();
@@ -133,31 +134,47 @@ class EditProfileScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () async {
-                      if (state.firstNameController.text.isEmpty ||
-                          state.lastNameController.text.isEmpty ||
-                          state.emailController.text.isEmpty) {
-                        CustomToast.showErrorMsg('Please fill all fields');
-                        return;
-                      } else if (!state.emailController.text.contains('@')) {
-                        CustomToast.showErrorMsg('Invalid email address');
-                        return;
-                      }
+                  ValueListenableBuilder<bool>(
+                    valueListenable: isLoading,
+                    builder: (context, loading, child) {
+                      return ElevatedButton(
+                        onPressed: loading
+                            ? null
+                            : () async {
+                                if (state.firstNameController.text.isEmpty ||
+                                    state.lastNameController.text.isEmpty ||
+                                    state.emailController.text.isEmpty) {
+                                  CustomToast.showErrorMsg(
+                                      'Please fill all fields');
+                                  return;
+                                } else if (!state.emailController.text
+                                    .contains('@')) {
+                                  CustomToast.showErrorMsg(
+                                      'Invalid email address');
+                                  return;
+                                }
 
-                      //if value is not changed then only navigate to pop without showing any message
-
-                      await state.editProfile(
-                        state.firstNameController.text,
-                        state.lastNameController.text,
-                        state.emailController.text,
+                                isLoading.value = true;
+                                await state.editProfile(
+                                  state.firstNameController.text,
+                                  state.lastNameController.text,
+                                  state.emailController.text,
+                                );
+                                isLoading.value = false;
+                                Navigator.pop(context);
+                              },
+                        child: loading
+                            ? const CircularProgressIndicator(
+                                valueColor:
+                                    AlwaysStoppedAnimation<Color>(Colors.white),
+                              )
+                            : const Text(
+                                'Save Changes',
+                                style: TextStyle(
+                                    color: Colors.white, fontSize: 15),
+                              ),
                       );
-                      Navigator.pop(context);
                     },
-                    child: const Text(
-                      'Save Changes',
-                      style: TextStyle(color: Colors.white, fontSize: 15),
-                    ),
                   ),
                 ],
               ),
@@ -174,11 +191,11 @@ class EditProfileScreen extends StatelessWidget {
       context: context,
       position: RelativeRect.fromLTRB(100, 200, 100, 200), // Position the menu
       items: [
-        PopupMenuItem<String>(
+        const PopupMenuItem<String>(
           value: 'gallery',
           child: Text('Choose from Gallery'),
         ),
-        PopupMenuItem<String>(
+        const PopupMenuItem<String>(
           value: 'camera',
           child: Text('Capture with Camera'),
         ),

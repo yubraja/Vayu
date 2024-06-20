@@ -61,8 +61,6 @@ class EditProfileState {
 
   Future<void> editProfile(
       String firstName, String lastName, String email) async {
-    // Simulate API call
-
     if (firstName.isEmpty || lastName.isEmpty || email.isEmpty) {
       CustomToast.showErrorMsg('Please fill all fields');
       return;
