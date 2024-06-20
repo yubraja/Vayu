@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vayu/models/user.dart';
+import 'package:vayu/services/data_load.dart';
 import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/widgets/profileMenuWidget.dart';
 
@@ -7,7 +8,7 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   Future<User?> getUser() async {
-    return await TokenStorage.getUser();
+    return await TokenStorage.getUser()??await DataLoad().fetchUser();
   }
 
   @override
