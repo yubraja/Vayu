@@ -1,0 +1,58 @@
+import 'dart:convert';
+
+import 'package:vayu/constants.dart';
+import 'package:vayu/models/user.dart';
+import 'package:vayu/services/tokenStorage.dart';
+import 'package:http/http.dart' as http;
+import 'package:vayu/utils/customToast.dart';
+class EditVal{
+
+  final String _baseUrl = ApiConstants.baseUrl;
+Future<bool> updateUser(String firstName, String lastName, String email) async {
+    try {
+      print('Remotely fetching user from server');
+      String? token = await TokenStorage.getAccessToken();
+      print('Token: $token');
+
+      if (token == null) {
+        throw Exception('No token found');
+      }
+
+      final response = await http.put(
+        Uri.parse(_baseUrl + '/users/me'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'firstName': firstName,
+          'lastName': lastName,
+          'email': email,
+        }),
+      );
+
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        // If the server returns an OK response, then parse the JSON.
+        final user = User.fromJson(jsonDecode(response.body));
+
+        TokenStorage.saveUser(user);
+
+        return true;
+      } else if (response.statusCode == 401) {
+        CustomToast.showErrorMsg('Unauthorized: Token Invalid');
+        throw Exception('Unauthorized: Token Invalid');
+      } else {
+        print('Failed to Edit user: ${response.statusCode}');
+        throw Exception('Failed to load User from server');
+      }
+    } catch (e) {
+      print('Error Editing  user: $e');
+      throw e; // Rethrow the exception to propagate it further
+    }
+  }
+
+
+}

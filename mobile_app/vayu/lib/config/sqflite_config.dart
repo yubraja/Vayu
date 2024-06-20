@@ -60,7 +60,7 @@ class UserData {
         time = DateTime.parse(map[columnTime]); // Parse string back to DateTime
 }
 
-class UserProvider {
+class DataProvider {
   static Future<void> _createTable(Database db) async {
     await db.execute('''
     CREATE TABLE IF NOT EXISTS $tableLocation (

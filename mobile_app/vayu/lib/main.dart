@@ -5,6 +5,7 @@ import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
 import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
+import 'package:vayu/provider/user_provider.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
 import 'package:vayu/screen/change_password_screen.dart';
 import 'package:vayu/screen/edit_profile_screen.dart';
@@ -14,12 +15,20 @@ import 'package:vayu/screen/profile_screen.dart';
 import 'package:vayu/screen/Modes/route_screen.dart';
 import 'package:vayu/screen/select_screen.dart';
 import './constants.dart';
+import 'package:provider/provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterBluePlus.setLogLevel(LogLevel.verbose, color: true);
 
-  runApp(const MyApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => UserProvider()),
+      ],
+      child: MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {

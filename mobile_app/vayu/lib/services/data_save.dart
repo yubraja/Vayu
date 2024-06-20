@@ -22,27 +22,27 @@ class DataSave {
       time: DateTime.now(),
     );
 
-    await UserProvider.writeTable(userData);
+    await DataProvider.writeTable(userData);
 
     print(userData.pm);
     print('Data saved successfully');
   }
 
   Future<List<LatLng>> getSavedLocations() async {
-    List<UserData> users = await UserProvider.readTable();
+    List<UserData> users = await DataProvider.readTable();
     List<LatLng> locations =
         users.map((user) => LatLng(user.latitude, user.longitude)).toList();
     return locations;
   }
 
   Future<List<double>> getSavedData() async {
-    List<UserData> users = await UserProvider.readTable();
+    List<UserData> users = await DataProvider.readTable();
     List<double> data = users.map((user) => user.pm).toList();
     return data;
   }
 
   // Future<List<PollutionData>> getPollutionData() async {
-  //   List<UserData> users = await UserProvider.readTable();
+  //   List<UserData> users = await DataProvider.readTable();
   //   List<PollutionData> pollutionData = users
   //       .map((user) =>
   //           PollutionData(LatLng(user.latitude, user.longitude), user.pm))
@@ -50,7 +50,6 @@ class DataSave {
   //   print(pollutionData);
   //   return pollutionData;
   // }
-
 
   // Function to calculate the distance between two points
   double calculateDistance(LatLng point1, LatLng point2) {
@@ -60,7 +59,7 @@ class DataSave {
 
 // Function to group locations within a 50-meter radius and average the pollution values
   Future<List<PollutionData>> getPollutionData() async {
-    List<UserData> users = await UserProvider.readTable();
+    List<UserData> users = await DataProvider.readTable();
     List<PollutionData> pollutionData = users
         .map((user) =>
             PollutionData(LatLng(user.latitude, user.longitude), user.pm))
@@ -97,8 +96,6 @@ class DataSave {
 
     return averagedPollutionData;
   }
-
-
 }
 
 class PollutionData {

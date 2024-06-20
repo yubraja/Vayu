@@ -1,73 +1,10 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:vayu/constants.dart';
-import 'package:vayu/models/user.dart';
-import 'package:vayu/services/tokenStorage.dart';
+import 'package:vayu/screen/components/edit_profile_state.dart';
+import 'package:vayu/services/data_load.dart';
+
 import 'package:vayu/utils/customToast.dart';
-
-class EditProfileState {
-  final TextEditingController firstNameController;
-  final TextEditingController emailController;
-  final TextEditingController lastNameController;
-  final ImagePicker _picker = ImagePicker();
-
-  String? profilePicture;
-
-  EditProfileState({
-    required this.firstNameController,
-    required this.emailController,
-    required this.lastNameController,
-    this.profilePicture,
-  });
-
-  Future<void> fetchUser() async {
-    User? user = await TokenStorage.getUser();
-    print('User data');
-    print(user);
-
-    print(user?.profilePicture);
-
-    if (user == null) {
-      CustomToast.showErrorMsg('Error fetching user data');
-    } else {
-      firstNameController.text = user.firstName;
-      lastNameController.text = user.lastName;
-      emailController.text = user.email;
-      profilePicture = user.profilePicture;
-    }
-  }
-
-  Future<void> pickImageFromGallery() async {
-    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-    if (image != null) {
-      profilePicture = image.path;
-      CustomToast.showSuccessMsg('Profile picture updated');
-    }
-  }
-
-  Future<void> captureImageWithCamera() async {
-    final XFile? image = await _picker.pickImage(source: ImageSource.camera);
-    if (image != null) {
-      profilePicture = image.path;
-      CustomToast.showSuccessMsg('Profile picture updated');
-    }
-  }
-
-  Future<void> editProfile(
-      String firstName, String lastName, String email) async {
-    // Simulate API call
-    await Future.delayed(Duration(seconds: 1));
-    CustomToast.showSuccessMsg('Profile updated successfully');
-  }
-
-  void dispose() {
-    firstNameController.dispose();
-    emailController.dispose();
-    lastNameController.dispose();
-  }
-}
 
 class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});
@@ -79,7 +16,10 @@ class EditProfileScreen extends StatelessWidget {
       emailController: TextEditingController(),
       lastNameController: TextEditingController(),
     ));
-    editProfileState.value.fetchUser();
+    editProfileState.value.fetchUser(editProfileState);
+
+    DataLoad dataLoad = DataLoad();
+    print(dataLoad.fetchUser());
 
     return Scaffold(
       appBar: AppBar(
@@ -111,13 +51,17 @@ class EditProfileScreen extends StatelessWidget {
                   Stack(
                     alignment: Alignment.center,
                     children: [
-                      CircleAvatar(
-                        radius: 80,
-                        backgroundColor: Colors.transparent,
-                        backgroundImage: state.profilePicture != null
-                            ? FileImage(File(state.profilePicture!))
-                            : AssetImage('assets/images/profile.jpg')
-                                as ImageProvider,
+                      GestureDetector(
+                        onTap: () =>
+                            _showEditOptions(context, state, editProfileState),
+                        child: CircleAvatar(
+                          radius: 80,
+                          backgroundColor: Colors.transparent,
+                          backgroundImage: state.profilePicture != null
+                              ? FileImage(File(state.profilePicture!))
+                              : const AssetImage('assets/images/profile.jpg')
+                                  as ImageProvider,
+                        ),
                       ),
                       Positioned(
                         bottom: 8,
@@ -125,9 +69,9 @@ class EditProfileScreen extends StatelessWidget {
                         child: PopupMenuButton<String>(
                           onSelected: (value) {
                             if (value == 'gallery') {
-                              state.pickImageFromGallery();
+                              state.pickImageFromGallery(editProfileState);
                             } else if (value == 'camera') {
-                              state.captureImageWithCamera();
+                              state.captureImageWithCamera(editProfileState);
                             }
                           },
                           itemBuilder: (BuildContext context) =>
@@ -191,6 +135,18 @@ class EditProfileScreen extends StatelessWidget {
                   const SizedBox(height: 20),
                   ElevatedButton(
                     onPressed: () async {
+                      if (state.firstNameController.text.isEmpty ||
+                          state.lastNameController.text.isEmpty ||
+                          state.emailController.text.isEmpty) {
+                        CustomToast.showErrorMsg('Please fill all fields');
+                        return;
+                      } else if (!state.emailController.text.contains('@')) {
+                        CustomToast.showErrorMsg('Invalid email address');
+                        return;
+                      }
+
+                      //if value is not changed then only navigate to pop without showing any message
+
                       await state.editProfile(
                         state.firstNameController.text,
                         state.lastNameController.text,
@@ -210,5 +166,29 @@ class EditProfileScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  void _showEditOptions(BuildContext context, EditProfileState state,
+      ValueNotifier<EditProfileState> notifier) {
+    showMenu(
+      context: context,
+      position: RelativeRect.fromLTRB(100, 200, 100, 200), // Position the menu
+      items: [
+        PopupMenuItem<String>(
+          value: 'gallery',
+          child: Text('Choose from Gallery'),
+        ),
+        PopupMenuItem<String>(
+          value: 'camera',
+          child: Text('Capture with Camera'),
+        ),
+      ],
+    ).then((value) {
+      if (value == 'gallery') {
+        state.pickImageFromGallery(notifier);
+      } else if (value == 'camera') {
+        state.captureImageWithCamera(notifier);
+      }
+    });
   }
 }
