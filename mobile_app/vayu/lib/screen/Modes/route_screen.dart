@@ -3,6 +3,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vayu/constants.dart';
+import 'package:vayu/services/data_save_api.dart';
+import 'package:vayu/utils/customToast.dart';
 
 class RouteMapScreen extends StatefulWidget {
   const RouteMapScreen({Key? key}) : super(key: key);
@@ -17,9 +19,13 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
   LatLng? _tempLocation;
   bool _isSettingInitial = true;
   final MapController _mapController = MapController();
-  final TextEditingController _initialLocationController = TextEditingController();
-  final TextEditingController _finalLocationController = TextEditingController();
+  final TextEditingController _initialLocationController =
+      TextEditingController();
+  final TextEditingController _finalLocationController =
+      TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
   List<Location> _locationSuggestions = [];
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -42,6 +48,40 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     } catch (e) {
       print('Error searching location: $e');
     }
+  }
+
+  void onConfirmLocation() async {
+
+    if(_initialLocation == null || _finalLocation == null) {
+      CustomToast.showErrorMsg('Please select both initial and final locations');
+      return;
+    }
+
+
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    final val = await DataSaveApi().createRoute(
+      _initialLocationController.text,
+      _finalLocationController.text,
+      _descriptionController.text,
+      _initialLocation!,
+      
+      _finalLocation!,
+    );
+
+    if (val) {
+      Navigator.pushNamed(context, '/ble_screen');
+      CustomToast.showSuccessMsg('Successfully added');
+    } else {
+      CustomToast.showErrorMsg('Error while adding the route');
+    }
+
+    setState(() {
+      _isLoading = false;
+    });
   }
 
   void _selectLocation(Location location) {
@@ -69,14 +109,25 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
   void _confirmLocation() {
     setState(() {
       if (_isSettingInitial) {
+        GeocodingPlatform.instance
+            ?.placemarkFromCoordinates(
+                _tempLocation!.latitude, _tempLocation!.longitude)
+            .then((value) => _initialLocationController.text =
+                value.first.name != null
+                    ? value.first.name.toString()
+                    : "Not defined");
         _initialLocation = _tempLocation;
-        _initialLocationController.text =
-            "${_tempLocation!.latitude}, ${_tempLocation!.longitude}";
+
         _isSettingInitial = false;
       } else {
+        GeocodingPlatform.instance
+            ?.placemarkFromCoordinates(
+                _tempLocation!.latitude, _tempLocation!.longitude)
+            .then((value) => _finalLocationController.text =
+                value.first.name != null
+                    ? value.first.name.toString()
+                    : "Not defined");
         _finalLocation = _tempLocation;
-        _finalLocationController.text =
-            "${_tempLocation!.latitude}, ${_tempLocation!.longitude}";
       }
       _tempLocation = null;
     });
@@ -165,8 +216,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                 child: FloatingActionButton(
                   heroTag: 'confirmLocationBtn',
                   backgroundColor: kPrimaryColor,
-                  onPressed: () =>
-                      Navigator.pushReplacementNamed(context, '/ble_screen'),
+                  onPressed: onConfirmLocation,
                   child: const Icon(
                     Icons.done,
                     color: Colors.white,
@@ -218,31 +268,45 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
   }
 
   Widget _buildLocationModal() {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20,
         ),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildLocationInputField(
-                  _initialLocationController, 'Initial Location', true),
-              const SizedBox(height: 10),
-              _buildLocationInputField(
-                  _finalLocationController, 'Final Location', false),
-              const SizedBox(height: 20),
-              _buildLocationSuggestions(),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text('Save Locations'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildLocationInputField(
+                _initialLocationController, 'Initial Location', true),
+            const SizedBox(height: 10),
+            _buildLocationInputField(
+                _finalLocationController, 'Final Location', false),
+            const SizedBox(height: 10),
+            _buildLocationSuggestions(),
+            TextFormField(
+              controller: _descriptionController,
+              decoration: const InputDecoration(
+                fillColor: Colors.white,
+                labelText: 'Route Description',
+                hintText: 'Enter a description for the route',
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text('Save Locations'),
+            ),
+            const SizedBox(
+              height: 10,
+            )
+          ],
         ),
       ),
     );
@@ -279,10 +343,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
               Location location = _locationSuggestions[index];
               return ListTile(
                 title: Text('${location.latitude}, ${location.longitude}'),
-                onTap: () {
-                  _selectLocation(location);
-                  Navigator.pop(context);
-                },
+                onTap: () => _selectLocation(location),
               );
             },
           );
