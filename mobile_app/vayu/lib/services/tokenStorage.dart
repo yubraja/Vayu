@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:vayu/models/routes.dart';
 import 'package:vayu/models/user.dart';
@@ -65,5 +66,23 @@ class TokenStorage {
     final routeMap = jsonDecode(jsonString);
     return Routes.fromJson(routeMap);
 
+  }
+
+
+  static Future<void> clearRouteID() async {
+    await _storage.delete(key: 'route');
+  }
+
+
+  static Future<void> saveDeviceId(String deviceId) async {
+    await _storage.write(key:'device_id', value: deviceId);
+  }
+
+ static Future<void> clearSavedDeviceId() async {
+    await _storage.delete(key:'device_id');
+  }
+
+  static Future<String?> getDeviceId() async {
+    return await _storage.read(key:'device_id');
   }
 }

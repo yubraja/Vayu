@@ -9,8 +9,8 @@ import 'package:http/http.dart' as http;
 class DataSaveApi {
   final String _baseUrl = ApiConstants.baseUrl;
 
-  Future<bool> createRoute(
-      String startPlace, String finishPlace, String description,LatLng startLoc, LatLng finishLoc) async {
+  Future<bool> createRoute(String startPlace, String finishPlace,
+      String description, LatLng startLoc, LatLng finishLoc) async {
     try {
       print('Remotely fetching user from server');
       String? token = await TokenStorage.getAccessToken();
@@ -42,7 +42,8 @@ class DataSaveApi {
         final _id = jsonDecoded['_id'];
         print('ID is here: $_id');
 
-        await TokenStorage.saveRouteID(_id, startLoc.latitude, startLoc.longitude, finishLoc.latitude, finishLoc.longitude);
+        await TokenStorage.saveRouteID(_id, startLoc.latitude,
+            startLoc.longitude, finishLoc.latitude, finishLoc.longitude);
 
         return true;
       } else if (response.statusCode == 401) {

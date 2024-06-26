@@ -51,13 +51,11 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
   }
 
   void onConfirmLocation() async {
-
-    if(_initialLocation == null || _finalLocation == null) {
-      CustomToast.showErrorMsg('Please select both initial and final locations');
+    if (_initialLocation == null || _finalLocation == null) {
+      CustomToast.showErrorMsg(
+          'Please select both initial and final locations');
       return;
     }
-
-
 
     setState(() {
       _isLoading = true;
@@ -68,7 +66,6 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       _finalLocationController.text,
       _descriptionController.text,
       _initialLocation!,
-      
       _finalLocation!,
     );
 
