@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/main.dart';
-import 'package:vayu/provider/bluetooth_manager.dart';
 import 'package:vayu/utils/customToast.dart';
 
 class DataDisplayScreen extends StatefulWidget {
-  const DataDisplayScreen({Key? key}) : super(key: key);
+  final BluetoothDevice device;
+
+  const DataDisplayScreen({Key? key, required this.device}) : super(key: key);
 
   @override
   State<DataDisplayScreen> createState() => _DataDisplayScreenState();
@@ -16,39 +18,36 @@ class DataDisplayScreen extends StatefulWidget {
 class _DataDisplayScreenState extends State<DataDisplayScreen> {
   List<int> _data = [];
   late StreamSubscription<List<int>> _dataSubscription;
-  final BluetoothManager _bluetoothManager = BluetoothManager();
 
   @override
   void initState() {
     super.initState();
-
-    // Listen to data stream from BluetoothManager
-    _dataSubscription = _bluetoothManager.dataStream.listen((data) {
-      setState(() {
-        _data = data;
-      });
-    });
-
-    // Attempt to reconnect to a previously connected device
-    _reconnectToSavedDevice();
+    _startListeningToCharacteristics();
   }
 
-  Future<void> _reconnectToSavedDevice() async {
-    final prefs = await SharedPreferences.getInstance();
-    final deviceId = prefs.getString('device_id');
-
-    if (deviceId != null) {
-      try {
-        await _bluetoothManager.connectToDevice(deviceId);
-      } catch (e) {
-        CustomToast.showErrorMsg('Failed to connect to device: $e');
+  void _startListeningToCharacteristics() {
+    widget.device.discoverServices().then((services) {
+      for (var service in services) {
+        for (var characteristic in service.characteristics) {
+          if (characteristic.uuid.toString() ==
+              "beb5483e-36e1-4688-b7f5-ea07361b26a8") {
+            _dataSubscription = characteristic.value.listen((value) {
+              setState(() {
+                _data = value;
+              });
+            });
+            characteristic.setNotifyValue(true);
+          }
+        }
       }
-    }
+    }).catchError((e) {
+      CustomToast.showErrorMsg("Service discovery failed: $e");
+    });
   }
 
   Future<void> _disconnectFromDevice() async {
     try {
-      await _bluetoothManager.disconnect();
+      await widget.device.disconnect();
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('device_id');
 
@@ -120,10 +119,12 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: kPrimaryColor,
-                  foregroundColor: Colors.white,
-                ),
+                                style: 
+                    ElevatedButton.styleFrom(
+                      backgroundColor: kPrimaryColor,
+                      foregroundColor: Colors.white,
+                    ),
+
                 onPressed: () {
                   Navigator.push(
                     context,

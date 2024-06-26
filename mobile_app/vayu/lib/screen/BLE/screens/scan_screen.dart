@@ -42,7 +42,7 @@ class _ScanScreenState extends State<ScanScreen> {
         context,
         MaterialPageRoute(
           builder: (context) =>
-              DataDisplayScreen(),
+              DataDisplayScreen(device:device,),
         ),
       );
     } catch (e) {
