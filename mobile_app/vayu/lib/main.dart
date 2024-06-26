@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vayu/auth/Screens/Login/login_screen.dart';
 import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
 import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
+import 'package:vayu/provider/fetch_data_background.dart';
 import 'package:vayu/provider/user_provider.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
 import 'package:vayu/screen/change_password_screen.dart';
@@ -14,19 +17,27 @@ import 'package:vayu/screen/map_screen.dart';
 import 'package:vayu/screen/profile_screen.dart';
 import 'package:vayu/screen/Modes/route_screen.dart';
 import 'package:vayu/screen/select_screen.dart';
-import './constants.dart';
-import 'package:provider/provider.dart';
+import 'package:vayu/constants.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterBluePlus.setLogLevel(LogLevel.verbose, color: true);
+
+  // Initialize SharedPreferences
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+
+  // Fetch data in the background
+  // await fetchDataInBackground();
+
+  // Initialize background service
+  // await initializeServices();
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => UserProvider()),
       ],
-      child: MyApp(),
+      child: const MyApp(),
     ),
   );
 }

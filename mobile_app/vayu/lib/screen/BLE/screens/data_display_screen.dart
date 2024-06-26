@@ -1,18 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/main.dart';
-import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/utils/customToast.dart';
 
 class DataDisplayScreen extends StatefulWidget {
   final BluetoothDevice device;
-  final List<int> initialData;
 
-  const DataDisplayScreen(
-      {Key? key, required this.device, required this.initialData})
-      : super(key: key);
+  const DataDisplayScreen({Key? key, required this.device}) : super(key: key);
 
   @override
   State<DataDisplayScreen> createState() => _DataDisplayScreenState();
@@ -25,7 +22,6 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
   @override
   void initState() {
     super.initState();
-    _data = widget.initialData;
     _startListeningToCharacteristics();
   }
 
@@ -44,7 +40,29 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
           }
         }
       }
+    }).catchError((e) {
+      CustomToast.showErrorMsg("Service discovery failed: $e");
     });
+  }
+
+  Future<void> _disconnectFromDevice() async {
+    try {
+      await widget.device.disconnect();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('device_id');
+
+      if (mounted) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => MyApp()),
+          (route) => false,
+        );
+      }
+
+      CustomToast.showSuccessMsg('Disconnected from device');
+    } catch (e) {
+      CustomToast.showErrorMsg('Failed to disconnect: $e');
+    }
   }
 
   @override
@@ -53,51 +71,25 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
     super.dispose();
   }
 
-  Future<void> _disconnectFromDevice() async {
-    try {
-      await widget.device.disconnect();
-
-      if (mounted) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => MyApp()),
-        );
-      }
-
-      CustomToast.showErrorMsg('Disconnected from device');
-    } catch (e) {
-      CustomToast.showErrorMsg('Failed to disconnect: $e');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: () {
-            //push to HomeScreen()
-
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => MyApp()),
-            );
-          },
-          icon: const Icon(
-            Icons.arrow_back,
-            color: kPrimaryColor,
-          ),
+          onPressed: _disconnectFromDevice,
+          icon: const Icon(Icons.arrow_back, color: kPrimaryColor),
         ),
         title: const Text(
           'Device Data',
           style: TextStyle(
-              color: kPrimaryColor,
-              fontWeight: FontWeight.w500,
-              fontSize: 20.0),
+            color: kPrimaryColor,
+            fontWeight: FontWeight.w500,
+            fontSize: 20.0,
+          ),
         ),
         actions: [
           IconButton(
-            onPressed: _disconnectFromDevice,
+            onPressed: () {},
             icon: const Icon(Icons.bluetooth_disabled),
           ),
         ],
@@ -127,14 +119,12 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                style: Theme.of(context).elevatedButtonTheme.style?.copyWith(
-                          backgroundColor:
-                              MaterialStateProperty.all(kPrimaryColor),
-                        ) ??
+                                style: 
                     ElevatedButton.styleFrom(
                       backgroundColor: kPrimaryColor,
                       foregroundColor: Colors.white,
                     ),
+
                 onPressed: () {
                   Navigator.push(
                     context,

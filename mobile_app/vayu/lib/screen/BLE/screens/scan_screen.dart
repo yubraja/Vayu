@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vayu/constants.dart';
+import 'package:vayu/provider/bluetooth_manager.dart';
 import 'package:vayu/utils/customToast.dart';
 import 'data_display_screen.dart';
 
@@ -13,51 +15,18 @@ class ScanScreen extends StatefulWidget {
 }
 
 class _ScanScreenState extends State<ScanScreen> {
-  List<ScanResult> _scanResults = [];
-  bool _isScanning = false;
-  late StreamSubscription<List<ScanResult>> _scanResultsSubscription;
-  late StreamSubscription<bool> _isScanningSubscription;
+  final BluetoothManager _bluetoothManager = BluetoothManager();
 
   @override
   void initState() {
     super.initState();
-
-    _scanResultsSubscription = FlutterBluePlus.scanResults.listen((results) {
-      setState(() {
-        _scanResults = results;
-      });
-    }, onError: (e) {
-      CustomToast.showErrorMsg("Error: $e");
-    });
-
-    _isScanningSubscription = FlutterBluePlus.isScanning.listen((state) {
-      setState(() {
-        _isScanning = state;
-      });
-    });
+    _bluetoothManager.startScan();
   }
 
   @override
   void dispose() {
-    _scanResultsSubscription.cancel();
-    _isScanningSubscription.cancel();
+    _bluetoothManager.stopScan();
     super.dispose();
-  }
-
-  Future<void> onScanPressed() async {
-    try {
-      await FlutterBluePlus.startScan(timeout: const Duration(seconds: 15));
-    } catch (e) {
-      CustomToast.showErrorMsg("Start Scan Error: $e");
-    }
-  }
-
-  Future<void> onStopPressed() async {
-    try {
-      FlutterBluePlus.stopScan();
-    } catch (e) {
-      CustomToast.showErrorMsg("Stop Scan Error: $e");
-    }
   }
 
   Future<void> onDeviceSelected(BluetoothDevice device) async {
@@ -65,11 +34,15 @@ class _ScanScreenState extends State<ScanScreen> {
       await device.connect();
       CustomToast.showSuccessMsg("Connected to device");
 
+      // Store device ID in SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('device_id', device.id.toString());
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (context) =>
-              DataDisplayScreen(device: device, initialData: []),
+              DataDisplayScreen(device: device),
         ),
       );
     } catch (e) {
@@ -78,15 +51,15 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Widget buildScanButton(BuildContext context) {
-    if (_isScanning) {
+    if (_bluetoothManager.isScanning) {
       return FloatingActionButton(
-        onPressed: onStopPressed,
+        onPressed: _bluetoothManager.stopScan,
         backgroundColor: Colors.red,
         child: const Icon(Icons.stop),
       );
     } else {
       return FloatingActionButton(
-        onPressed: onScanPressed,
+        onPressed: _bluetoothManager.startScan,
         child: const Text("SCAN"),
       );
     }
@@ -97,12 +70,10 @@ class _ScanScreenState extends State<ScanScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: kPrimaryColor,
-            ),
-            onPressed: () => Navigator.pushNamedAndRemoveUntil(
-                context, '/select_screen', (route) => false)),
+          icon: const Icon(Icons.arrow_back, color: kPrimaryColor),
+          onPressed: () => Navigator.pushNamedAndRemoveUntil(
+              context, '/select_screen', (route) => false),
+        ),
         title: const Text(
           'Find Devices',
           style: TextStyle(
@@ -112,35 +83,45 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
         ),
       ),
-      body: RefreshIndicator(
-        onRefresh: onScanPressed,
-        child: ListView.builder(
-          itemBuilder: (context, index) {
-            final result = _scanResults[index];
-            return Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: ListTile(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  side: BorderSide(color: kPrimaryColor, width: 1),
-                ),
-                isThreeLine: true,
-                leading: Icon(Icons.bluetooth),
-                title: Text(result.device.name.isEmpty
-                    ? "Unknown Device"
-                    : result.device.name),
-                subtitle: Text(result.device.id.toString()),
-                trailing: TextButton(
-                    onPressed: () {
-                      onDeviceSelected(result.device);
-                    },
-                    child: Text('Connect')),
-                onTap: () => onDeviceSelected(result.device),
-              ),
+      body: StreamBuilder<List<ScanResult>>(
+        stream: _bluetoothManager.scanResultsStream,
+        builder: (context, snapshot) {
+          if (snapshot.hasData) {
+            final results = snapshot.data!;
+            return ListView.builder(
+              itemBuilder: (context, index) {
+                final result = results[index];
+                return Padding(
+                  padding: const EdgeInsets.all(10.0),
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      side: BorderSide(color: kPrimaryColor, width: 1),
+                    ),
+                    isThreeLine: true,
+                    leading: const Icon(Icons.bluetooth),
+                    title: Text(result.device.name.isEmpty
+                        ? "Unknown Device"
+                        : result.device.name),
+                    subtitle: Text(result.device.id.toString()),
+                    trailing: TextButton(
+                      onPressed: () {
+                        onDeviceSelected(result.device);
+                      },
+                      child: const Text('Connect'),
+                    ),
+                    onTap: () => onDeviceSelected(result.device),
+                  ),
+                );
+              },
+              itemCount: results.length,
             );
-          },
-          itemCount: _scanResults.length,
-        ),
+          } else if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          } else {
+            return Center(child: CircularProgressIndicator());
+          }
+        },
       ),
       floatingActionButton: buildScanButton(context),
     );
