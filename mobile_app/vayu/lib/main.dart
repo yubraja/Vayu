@@ -7,9 +7,11 @@ import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
 import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
+import 'package:vayu/provider/bluetooth_manager.dart';
 import 'package:vayu/provider/fetch_data_background.dart';
 import 'package:vayu/provider/user_provider.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
+import 'package:vayu/screen/BLE/screens/data_display_screen.dart';
 import 'package:vayu/screen/change_password_screen.dart';
 import 'package:vayu/screen/edit_profile_screen.dart';
 import 'package:vayu/screen/home_screen.dart';
@@ -36,6 +38,8 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => UserProvider()),
+        ChangeNotifierProvider<BluetoothManager>(
+            create: (_) => BluetoothManager()),
       ],
       child: const MyApp(),
     ),
@@ -110,6 +114,7 @@ class MyApp extends StatelessWidget {
       ),
       initialRoute: '/home',
       routes: {
+        '/': (context) => const WelcomeScreen(),
         '/selectScreen': (context) => const SelectScreen(),
         '/home': (context) => const HomeScreen(),
         '/welcome': (context) => const WelcomeScreen(),

@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/main.dart';
+import 'package:vayu/provider/bluetooth_manager.dart';
+import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/utils/customToast.dart';
 
 class DataDisplayScreen extends StatefulWidget {
@@ -17,7 +20,6 @@ class DataDisplayScreen extends StatefulWidget {
 
 class _DataDisplayScreenState extends State<DataDisplayScreen> {
   List<int> _data = [];
-  late StreamSubscription<List<int>> _dataSubscription;
 
   @override
   void initState() {
@@ -26,28 +28,23 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
   }
 
   void _startListeningToCharacteristics() {
-    widget.device.discoverServices().then((services) {
-      for (var service in services) {
-        for (var characteristic in service.characteristics) {
-          if (characteristic.uuid.toString() ==
-              "beb5483e-36e1-4688-b7f5-ea07361b26a8") {
-            _dataSubscription = characteristic.value.listen((value) {
-              setState(() {
-                _data = value;
-              });
-            });
-            characteristic.setNotifyValue(true);
-          }
-        }
-      }
+    final bluetoothManager =
+        Provider.of<BluetoothManager>(context, listen: false);
+
+    bluetoothManager.connectToDevice(widget.device).then((_) {
+      // Access data directly from BluetoothManager
+      _data = bluetoothManager.data;
     }).catchError((e) {
       CustomToast.showErrorMsg("Service discovery failed: $e");
     });
   }
 
   Future<void> _disconnectFromDevice() async {
+    final bluetoothManager =
+        Provider.of<BluetoothManager>(context, listen: false);
+
     try {
-      await widget.device.disconnect();
+      await bluetoothManager.disconnect();
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('device_id');
 
@@ -66,17 +63,19 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
   }
 
   @override
-  void dispose() {
-    _dataSubscription.cancel();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final bluetoothManager = Provider.of<BluetoothManager>(context);
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: _disconnectFromDevice,
+          onPressed: () {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (context) => MyApp()),
+              (route) => false,
+            );
+          },
           icon: const Icon(Icons.arrow_back, color: kPrimaryColor),
         ),
         title: const Text(
@@ -89,7 +88,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: _disconnectFromDevice,
             icon: const Icon(Icons.bluetooth_disabled),
           ),
         ],
@@ -105,13 +104,33 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
                 mainAxisSpacing: 16.0,
                 children: [
                   _buildDataContainer(
-                      'PM2.5', _data.isNotEmpty ? _data[0] : 0, Icons.air),
-                  _buildDataContainer('Temperature',
-                      _data.length > 1 ? _data[1] : 0, Icons.thermostat),
-                  _buildDataContainer('Humidity',
-                      _data.length > 2 ? _data[2] : 0, Icons.water_drop),
+                    'PM2.5',
+                    bluetoothManager.data.isNotEmpty
+                        ? bluetoothManager.data[0]
+                        : 0,
+                    Icons.air,
+                  ),
                   _buildDataContainer(
-                      'Value 4', _data.length > 3 ? _data[3] : 0, Icons.waves),
+                    'Temperature',
+                    bluetoothManager.data.length > 1
+                        ? bluetoothManager.data[1]
+                        : 0,
+                    Icons.thermostat,
+                  ),
+                  _buildDataContainer(
+                    'Humidity',
+                    bluetoothManager.data.length > 2
+                        ? bluetoothManager.data[2]
+                        : 0,
+                    Icons.water_drop,
+                  ),
+                  _buildDataContainer(
+                    'Value 4',
+                    bluetoothManager.data.length > 3
+                        ? bluetoothManager.data[3]
+                        : 0,
+                    Icons.waves,
+                  ),
                 ],
               ),
             ),
@@ -119,19 +138,17 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                                style: 
-                    ElevatedButton.styleFrom(
-                      backgroundColor: kPrimaryColor,
-                      foregroundColor: Colors.white,
-                    ),
-
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => MyApp()),
-                  );
-                },
-                child: const Text('Provide History'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: kPrimaryColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                  ),
+                ),
+                onPressed: _disconnectFromDevice,
+                child: Text(
+                  'Disconnect from Device',
+                  style: TextStyle(color: Colors.white),
+                ),
               ),
             ),
           ],
