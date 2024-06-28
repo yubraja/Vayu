@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vayu/auth/Screens/Login/login_screen.dart';
 import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
 import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
 import 'package:vayu/provider/bluetooth_manager.dart';
-import 'package:vayu/provider/fetch_data_background.dart';
 import 'package:vayu/provider/user_provider.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
-import 'package:vayu/screen/BLE/screens/data_display_screen.dart';
 import 'package:vayu/screen/IOT_DATA/data_showing.dart';
 import 'package:vayu/screen/change_password_screen.dart';
 import 'package:vayu/screen/edit_profile_screen.dart';
@@ -27,20 +24,12 @@ void main() async {
   FlutterBluePlus.setLogLevel(LogLevel.verbose, color: true);
 
   // Initialize SharedPreferences
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-
-  // Fetch data in the background
-  // await fetchDataInBackground();
-
-  // Initialize background service
-  // await initializeServices();
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => UserProvider()),
-        ChangeNotifierProvider<BluetoothManager>(
-            create: (_) => BluetoothManager()),
+        ChangeNotifierProvider(create: (_) => BluetoothManager()),
       ],
       child: const MyApp(),
     ),
@@ -48,23 +37,7 @@ void main() async {
 }
 
 class MyApp extends StatelessWidget {
-
-
-
   const MyApp({Key? key}) : super(key: key);
-
-
-
-  
-  Widget getWidget() {
-    return Consumer<BluetoothManager>(
-      builder: (context, bluetoothManager, child) {
-        return bluetoothManager.connectedDevice != null
-            ? DataShowing()
-            : SelectScreen();
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +118,8 @@ class MyApp extends StatelessWidget {
         '/profile_screen': (context) => const ProfileScreen(),
         '/edit_profile': (context) => const EditProfileScreen(),
         '/change_password': (context) => const ChangePasswordScreen(),
+        '/data_showing':(context)=>const DataShowing(),
+        
       },
     );
   }

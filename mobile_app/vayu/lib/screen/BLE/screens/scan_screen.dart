@@ -36,7 +36,9 @@ class _ScanScreenState extends State<ScanScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('device_id', device.id.toString());
 
-      Navigator.pushReplacement(
+
+
+      Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => DataDisplayScreen(

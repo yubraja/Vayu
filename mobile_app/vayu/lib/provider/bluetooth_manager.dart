@@ -56,6 +56,8 @@ class BluetoothManager extends ChangeNotifier {
         notifyListeners();
       });
 
+      
+
       await FlutterBluePlus.startScan(timeout: const Duration(seconds: 15));
     } catch (e) {
       print("Start Scan Error: $e");
@@ -140,10 +142,13 @@ class BluetoothManager extends ChangeNotifier {
     if (connectedDevice != null) {
       await connectedDevice!.disconnect();
       TokenStorage.clearRouteID();
+      TokenStorage.clearSavedDeviceId();
+
       connectedDevice = null;
       _data.clear(); // Clear data when disconnecting
       _dataSubscription?.cancel(); // Cancel data stream subscription
       _apiTimer?.cancel(); // Cancel the API timer
+      
       notifyListeners();
     }
   }

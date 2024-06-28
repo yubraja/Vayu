@@ -20,6 +20,7 @@ Future<User?> getUser() async {
 class DataShowing extends StatelessWidget {
   const DataShowing({super.key});
 
+
   final String name = 'Yubraj Adhikari';
   final String location = "Balkumari";
   final double aqi = 40;

@@ -49,11 +49,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
       await prefs.remove('device_id');
 
       if (mounted) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (context) => MyApp()),
-          (route) => false,
-        );
+        Navigator.pushReplacementNamed(context, '/home');
       }
 
       CustomToast.showSuccessMsg('Disconnected from device');
@@ -70,11 +66,8 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
       appBar: AppBar(
         leading: IconButton(
           onPressed: () {
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (context) => MyApp()),
-              (route) => false,
-            );
+            Navigator.pushNamedAndRemoveUntil(
+                context, '/home', (route) => false);
           },
           icon: const Icon(Icons.arrow_back, color: kPrimaryColor),
         ),

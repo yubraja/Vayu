@@ -1,8 +1,6 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:vayu/constants.dart';
 import 'package:vayu/screen/BLE/screens/bluetooth_off_screen.dart';
 import 'package:vayu/screen/BLE/screens/scan_screen.dart';
 
@@ -15,7 +13,6 @@ class BLEScreen extends StatefulWidget {
 
 class _BLEScreenState extends State<BLEScreen> {
   BluetoothAdapterState _adapterState = BluetoothAdapterState.unknown;
-
   late StreamSubscription<BluetoothAdapterState> _adapterStateStateSubscription;
 
   @override
@@ -38,23 +35,12 @@ class _BLEScreenState extends State<BLEScreen> {
 
   @override
   Widget build(BuildContext context) {
-    Widget screen = _adapterState == BluetoothAdapterState.on
+    return _adapterState == BluetoothAdapterState.on
         ? const ScanScreen()
         : BluetoothOffScreen(adapterState: _adapterState);
-
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      color: kPrimaryColor,
-      home: screen,
-      navigatorObservers: [BluetoothAdapterStateObserver()],
-    );
   }
 }
 
-
-//
-// This observer listens for Bluetooth Off and dismisses the DeviceScreen
-//
 class BluetoothAdapterStateObserver extends NavigatorObserver {
   StreamSubscription<BluetoothAdapterState>? _adapterStateSubscription;
 
@@ -62,32 +48,19 @@ class BluetoothAdapterStateObserver extends NavigatorObserver {
   void didPush(Route route, Route? previousRoute) {
     super.didPush(route, previousRoute);
     if (route.settings.name == '/DeviceScreen') {
-      // Start listening to Bluetooth state changes when a new route is pushed
       _adapterStateSubscription ??=
           FlutterBluePlus.adapterState.listen((state) {
         if (state != BluetoothAdapterState.on) {
-          // Pop the current route if Bluetooth is off
           navigator?.popUntil(ModalRoute.withName('/'));
           navigator?.pushNamed('/ble_screen');
         }
       });
     }
-  
-
-  @override
-  void didPop(Route route, Route? previousRoute) {
-    super.didPop(route, previousRoute);
-    // Cancel the subscription when the route is popped
-    _adapterStateSubscription?.cancel();
-    _adapterStateSubscription = null;
   }
-}
-
 
   @override
   void didPop(Route route, Route? previousRoute) {
     super.didPop(route, previousRoute);
-    // Cancel the subscription when the route is popped
     _adapterStateSubscription?.cancel();
     _adapterStateSubscription = null;
   }
