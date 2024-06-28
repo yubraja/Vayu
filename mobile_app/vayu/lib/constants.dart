@@ -25,7 +25,6 @@ class ApiConstants {
 const List<Widget> widgets = [
   MapScreen(),
   DataShowing(),
-  // DataScreen(),
 
   SelectScreen(),
   ProfileScreen(),

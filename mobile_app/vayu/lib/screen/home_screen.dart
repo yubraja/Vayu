@@ -1,5 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:vayu/constants.dart';
+import 'package:vayu/provider/bluetooth_manager.dart';
+import 'package:vayu/screen/BLE/screens/data_display_screen.dart';
+import 'package:vayu/screen/IOT_DATA/data_showing.dart';
+import 'package:vayu/screen/map_screen.dart';
+import 'package:vayu/screen/profile_screen.dart';
+import 'package:vayu/screen/select_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,8 +23,6 @@ class _HomeScreenState extends State<HomeScreen> {
       selectedIndex = index;
     });
   }
-
-  
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +51,29 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: widgets[selectedIndex],
+      body: getWidget(selectedIndex),
     );
+  }
+
+  Widget getWidget(int index) {
+    BluetoothManager bluetoothManager = Provider.of<BluetoothManager>(
+      context,
+    );
+    switch (index) {
+      case 0:
+        return MapScreen();
+      case 1:
+        return DataShowing();
+      case 2:
+        return bluetoothManager.connectedDevice != null
+            ? DataDisplayScreen(
+                device: bluetoothManager.connectedDevice!,
+              )
+            : SelectScreen();
+      case 3:
+        return ProfileScreen();
+      default:
+        return SelectScreen();
+    }
   }
 }

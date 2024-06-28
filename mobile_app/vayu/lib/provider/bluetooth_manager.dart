@@ -1,11 +1,28 @@
 import 'dart:async';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:vayu/services/data_save_api.dart';
+import 'package:vayu/services/tokenStorage.dart';
 
 class BluetoothManager extends ChangeNotifier {
   static final BluetoothManager _instance = BluetoothManager._internal();
 
+  //fetch location data
+
   factory BluetoothManager() => _instance;
+
+  Position position = Position(
+      longitude: 0,
+      latitude: 0,
+      timestamp: DateTime.now(),
+      accuracy: 0,
+      altitude: 0,
+      altitudeAccuracy: 0,
+      heading: 0,
+      headingAccuracy: 0,
+      speed: 0,
+      speedAccuracy: 0);
 
   BluetoothManager._internal();
 
@@ -22,6 +39,8 @@ class BluetoothManager extends ChangeNotifier {
   List<ScanResult> get scanResults => _scanResults;
   bool get isScanning => _isScanning;
   List<int> get data => _data; // Getter for accessing the data
+
+  Timer? _apiTimer; // Timer to manage API calls
 
   Future<void> startScan() async {
     try {
@@ -57,6 +76,7 @@ class BluetoothManager extends ChangeNotifier {
     try {
       await device.connect();
       connectedDevice = device;
+      int time = await TokenStorage.getRouteID() != null ? 30 : 100;
 
       // Example: Start listening to characteristics and receiving data
       connectedDevice!.discoverServices().then((services) {
@@ -68,8 +88,17 @@ class BluetoothManager extends ChangeNotifier {
               characteristic.setNotifyValue(true);
               _dataSubscription = characteristic.value.listen((value) {
                 _data = value;
-                print("Hey data");
-                print(_data);
+
+                if (_apiTimer == null || !_apiTimer!.isActive) {
+                  _apiTimer =
+                      Timer.periodic(Duration(seconds: time), (timer) async {
+                    if (_data.isNotEmpty) {
+                      await saveToAPI(_data[0].toString(), _data[1].toString(),
+                          _data[2].toString());
+                    }
+                  });
+                }
+
                 notifyListeners();
               });
             }
@@ -84,12 +113,37 @@ class BluetoothManager extends ChangeNotifier {
     }
   }
 
+  Future<void> getLocation() async {
+    Position _currentPosition = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high);
+    position = _currentPosition;
+  }
+
+  Future<bool> saveToAPI(String? pm, String? temp, String? hum) async {
+    //use geolocator to get location data
+    //use data_save_api.dart to save data to api
+
+    await getLocation();
+
+    bool success = await DataSaveApi().saveDataToAPI(
+        lat: position.latitude,
+        lng: position.longitude,
+        altitude: position.altitude,
+        pm: pm,
+        temp: temp,
+        hum: hum);
+    print('Data saved to API: $success');
+    return success;
+  }
+
   Future<void> disconnect() async {
     if (connectedDevice != null) {
       await connectedDevice!.disconnect();
+      TokenStorage.clearRouteID();
       connectedDevice = null;
       _data.clear(); // Clear data when disconnecting
       _dataSubscription?.cancel(); // Cancel data stream subscription
+      _apiTimer?.cancel(); // Cancel the API timer
       notifyListeners();
     }
   }
@@ -100,6 +154,7 @@ class BluetoothManager extends ChangeNotifier {
     _isScanningSubscription?.cancel();
     _dataSubscription?.cancel(); // Cancel data stream subscription
     connectedDevice?.disconnect();
+    _apiTimer?.cancel(); // Cancel the API timer
     super.dispose();
   }
 }

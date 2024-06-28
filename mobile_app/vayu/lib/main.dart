@@ -12,6 +12,7 @@ import 'package:vayu/provider/fetch_data_background.dart';
 import 'package:vayu/provider/user_provider.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
 import 'package:vayu/screen/BLE/screens/data_display_screen.dart';
+import 'package:vayu/screen/IOT_DATA/data_showing.dart';
 import 'package:vayu/screen/change_password_screen.dart';
 import 'package:vayu/screen/edit_profile_screen.dart';
 import 'package:vayu/screen/home_screen.dart';
@@ -47,7 +48,23 @@ void main() async {
 }
 
 class MyApp extends StatelessWidget {
+
+
+
   const MyApp({Key? key}) : super(key: key);
+
+
+
+  
+  Widget getWidget() {
+    return Consumer<BluetoothManager>(
+      builder: (context, bluetoothManager, child) {
+        return bluetoothManager.connectedDevice != null
+            ? DataShowing()
+            : SelectScreen();
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
