@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:vayu/services/data_save.dart';
 
 Map<String, Color> QualityDefine(double value) {
   if (value < 12) {
     return {
-      "Good":  Color.fromARGB(255, 5, 109, 9)
-,
+      "Good": Color.fromARGB(255, 5, 109, 9),
     };
   } else if (value < 35.4) {
     return {
@@ -26,4 +30,131 @@ Map<String, Color> QualityDefine(double value) {
   return {
     'Hazardous': Color.fromARGB(255, 128, 0, 0),
   };
+}
+
+Color getColorForPollutionIndex(double index) {
+  if (index < 50) {
+    return Colors.green; // Good
+  } else if (index < 100) {
+    return Colors.yellow; // Moderate
+  } else if (index < 150) {
+    return Colors.orange; // Unhealthy for Sensitive Groups
+  } else if (index < 200) {
+    return Colors.red; // Unhealthy
+  } else if (index < 300) {
+    return Colors.purple; // Very Unhealthy
+  } else {
+    return Colors.deepPurple; // Hazardous
+  }
+}
+
+List<CircleMarker> buildPollutionCircles(List<PollutionData>? pollutionData) {
+  if (pollutionData == null) return [];
+
+  return pollutionData.map((data) {
+    return CircleMarker(
+      point: data.location,
+      color: getColorForPollutionIndex(data.value).withOpacity(0.5),
+      radius: 40.0,
+      useRadiusInMeter: true,
+    );
+  }).toList();
+}
+
+List<Marker> buildPollutionMarkers(List<PollutionData>? pollutionData) {
+  if (pollutionData == null) return [];
+
+  return pollutionData!.map((data) {
+    return Marker(
+      width: 80.0,
+      height: 80.0,
+      point: data.location,
+      child: Center(
+        child: Text(
+          data.value.toStringAsFixed(2),
+          style: TextStyle(
+            fontSize: 8,
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }).toList();
+}
+
+Future<bool> showAddFavoriteDialog(
+    {String? searchLocationName,
+    required double initialLat,
+    required double initialLng,
+    required BuildContext context}) async {
+  String searchLocation = searchLocationName != null
+      ? searchLocationName
+      : await getAddressFromLatLng(
+          initialLat,
+          initialLng,
+        );
+
+  return await showDialog<bool>(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text('Add to Favorites'),
+            content: Text('Do you want to add $searchLocation to favorites?'),
+            actions: <Widget>[
+              TextButton(
+                child: Text('Cancel'),
+                onPressed: () {
+                  Navigator.of(context).pop(false);
+                },
+              ),
+              TextButton(
+                child: Text('Yes'),
+                onPressed: () {
+                  Navigator.of(context).pop(true);
+                },
+              ),
+            ],
+          );
+        },
+      ) ??
+      false;
+}
+
+Future<String> getAddressFromLatLng(double lat, double long) async {
+  try {
+    List<Placemark> placemarks = await placemarkFromCoordinates(lat, long);
+    if (placemarks.isNotEmpty) {
+      Placemark place = placemarks[0];
+
+      print("${place.name}" + "${place.street}" + "${place.locality}");
+
+      return "${place.name}" + "${place.street}" + "${place.locality}";
+    }
+    return '';
+  } catch (e) {
+    debugPrint(e.toString());
+    return '';
+  }
+}
+Future<void> checkGps(context) async {
+  if (!(await Geolocator.isLocationServiceEnabled())) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text("Can't get current location"),
+          content: const Text('Please make sure you enable GPS and try again'),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Ok'),
+              onPressed: () {
+                Navigator.of(context, rootNavigator: true).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
 }

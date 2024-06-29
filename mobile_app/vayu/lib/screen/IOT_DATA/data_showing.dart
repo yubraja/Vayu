@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:vayu/config/constant.dart';
 import 'package:vayu/constants.dart';
-import 'package:vayu/models/token.dart';
 import 'package:vayu/models/user.dart';
 import 'package:vayu/services/data_load.dart';
 import 'package:vayu/services/tokenStorage.dart';
@@ -14,15 +15,35 @@ Future<User?> getUser() async {
     user = await DataLoad().fetchUser();
   }
 
+  await getCurrentPosition();
+
   return user;
 }
+
+String? currentLocationName;
+double? currentAqiValue;
+double? currentLat;
+double? currentLong;
+
+getCurrentPosition() async {
+  Position position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high);
+  currentLat = position.latitude;
+  currentLong = position.longitude;
+
+  List<Placemark> placemarks =
+      await placemarkFromCoordinates(position.latitude, position.longitude);
+  Placemark place = placemarks[0];
+  currentLocationName = place.name;
+}
+
+//get location name and aqi value
+
+//get the status of the aqi value
 
 class DataShowing extends StatelessWidget {
   const DataShowing({super.key});
 
-
-  final String name = 'Yubraj Adhikari';
-  final String location = "Balkumari";
   final double aqi = 40;
   final String msg = "Check Your Air Quality Today";
 
@@ -244,7 +265,9 @@ class DataShowing extends StatelessWidget {
                                                   color: Colors.grey,
                                                 ),
                                                 Text(
-                                                  location,
+                                                  currentLocationName ??
+                                                      'Your Location',
+                                                  overflow: TextOverflow.ellipsis,
                                                   style: const TextStyle(
                                                       fontSize: 14,
                                                       color: Colors.grey),

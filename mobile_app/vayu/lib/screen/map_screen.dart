@@ -9,6 +9,7 @@ import 'package:vayu/services/data_save.dart';
 
 import 'package:geocoding/geocoding.dart';
 import 'package:vayu/utils/customToast.dart';
+import 'package:vayu/utils/qualityDefine.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({Key? key}) : super(key: key);
@@ -31,11 +32,12 @@ class _MapScreenState extends State<MapScreen> {
 
   List<LatLng> _favoriteLocations = [];
   bool _isSearchActive = false;
+  LatLng? _pointLocation;
 
   @override
   void initState() {
     super.initState();
-    _checkGps();
+    checkGps(context);
     _getCurrentLocation();
     _fetchPollutionData();
     // _startPeriodicLocationUpdates();
@@ -50,6 +52,9 @@ class _MapScreenState extends State<MapScreen> {
   Future<void> _searchLocation(String query) async {
     try {
       List<Location> locations = await locationFromAddress(query);
+      for (var location in locations) {
+        print(location.toString());
+      }
 
       if (locations.isNotEmpty) {
         Location location = locations.first;
@@ -62,29 +67,6 @@ class _MapScreenState extends State<MapScreen> {
     } catch (e) {
       print('Error searching location: $e');
       CustomToast.showErrorMsg('Error searching location. Please try again.');
-    }
-  }
-
-  Future<void> _checkGps() async {
-    if (!(await Geolocator.isLocationServiceEnabled())) {
-      showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: const Text("Can't get current location"),
-            content:
-                const Text('Please make sure you enable GPS and try again'),
-            actions: <Widget>[
-              TextButton(
-                child: const Text('Ok'),
-                onPressed: () {
-                  Navigator.of(context, rootNavigator: true).pop();
-                },
-              ),
-            ],
-          );
-        },
-      );
     }
   }
 
@@ -128,26 +110,12 @@ class _MapScreenState extends State<MapScreen> {
         });
       }
 
-      // Save current location data
-      DataSave dataSave = DataSave();
-      await dataSave.saveData(position.latitude, position.longitude);
-
-      // Fetch route data to update the map
       _fetchRouteData();
     } catch (e) {
       print("Error getting current location: $e");
       CustomToast.showErrorMsg(
           'Error getting current location. Please try again.');
     }
-  }
-
-  Future<List<String>> _getAddress(double lat, double long) async {
-    List<Placemark> placemarks = await placemarkFromCoordinates(lat, long);
-    Placemark place = placemarks[0];
-    print(place.name);
-    print(place.street);
-
-    return [place.name ?? '', place.street ?? ''];
   }
 
   Future<void> _fetchRouteData() async {
@@ -177,50 +145,22 @@ class _MapScreenState extends State<MapScreen> {
   void _addFavoriteLocation() async {
     LatLng? locationToAdd = _searchLocationVal ?? _initialLocation;
 
-    bool shouldAdd = await _showAddFavoriteDialog();
+    bool shouldAdd = await showAddFavoriteDialog(
+      searchLocationName: _searchController.text,
+      initialLat: locationToAdd.latitude,
+      initialLng: locationToAdd.longitude,
+      context: context,
+    );
     if (shouldAdd) {
       setState(() {
-        _favoriteLocations.add(locationToAdd!);
+        _favoriteLocations.add(locationToAdd);
       });
       CustomToast.showSuccessMsg('Location added to favorites');
     }
   }
 
-  Future<bool> _showAddFavoriteDialog() async {
-    final String _searchLocationName = _searchController.text.isNotEmpty
-        ? _searchController.text
-        : 'Current Location';
-
-    return await showDialog<bool>(
-          context: context,
-          builder: (BuildContext context) {
-            return AlertDialog(
-              title: Text('Add to Favorites'),
-              content:
-                  Text('Do you want to add $_searchLocationName to favorites?'),
-              actions: <Widget>[
-                TextButton(
-                  child: Text('Cancel'),
-                  onPressed: () {
-                    Navigator.of(context).pop(false);
-                  },
-                ),
-                TextButton(
-                  child: Text('Yes'),
-                  onPressed: () {
-                    Navigator.of(context).pop(true);
-                  },
-                ),
-              ],
-            );
-          },
-        ) ??
-        false;
-  }
-
   @override
   Widget build(BuildContext context) {
-    print(_getAddress(_initialLocation.latitude, _initialLocation.longitude));
     return SafeArea(
       child: Scaffold(
         floatingActionButton: Column(
@@ -252,6 +192,11 @@ class _MapScreenState extends State<MapScreen> {
               options: MapOptions(
                 initialCenter: _searchLocationVal ?? _initialLocation,
                 initialZoom: 18,
+                onTap: (tapPosition, point) {
+                  setState(() {
+                    _pointLocation = point;
+                  });
+                },
               ),
               children: [
                 TileLayer(
@@ -270,6 +215,17 @@ class _MapScreenState extends State<MapScreen> {
                         size: 50.0,
                       ),
                     ),
+                    if (_pointLocation != null)
+                      Marker(
+                        child: Icon(
+                          Icons.location_on,
+                          color: Colors.blue,
+                          size: 50,
+                        ),
+                        point: _pointLocation!,
+                        width: 80.0,
+                        height: 80.0,
+                      ),
                     if (_searchLocationVal != null)
                       Marker(
                         width: 80.0,
@@ -295,8 +251,8 @@ class _MapScreenState extends State<MapScreen> {
                         .toList(),
                   ],
                 ),
-                CircleLayer(circles: _buildPollutionCircles()),
-                MarkerLayer(markers: _buildPollutionMarkers()),
+                CircleLayer(circles: buildPollutionCircles(_pollutionData)),
+                MarkerLayer(markers: buildPollutionMarkers(_pollutionData)),
               ],
             ),
             Positioned(
@@ -330,69 +286,5 @@ class _MapScreenState extends State<MapScreen> {
         ),
       ),
     );
-  }
-
-  // List<CircleMarker> _buildPollutionCircles() {
-  //   if (_pollutionData == null) return [];
-
-  //   return _pollutionData!.map((data) {
-  //     return CircleMarker(
-  //       point: data.location,
-  //       color: _getColorForPollutionIndex(data.value).withOpacity(0.5),
-  //       radius: 40.0,
-  //       useRadiusInMeter: true,
-  //     );
-  //   }).toList();
-  // }
-
-  List<CircleMarker> _buildPollutionCircles() {
-    if (_pollutionData == null) return [];
-
-    return _pollutionData!.map((data) {
-      return CircleMarker(
-        point: data.location,
-        color: _getColorForPollutionIndex(data.value).withOpacity(0.5),
-        radius: 40.0,
-        useRadiusInMeter: true,
-      );
-    }).toList();
-  }
-
-  List<Marker> _buildPollutionMarkers() {
-    if (_pollutionData == null) return [];
-
-    return _pollutionData!.map((data) {
-      return Marker(
-        width: 80.0,
-        height: 80.0,
-        point: data.location,
-        child: Center(
-          child: Text(
-            data.value.toStringAsFixed(2),
-            style: TextStyle(
-              fontSize: 8,
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      );
-    }).toList();
-  }
-
-  Color _getColorForPollutionIndex(double index) {
-    if (index < 50) {
-      return Colors.green; // Good
-    } else if (index < 100) {
-      return Colors.yellow; // Moderate
-    } else if (index < 150) {
-      return Colors.orange; // Unhealthy for Sensitive Groups
-    } else if (index < 200) {
-      return Colors.red; // Unhealthy
-    } else if (index < 300) {
-      return Colors.purple; // Very Unhealthy
-    } else {
-      return Colors.deepPurple; // Hazardous
-    }
   }
 }

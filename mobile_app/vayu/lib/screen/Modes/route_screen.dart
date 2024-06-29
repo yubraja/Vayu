@@ -99,7 +99,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
 
   void _setTempLocationFromTap(LatLng latLng) {
     setState(() {
-      _tempLocation = latLng;
+      _tempLocation = latLng; 
     });
   }
 

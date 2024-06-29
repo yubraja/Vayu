@@ -118,8 +118,7 @@ class MyApp extends StatelessWidget {
         '/profile_screen': (context) => const ProfileScreen(),
         '/edit_profile': (context) => const EditProfileScreen(),
         '/change_password': (context) => const ChangePasswordScreen(),
-        '/data_showing':(context)=>const DataShowing(),
-        
+        '/data_showing': (context) => const DataShowing(),
       },
     );
   }
