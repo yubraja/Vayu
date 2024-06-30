@@ -159,6 +159,7 @@ class EditProfileScreen extends StatelessWidget {
                                   state.firstNameController.text,
                                   state.lastNameController.text,
                                   state.emailController.text,
+                                  context
                                 );
                                 isLoading.value = false;
                                 Navigator.pop(context);

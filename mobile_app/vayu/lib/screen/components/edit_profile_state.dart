@@ -60,7 +60,7 @@ class EditProfileState {
   }
 
   Future<void> editProfile(
-      String firstName, String lastName, String email) async {
+      String firstName, String lastName, String email,BuildContext context) async {
     if (firstName.isEmpty || lastName.isEmpty || email.isEmpty) {
       CustomToast.showErrorMsg('Please fill all fields');
       return;
@@ -69,7 +69,8 @@ class EditProfileState {
       return;
     }
 
-    bool result = await EditVal().updateUser(firstName, lastName, email);
+    bool result = await EditVal().updateUser(firstName, lastName, email,
+    );
     if (!result) {
       CustomToast.showErrorMsg('Failed to update profile');
       return;

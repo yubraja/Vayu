@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:vayu/config/http_interceptor.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/user.dart';
 import 'package:vayu/services/tokenStorage.dart';
@@ -9,29 +9,41 @@ import 'package:vayu/utils/customToast.dart';
 
 class EditVal {
   final String _baseUrl = ApiConstants.baseUrl;
+    final HttpInterceptor _httpInterceptor = HttpInterceptor();
+
   Future<bool> updateUser(
       String firstName, String lastName, String email) async {
     try {
-      print('Remotely fetching user from server');
-      String? token = await TokenStorage.getAccessToken();
-      print('Token: $token');
+      // print('Remotely fetching user from server');
+      // String? token = await TokenStorage.getAccessToken();
+      // print('Token: $token');
 
-      if (token == null) {
-        throw Exception('No token found');
-      }
+      // if (token == null) {
+      //   throw Exception('No token found');
+      // }
 
-      final response = await http.put(
-        Uri.parse(_baseUrl + '/users/me'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
+
+      final response = await _httpInterceptor.put(
+        '/users/me',
+        {
           'firstName': firstName,
           'lastName': lastName,
           'email': email,
-        }),
+        },
       );
+
+      // final response = await http.put(
+      //   Uri.parse(_baseUrl + '/users/me'),
+      //   headers: {
+      //     'Content-Type': 'application/json',
+      //     'Authorization': 'Bearer $token',
+      //   },
+      //   body: jsonEncode({
+      //     'firstName': firstName,
+      //     'lastName': lastName,
+      //     'email': email,
+      //   }),
+      // );
 
       print('Response status: ${response.statusCode}');
       print('Response body: ${response.body}');

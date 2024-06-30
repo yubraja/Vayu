@@ -1,55 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:vayu/models/user.dart';
 import 'package:vayu/services/data_load.dart';
 import 'package:vayu/services/tokenStorage.dart';
 
 class UserProvider with ChangeNotifier {
-  User? _user;
+  User? user;
+  String? currentLocationName;
+  double? currentLat;
+  double? currentLong;
 
-  User? get user {
-    // If user is already loaded, return it.
-    if (_user != null) {
-      return _user;
-    }
-
-    // If user is not loaded, fetch it.
-    fetchUser();
-    return null; // While fetching, return null.
+  UserProvider() {
+    loadUserData();
   }
 
-  Future<void> fetchUser() async {
-    // Try to get user from TokenStorage
-    User? storedUser = await TokenStorage.getUser();
-
-    // If user is found in TokenStorage, use it
-    if (storedUser != null) {
-      _user = storedUser;
-      print(_user);
-      notifyListeners();
-      return;
+  Future<void> loadUserData() async {
+    user = await TokenStorage.getUser();
+    if (user == null) {
+      user = await DataLoad().fetchUser();
     }
-
-    // If user is not found in TokenStorage, fetch from API
-    try {
-      final DataLoad _dataLoad = DataLoad();
-
-      User fetchedUser = await _dataLoad.fetchUser();
-      if (fetchedUser != null) {
-        print('api');
-        print(user);
-        _user = fetchedUser;
-        await TokenStorage.saveUser(fetchedUser);
-        notifyListeners();
-      }
-    } catch (e) {
-      // Handle error fetching user data from API
-      print('Error fetching user data: $e');
-    }
+    await getCurrentPosition();
+    notifyListeners();
   }
 
-  Future<void> clearUser() async {
-    await TokenStorage.clearTokens();
-    _user = null;
+  Future<void> getCurrentPosition() async {
+    Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high);
+    currentLat = position.latitude;
+    currentLong = position.longitude;
+
+    List<Placemark> placemarks =
+        await placemarkFromCoordinates(position.latitude, position.longitude);
+    Placemark place = placemarks[0];
+    currentLocationName = place.name;
     notifyListeners();
   }
 }

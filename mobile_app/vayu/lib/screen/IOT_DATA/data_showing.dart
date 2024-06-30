@@ -1,45 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:geocoding/geocoding.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:vayu/config/constant.dart';
+import 'package:provider/provider.dart';
 import 'package:vayu/constants.dart';
-import 'package:vayu/models/user.dart';
-import 'package:vayu/services/data_load.dart';
-import 'package:vayu/services/tokenStorage.dart';
+import 'package:vayu/provider/user_provider.dart';
 import 'package:vayu/utils/qualityDefine.dart';
-
-Future<User?> getUser() async {
-  User? user = await TokenStorage.getUser();
-
-  if (user == null) {
-    user = await DataLoad().fetchUser();
-  }
-
-  await getCurrentPosition();
-
-  return user;
-}
-
-String? currentLocationName;
-double? currentAqiValue;
-double? currentLat;
-double? currentLong;
-
-getCurrentPosition() async {
-  Position position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high);
-  currentLat = position.latitude;
-  currentLong = position.longitude;
-
-  List<Placemark> placemarks =
-      await placemarkFromCoordinates(position.latitude, position.longitude);
-  Placemark place = placemarks[0];
-  currentLocationName = place.name;
-}
-
-//get location name and aqi value
-
-//get the status of the aqi value
 
 class DataShowing extends StatelessWidget {
   const DataShowing({super.key});
@@ -49,314 +12,287 @@ class DataShowing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final userProvider = Provider.of<UserProvider>(context);
+    final user = userProvider.user;
     final String status = QualityDefine(aqi).keys.first;
 
+    Color backgroundColor = QualityDefine(aqi).values.first;
+
+    if (user == null) {
+      return Scaffold(
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
-      body: FutureBuilder<User?>(
-          future: getUser(),
-          builder: (ctx, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            } else if (snapshot.hasError) {
-              return const Center(
-                child: Text('An error occurred'),
-              );
-            } else if (snapshot.hasData) {
-              final user = snapshot.data!;
-              return SingleChildScrollView(
-                child: Stack(
-                  children: <Widget>[
-                    Column(
+      body: SingleChildScrollView(
+        child: Stack(
+          children: <Widget>[
+            Column(
+              children: [
+                Container(
+                  height: 220,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      stops: const [0.0084, 0.9565],
+                      colors: [backgroundColor, backgroundColor],
+                    ),
+                  ),
+                ),
+                Container(
+                  height: 140,
+                  width: MediaQuery.of(context).size.width / 1.2,
+                  decoration: BoxDecoration(
+                    color: backgroundColor,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.grey,
+                        blurRadius: 10,
+                        offset: Offset(0, 5),
+                      )
+                    ],
+                  ),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text('Last Update at 08:50 12th Jun 2024',
+                          style: Theme.of(context).primaryTextTheme.bodyMedium),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 25),
+                Container(
+                  height: 310,
+                  width: MediaQuery.of(context).size.width / 1.1,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.grey,
+                        blurRadius: 10,
+                        offset: Offset(0, 5),
+                      )
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        Container(
-                          height: 220,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              stops: const [0.0084, 0.9565],
-                              colors: [backgroundColor, backgroundColor],
-                            ),
-                          ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Favorite',
+                                style: Theme.of(context)
+                                    .primaryTextTheme
+                                    .titleSmall),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: const Color.fromARGB(255, 223, 239, 223),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: greenColor),
+                              ),
+                              child: const Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  Text(
+                                    '  See All ',
+                                    style: TextStyle(
+                                        color: greenColor, fontSize: 15),
+                                  ),
+                                  Icon(Icons.arrow_right_alt_outlined,
+                                      color: greenColor, size: 22),
+                                ],
+                              ),
+                            )
+                          ],
                         ),
-                        Container(
-                          height: 140,
-                          width: MediaQuery.of(context).size.width / 1.2,
-                          decoration: BoxDecoration(
-                            color: backgroundColor,
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Colors.grey,
-                                blurRadius: 10,
-                                offset: Offset(0, 5),
-                              )
-                            ],
-                          ),
-                          child: Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Text('Last Update at 08:50 12th Jun 2024',
-                                  style: Theme.of(context)
-                                      .primaryTextTheme
-                                      .bodyMedium),
-                            ),
-                          ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            Expanded(child: cardContainer('Lalitpur', 10)),
+                            const SizedBox(width: 10),
+                            Expanded(child: cardContainer('Kathmandu', 40)),
+                          ],
                         ),
-                        const SizedBox(height: 25),
-                        Container(
-                          height: 310,
-                          width: MediaQuery.of(context).size.width / 1.1,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Colors.grey,
-                                blurRadius: 10,
-                                offset: Offset(0, 5),
-                              )
-                            ],
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text('Favorite',
-                                        style: Theme.of(context)
-                                            .primaryTextTheme
-                                            .titleSmall),
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        color: const Color.fromARGB(
-                                            255, 223, 239, 223),
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(color: greenColor),
-                                      ),
-                                      child: const Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceEvenly,
-                                        children: [
-                                          Text(
-                                            '  See All ',
-                                            style: TextStyle(
-                                                color: greenColor,
-                                                fontSize: 15),
-                                          ),
-                                          Icon(Icons.arrow_right_alt_outlined,
-                                              color: greenColor, size: 22),
-                                        ],
-                                      ),
-                                    )
-                                  ],
-                                ),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
-                                  children: [
-                                    Expanded(
-                                        child: cardContainer('Lalitpur', 10)),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                        child: cardContainer('Kathmandu', 40)),
-                                  ],
-                                ),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
-                                  children: [
-                                    Expanded(
-                                        child: cardContainer('Bhaktapur', 100)),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                        child: cardContainer('Pokhara', 300)),
-                                  ],
-                                )
-                              ],
-                            ),
-                          ),
-                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            Expanded(child: cardContainer('Bhaktapur', 100)),
+                            const SizedBox(width: 10),
+                            Expanded(child: cardContainer('Pokhara', 300)),
+                          ],
+                        )
                       ],
                     ),
-                    Positioned(
-                      top: 40,
-                      left: 20,
-                      right: 20,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Hi ${user.firstName} ${user.lastName} 👋',
-                                style: Theme.of(context)
-                                    .primaryTextTheme
-                                    .titleMedium,
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                msg,
-                                style: Theme.of(context)
-                                    .primaryTextTheme
-                                    .bodyMedium,
-                              ),
-                            ],
-                          ),
-                          const CircleAvatar(
-                            radius: 22,
-                            backgroundImage:
-                                AssetImage('assets/images/profile.jpg'),
+                  ),
+                ),
+              ],
+            ),
+            Positioned(
+              top: 40,
+              left: 20,
+              right: 20,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Hi ${user.firstName} ${user.lastName} 👋',
+                        style: Theme.of(context).primaryTextTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        msg,
+                        style: Theme.of(context).primaryTextTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                  const CircleAvatar(
+                    radius: 22,
+                    backgroundImage: AssetImage('assets/images/profile.jpg'),
+                  )
+                ],
+              ),
+            ),
+            Positioned(
+              top: 130,
+              left: 20,
+              right: 20,
+              child: Center(
+                child: Column(
+                  children: [
+                    Container(
+                      height: 190,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.grey,
+                            blurRadius: 10,
+                            offset: Offset(0, 5),
                           )
                         ],
                       ),
-                    ),
-                    Positioned(
-                      top: 130,
-                      left: 20,
-                      right: 20,
-                      child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          top: 20,
+                          left: 16,
+                          bottom: 10,
+                        ),
                         child: Column(
                           children: [
-                            Container(
-                              height: 190,
-                              decoration: BoxDecoration(
-                                color: Colors.grey[100],
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Colors.grey,
-                                    blurRadius: 10,
-                                    offset: Offset(0, 5),
-                                  )
-                                ],
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.only(
-                                  top: 20,
-                                  left: 16,
-                                  bottom: 10,
-                                ),
-                                child: Column(
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
                                     Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                const Icon(
-                                                  Icons.location_on_outlined,
-                                                  color: Colors.grey,
-                                                ),
-                                                Text(
-                                                  currentLocationName ??
-                                                      'Your Location',
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                      fontSize: 14,
-                                                      color: Colors.grey),
-                                                ),
-                                              ],
-                                            ),
-                                            Text(
-                                              status,
-                                              style: const TextStyle(
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ],
+                                        const Icon(
+                                          Icons.location_on_outlined,
+                                          color: Colors.grey,
                                         ),
-                                        Row(
-                                          children: [
-                                            progressCircle(aqi),
-                                            const SizedBox(width: 15),
-                                            progressCircle(aqi),
-                                          ],
+                                        Text(
+                                          userProvider.currentLocationName ??
+                                              'Your Location',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                              fontSize: 14, color: Colors.grey),
                                         ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            size: 18,
-                                            Icons.info_outlined,
-                                            color: Colors.grey,
-                                          ),
-                                          onPressed: () {},
-                                        )
                                       ],
                                     ),
-                                    const SizedBox(height: 10),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        const Text(
-                                          'Click the bell icon to get notification',
-                                          style: TextStyle(
-                                              fontSize: 12,
-                                              overflow: TextOverflow.ellipsis),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.notification_add_outlined,
-                                            color: Colors.red,
-                                          ),
-                                          onPressed: () {},
-                                        )
-                                      ],
-                                    ),
-                                    const Padding(
-                                      padding:
-                                          EdgeInsets.only(left: 0, right: 0),
-                                      child: Divider(
-                                        color: Colors.grey,
-                                        thickness: 1,
+                                    Text(
+                                      status,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
-                                      children: [
-                                        iconVal(
-                                            icon: Icons.thermostat_outlined,
-                                            value: '25°C'),
-                                        iconVal(
-                                            icon: Icons.water_drop_outlined,
-                                            value: '50%'),
-                                        iconVal(
-                                            icon: Icons.wb_sunny_outlined,
-                                            value: 'Sunny')
-                                      ],
-                                    )
                                   ],
                                 ),
+                                Row(
+                                  children: [
+                                    progressCircle(aqi),
+                                    const SizedBox(width: 15),
+                                    progressCircle(aqi),
+                                  ],
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    size: 18,
+                                    Icons.info_outlined,
+                                    color: Colors.grey,
+                                  ),
+                                  onPressed: () {},
+                                )
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Click the bell icon to get notification',
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      overflow: TextOverflow.ellipsis),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.notification_add_outlined,
+                                    color: Colors.red,
+                                  ),
+                                  onPressed: () {},
+                                )
+                              ],
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.only(left: 0, right: 0),
+                              child: Divider(
+                                color: Colors.grey,
+                                thickness: 1,
                               ),
                             ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                iconVal(
+                                    icon: Icons.thermostat_outlined,
+                                    value: '25°C'),
+                                iconVal(
+                                    icon: Icons.water_drop_outlined,
+                                    value: '50%'),
+                                iconVal(
+                                    icon: Icons.wb_sunny_outlined,
+                                    value: 'Sunny')
+                              ],
+                            )
                           ],
                         ),
                       ),
                     ),
                   ],
                 ),
-              );
-            }
-            return const Center(child: Text('No data found'));
-          }),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

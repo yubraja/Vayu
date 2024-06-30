@@ -1,30 +1,26 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
+import 'package:vayu/config/http_interceptor.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/user.dart';
-import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
 
 class DataLoad {
   final String _baseUrl = ApiConstants.baseUrl;
 
+
+  HttpInterceptor _httpInterceptor = HttpInterceptor();
+
   Future<User> fetchUser() async {
     try {
-      print('Remotely fetching user from server');
-      String? token = await TokenStorage.getAccessToken();
-      print('Token: $token');
+    
 
-      if (token == null) {
-        throw Exception('No token found');
-      }
+     
 
-      final response = await http.get(
-        Uri.parse(_baseUrl + '/users/me'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+      final response = await _httpInterceptor.get(
+         '/users/me'
+
+        
       );
 
       print('Response status: ${response.statusCode}');
@@ -46,4 +42,9 @@ class DataLoad {
       throw e; // Rethrow the exception to propagate it further
     }
   }
+
+
+
+
+
 }
