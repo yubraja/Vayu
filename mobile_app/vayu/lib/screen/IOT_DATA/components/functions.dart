@@ -22,7 +22,6 @@ Row iconVal({required IconData icon, required String value}) {
   );
 }
 
-
 Container cardContainer(String location, double aqi) {
   final String status = QualityDefine(aqi).keys.first;
   final Color color = QualityDefine(aqi).values.first;
@@ -103,4 +102,3 @@ Container cardContainer(String location, double aqi) {
     ),
   );
 }
-

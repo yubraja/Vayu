@@ -245,6 +245,9 @@ class _DataShowingState extends State<DataShowing> {
                                     )
                                   ],
                                 ),
+
+
+                                
                                 GridView.builder(
                                   shrinkWrap: true,
                                   physics: NeverScrollableScrollPhysics(),

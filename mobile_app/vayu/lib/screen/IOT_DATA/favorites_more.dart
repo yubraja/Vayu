@@ -104,3 +104,6 @@ class FavoritesMore extends StatelessWidget {
         .fetchDataValuesWithinRadius(location.lat, location.lng);
   }
 }
+
+
+
