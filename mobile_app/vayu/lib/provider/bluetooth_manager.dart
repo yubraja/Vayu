@@ -56,8 +56,6 @@ class BluetoothManager extends ChangeNotifier {
         notifyListeners();
       });
 
-      
-
       await FlutterBluePlus.startScan(timeout: const Duration(seconds: 15));
     } catch (e) {
       print("Start Scan Error: $e");
@@ -120,23 +118,35 @@ class BluetoothManager extends ChangeNotifier {
         desiredAccuracy: LocationAccuracy.high);
     position = _currentPosition;
   }
+Future<bool> saveToAPI(String? pm, String? temp, String? hum) async {
+    try {
+      await getLocation();
 
-  Future<bool> saveToAPI(String? pm, String? temp, String? hum) async {
-    //use geolocator to get location data
-    //use data_save_api.dart to save data to api
+      // Check if position is null before using its properties
+      if (position == null) {
+        print('Position is null');
+        return false;
+      }
 
-    await getLocation();
+      print(
+          'Saving data to API: pm=$pm, temp=$temp, hum=$hum, lat=${position.latitude}, lng=${position.longitude}, altitude=${position.altitude}');
 
-    bool success = await DataSaveApi().saveDataToAPI(
-        lat: position.latitude,
-        lng: position.longitude,
-        altitude: position.altitude,
-        pm: pm,
-        temp: temp,
-        hum: hum);
-    print('Data saved to API: $success');
-    return success;
+      bool success = await DataSaveApi().saveDataToAPI(
+        lat: position.latitude ?? 0,
+        lng: position.longitude ?? 0,
+        altitude: position.altitude ?? 0,
+        pm: pm ?? '',
+        temp: temp ?? '',
+        hum: hum ?? '',
+      );
+      print('Data saved to API: $success');
+      return success;
+    } catch (e) {
+      print('Error in saveToAPI: $e');
+      return false;
+    }
   }
+
 
   Future<void> disconnect() async {
     if (connectedDevice != null) {
@@ -148,7 +158,7 @@ class BluetoothManager extends ChangeNotifier {
       _data.clear(); // Clear data when disconnecting
       _dataSubscription?.cancel(); // Cancel data stream subscription
       _apiTimer?.cancel(); // Cancel the API timer
-      
+
       notifyListeners();
     }
   }
