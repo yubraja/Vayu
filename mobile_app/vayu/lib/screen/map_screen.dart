@@ -146,12 +146,20 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   Future<String> _getPlaceName(double lat, double lng) async {
-    List<Placemark> placemarks = await placemarkFromCoordinates(lat, lng);
-    Placemark place = placemarks[0];
-    return "${place.locality}, ${place.country}";
+    try {
+      List<Placemark> placemarks = await placemarkFromCoordinates(lat, lng);
+      if (placemarks.isNotEmpty) {
+        Placemark place = placemarks[0];
+        return "${place.locality}, ${place.country}";
+      } else {
+        return "Unknown Location";
+      }
+    } catch (e) {
+      print('Error getting place name: $e');
+      return "Unknown Location";
+    }
   }
-
-  void _addFavoriteLocation() async {
+void _addFavoriteLocation() async {
     LatLng? locationToAdd;
 
     if (_searchLocationVal != null) {
@@ -174,18 +182,25 @@ class _MapScreenState extends State<MapScreen> {
     );
 
     if (shouldAdd) {
-      TokenStorage.saveFavoriteLocation(FavoriteLocations(
-        locationName: locationName,
-        lat: locationToAdd!.latitude,
-        lng: locationToAdd.longitude,
-      ));
+      try {
+        await TokenStorage.saveFavoriteLocation(FavoriteLocations(
+          locationName: locationName,
+          lat: locationToAdd.latitude,
+          lng: locationToAdd.longitude,
+        ));
 
-      setState(() {
-        _favoriteLocations.add(locationToAdd!);
-      });
-      CustomToast.showSuccessMsg('Location added to favorites');
+        setState(() {
+          _favoriteLocations.add(locationToAdd!);
+        });
+
+        CustomToast.showSuccessMsg('Location added to favorites');
+      } catch (e) {
+        print('Error saving favorite location: $e');
+        CustomToast.showErrorMsg('Failed to add location to favorites');
+      }
     }
   }
+
 
   @override
   Widget build(BuildContext context) {

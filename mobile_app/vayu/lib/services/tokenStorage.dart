@@ -80,17 +80,23 @@ class TokenStorage {
   }
 
 //need to save multiple favorite locations too
-
-  static Future<bool> saveFavoriteLocation(FavoriteLocations fav) async {
+static Future<bool> saveFavoriteLocation(FavoriteLocations fav) async {
     List<Map<String, dynamic>> favoriteLocations = [];
-    _storage.read(key: 'favorite_locations').then((value) {
-      if (value != null) {
-        favoriteLocations = jsonDecode(value);
-      }
-      favoriteLocations.add(fav.toJson() as Map<String, dynamic>);
-      _storage.write(
-          key: 'favorite_locations', value: jsonEncode(favoriteLocations));
-    });
+
+    // Read current favorite locations from storage
+    var value = await _storage.read(key: 'favorite_locations');
+    if (value != null) {
+      favoriteLocations = jsonDecode(value).cast<Map<String, dynamic>>();
+    }
+
+    // Add new favorite location
+    favoriteLocations.add(fav.toJson());
+
+    // Write updated list back to storage
+    await _storage.write(
+      key: 'favorite_locations',
+      value: jsonEncode(favoriteLocations),
+    );
 
     return true;
   }
@@ -98,15 +104,14 @@ class TokenStorage {
   //get favorite locations
   static Future<List<FavoriteLocations>> getFavoriteLocations() async {
     List<FavoriteLocations> favoriteLocations = [];
-    await _storage.read(key: 'favorite_locations').then((value) {
-      if (value != null) {
-        List<dynamic> favoriteLocationsJson = jsonDecode(value);
-        favoriteLocations = favoriteLocationsJson
-            .map((e) => FavoriteLocations.fromJson(e))
-            .toList();
-      }
-    });
-
+    var value = await _storage.read(key: 'favorite_locations');
+    if (value != null) {
+      List<dynamic> favoriteLocationsJson = jsonDecode(value);
+      favoriteLocations = favoriteLocationsJson
+          .map((e) => FavoriteLocations.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
     return favoriteLocations;
   }
+
 }

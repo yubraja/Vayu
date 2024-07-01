@@ -59,19 +59,14 @@ class DataSaveApi {
       throw e; // Rethrow the exception to propagate it further
     }
   }
-
-
-
-   Future<bool> saveDataToAPI({
+Future<bool> saveDataToAPI({
     double? lat,
-      double? lng,
-     double? altitude,
+    double? lng,
+    double? altitude,
     String? pm,
     String? temp,
     String? hum,
-    
-    
-   }) async {
+  }) async {
     try {
       print('Remotely fetching user from server');
       String? token = await TokenStorage.getAccessToken();
@@ -83,6 +78,33 @@ class DataSaveApi {
         throw Exception('No token found');
       }
 
+      final Map<String, dynamic> body = {
+        "lati": lat ?? 0,
+        "lngi": lng ?? 0,
+        "alti": altitude ?? 0,
+        "sensorData": [
+          {
+            "kei": "00",
+            "timestamp": DateTime.now().toIso8601String(),
+            "value": pm ?? '0',
+          },
+          {
+            "kei": "01",
+            "timestamp": DateTime.now().toIso8601String(),
+            "value": temp ?? '0',
+          },
+          {
+            "kei": "10",
+            "timestamp": DateTime.now().toIso8601String(),
+            "value": hum ?? '0',
+          }
+        ]
+      };
+
+      // Only add routeId if it is not null
+      if (route != null) {
+        body["routeId"] = route.routeID;
+      }
 
       final response = await http.post(
         Uri.parse(_baseUrl + '/positions/create-with-sensor-data'),
@@ -90,49 +112,18 @@ class DataSaveApi {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
-        body: jsonEncode(
-          
-         {
-          "lati": lat??null,
-          "lngi": lng??null,
-          "alti": altitude??null,
-          "routeId":route==null? route!.routeID:null,
-          "sensorData": [
-            {
-              "kei": "00",
-              "timestamp": DateTime.now().toIso8601String(),
-              "value": pm??null
-            },
-            {
-              "kei": "01",
-              "timestamp": DateTime.now().toIso8601String(),
-              "value": temp??null
-            },
-            {
-              "kei":"10",
-              "timestamp": DateTime.now().toIso8601String(),
-              "value": hum??null
-            }
-          ]
-        }
-        
-        ),
+        body: jsonEncode(body),
       );
 
       print('Response status: ${response.statusCode}');
       print('Response body: ${response.body}');
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        // If the server returns an OK response, then parse the JSON.
         final jsonDecoded = jsonDecode(response.body);
         print('ID is here: $jsonDecoded');
-
-       
-
         return true;
       } else if (response.statusCode == 401) {
-        CustomToast.showErrorMsg('Unauthorized: Token Invalid');
-        
+        print('Unauthorized: Token Invalid');
         throw Exception('Unauthorized: Token Invalid');
       } else {
         print('Failed to create route: ${response.statusCode}');
@@ -140,7 +131,7 @@ class DataSaveApi {
       }
     } catch (e) {
       print('Error creating route: $e');
-      throw e; // Rethrow the exception to propagate it further
+      throw e;
     }
   }
 

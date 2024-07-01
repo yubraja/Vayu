@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 class SelectScreen extends StatelessWidget {
   const SelectScreen({Key? key}) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -11,7 +12,7 @@ class SelectScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             Image.asset('assets/images/vayu_bg.png'),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.only(left: 20, right: 20),
               child: Column(
@@ -24,11 +25,15 @@ class SelectScreen extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
-                      Navigator.pushNamed(context, '/route_screen');
+                      if (Navigator.canPop(context)) {
+                        Navigator.popAndPushNamed(context, '/route_screen');
+                      } else {
+                        Navigator.pushNamed(context, '/route_screen');
+                      }
                     },
-                    child: Text('Mobile Route Mode'),
+                    child: const Text('Mobile Route Mode'),
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       shape: RoundedRectangleBorder(
@@ -36,19 +41,24 @@ class SelectScreen extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
-                      Navigator.pushNamed(context, '/ble_screen');
+                      if (Navigator.canPop(context)) {
+                        Navigator.popAndPushNamed(context, '/ble_screen');
+                      } else {
+                        Navigator.pushNamed(context, '/ble_screen');
+                      }
                     },
-                    child: Text('Mobile Mode'),
+                    child: const Text('Mobile Mode'),
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
+                    style: ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                      onPressed: () {},
-                      child: Text('Stationary Mode')),
+                    ),
+                    onPressed: () {},
+                    child: const Text('Stationary Mode'),
+                  ),
                 ],
               ),
             ),

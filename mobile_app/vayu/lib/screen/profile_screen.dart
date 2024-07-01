@@ -27,9 +27,11 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
   @override
   void didPopNext() {
     // Refresh user data when coming back from another screen
-    setState(() {
-      _userFuture = getUser();
-    });
+    if (mounted) {
+      setState(() {
+        _userFuture = getUser();
+      });
+    }
   }
 
   @override
@@ -61,12 +63,8 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
 
                 return Column(
                   children: [
-                    const SizedBox(
-                      height: 10,
-                    ),
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 10),
+                    const SizedBox(height: 20),
                     SizedBox(
                       height: size.height * 0.2,
                       child: ClipRRect(
@@ -75,14 +73,12 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
                       ),
                     ),
                     Text(
-                      firstName + ' ' + lastName,
+                      '$firstName $lastName',
                       style: const TextStyle(
                           fontSize: 20, fontWeight: FontWeight.bold),
                     ),
                     Text(userEmail),
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
                     SizedBox(
                       width: 180,
                       height: 50,
@@ -95,9 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
                         ),
                       ),
                     ),
-                    const SizedBox(
-                      height: 30,
-                    ),
+                    const SizedBox(height: 30),
                     ProfileMenuWidget(
                       title: 'Edit Profile',
                       icon: Icons.edit,
@@ -145,9 +139,11 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
     super.didChangeDependencies();
     // Subscribe to route observer to detect when this screen is popped back to
     ModalRoute.of(context)?.addScopedWillPopCallback(() async {
-      setState(() {
-        _userFuture = getUser();
-      });
+      if (mounted) {
+        setState(() {
+          _userFuture = getUser();
+        });
+      }
       return true;
     });
   }
@@ -156,9 +152,11 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
   void dispose() {
     // Unsubscribe from route observer
     ModalRoute.of(context)?.removeScopedWillPopCallback(() async {
-      setState(() {
-        _userFuture = getUser();
-      });
+      if (mounted) {
+        setState(() {
+          _userFuture = getUser();
+        });
+      }
       return true;
     });
     super.dispose();
