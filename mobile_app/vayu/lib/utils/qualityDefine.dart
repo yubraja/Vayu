@@ -5,24 +5,48 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:vayu/services/data_save.dart';
 
+String temperature(double temp) {
+  if (temp < -20) {
+    return 'Extreme Cold';
+  } else if (temp < -10) {
+    return 'Very Cold';
+  } else if (temp < 0) {
+    return 'Cold';
+  } else if (temp < 10) {
+    return 'Cool';
+  } else if (temp < 20) {
+    return 'Brisk';
+  }
+  else if(temp < 30){
+    return 'Warm';
+  }
+  else if(temp < 35){
+    return 'Hot';
+  }
+  else if(temp < 40){
+    return 'Very Hot';
+  }
+    return 'Extreme Hot';
+}
+
 Map<String, Color> QualityDefine(double value) {
-  if (value < 12) {
+  if (value <= 12) {
     return {
       "Good": Color.fromARGB(255, 5, 109, 9),
     };
-  } else if (value < 35.4) {
+  } else if (value <= 35.4) {
     return {
       "Moderate": Color.fromARGB(255, 254, 230, 12),
     };
-  } else if (value < 55.4) {
+  } else if (value <= 55.4) {
     return {
       "Unhealthy ": Colors.orange,
     };
-  } else if (value < 150.4) {
+  } else if (value <= 150.4) {
     return {
       "V. Unhealthy": Colors.red,
     };
-  } else if (value < 250.4) {
+  } else if (value <= 250.4) {
     return {
       "V. Unhealthy": Colors.purple,
     };
@@ -137,6 +161,7 @@ Future<String> getAddressFromLatLng(double lat, double long) async {
     return '';
   }
 }
+
 Future<void> checkGps(context) async {
   if (!(await Geolocator.isLocationServiceEnabled())) {
     showDialog(

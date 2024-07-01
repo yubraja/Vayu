@@ -5,10 +5,13 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vayu/constants.dart';
+import 'package:vayu/models/favorite_locations.dart';
 import 'package:vayu/services/data_save.dart';
 
 import 'package:geocoding/geocoding.dart';
+import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
+import 'package:vayu/utils/functions.dart';
 import 'package:vayu/utils/qualityDefine.dart';
 
 class MapScreen extends StatefulWidget {
@@ -142,18 +145,43 @@ class _MapScreenState extends State<MapScreen> {
     });
   }
 
+  Future<String> _getPlaceName(double lat, double lng) async {
+    List<Placemark> placemarks = await placemarkFromCoordinates(lat, lng);
+    Placemark place = placemarks[0];
+    return "${place.locality}, ${place.country}";
+  }
+
   void _addFavoriteLocation() async {
-    LatLng? locationToAdd = _searchLocationVal ?? _initialLocation;
+    LatLng? locationToAdd;
+
+    if (_searchLocationVal != null) {
+      locationToAdd = _searchLocationVal;
+    } else if (_pointLocation != null) {
+      locationToAdd = _pointLocation;
+    } else {
+      locationToAdd = _initialLocation;
+    }
+
+    String locationName = _searchController.text.isNotEmpty
+        ? _searchController.text
+        : await _getPlaceName(locationToAdd!.latitude, locationToAdd.longitude);
 
     bool shouldAdd = await showAddFavoriteDialog(
-      searchLocationName: _searchController.text,
-      initialLat: locationToAdd.latitude,
+      searchLocationName: locationName,
+      initialLat: locationToAdd!.latitude,
       initialLng: locationToAdd.longitude,
       context: context,
     );
+
     if (shouldAdd) {
+      TokenStorage.saveFavoriteLocation(FavoriteLocations(
+        locationName: locationName,
+        lat: locationToAdd!.latitude,
+        lng: locationToAdd.longitude,
+      ));
+
       setState(() {
-        _favoriteLocations.add(locationToAdd);
+        _favoriteLocations.add(locationToAdd!);
       });
       CustomToast.showSuccessMsg('Location added to favorites');
     }

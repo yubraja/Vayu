@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:vayu/models/favorite_locations.dart';
 import 'package:vayu/models/routes.dart';
 import 'package:vayu/models/user.dart';
 
@@ -39,9 +40,6 @@ class TokenStorage {
 
   static Future<void> saveRouteID(String routeID, double initialLat,
       double initialLng, double finishLat, double finishLng) async {
-
-
-
     Routes route = Routes(
       routeID: routeID,
       initialLat: initialLat,
@@ -51,12 +49,11 @@ class TokenStorage {
     );
 
     final json = jsonEncode(route.toJson());
-    
+
     await _storage.write(key: 'route', value: json);
   }
 
   static Future<Routes?> getRouteID() async {
-
     final jsonString = await _storage.read(key: 'route');
     if (jsonString == null) {
       return null;
@@ -64,24 +61,52 @@ class TokenStorage {
 
     final routeMap = jsonDecode(jsonString);
     return Routes.fromJson(routeMap);
-
   }
-
 
   static Future<void> clearRouteID() async {
     await _storage.delete(key: 'route');
   }
 
-
   static Future<void> saveDeviceId(String deviceId) async {
-    await _storage.write(key:'device_id', value: deviceId);
+    await _storage.write(key: 'device_id', value: deviceId);
   }
 
- static Future<void> clearSavedDeviceId() async {
-    await _storage.delete(key:'device_id');
+  static Future<void> clearSavedDeviceId() async {
+    await _storage.delete(key: 'device_id');
   }
 
   static Future<String?> getDeviceId() async {
-    return await _storage.read(key:'device_id');
+    return await _storage.read(key: 'device_id');
+  }
+
+//need to save multiple favorite locations too
+
+  static Future<bool> saveFavoriteLocation(FavoriteLocations fav) async {
+    List<Map<String, dynamic>> favoriteLocations = [];
+    _storage.read(key: 'favorite_locations').then((value) {
+      if (value != null) {
+        favoriteLocations = jsonDecode(value);
+      }
+      favoriteLocations.add(fav.toJson() as Map<String, dynamic>);
+      _storage.write(
+          key: 'favorite_locations', value: jsonEncode(favoriteLocations));
+    });
+
+    return true;
+  }
+
+  //get favorite locations
+  static Future<List<FavoriteLocations>> getFavoriteLocations() async {
+    List<FavoriteLocations> favoriteLocations = [];
+    await _storage.read(key: 'favorite_locations').then((value) {
+      if (value != null) {
+        List<dynamic> favoriteLocationsJson = jsonDecode(value);
+        favoriteLocations = favoriteLocationsJson
+            .map((e) => FavoriteLocations.fromJson(e))
+            .toList();
+      }
+    });
+
+    return favoriteLocations;
   }
 }

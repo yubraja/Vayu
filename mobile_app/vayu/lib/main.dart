@@ -99,7 +99,7 @@ class MyApp extends StatelessWidget {
           filled: true,
           fillColor: kPrimaryLightColor,
           iconColor: kPrimaryColor,
-          prefixIconColor: kPrimaryColor,
+          prefixIconColor: kPrimaryColor, 
           contentPadding: EdgeInsets.symmetric(
               horizontal: defaultPadding, vertical: defaultPadding),
           border: OutlineInputBorder(
@@ -108,7 +108,7 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ),
-      initialRoute: '/home',
+      initialRoute: '/login',
       routes: {
         '/': (context) => const WelcomeScreen(),
         '/selectScreen': (context) => const SelectScreen(),

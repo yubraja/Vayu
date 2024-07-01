@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 class SensorDataFetcher {
   final String apiUrl = 'http://159.65.157.137/sensorDatas/list/filter';
 
-  Future<Map<String, double>> fetchDataValuesWithinRadius(
+  Future<Map<String, dynamic>> fetchDataValuesWithinRadius(
       double latitude, double longitude) async {
     // Constructing the URL with dynamic latitude and longitude parameters
     final url = Uri.parse(
@@ -29,15 +29,23 @@ class SensorDataFetcher {
     }
   }
 
-  Map<String, double> extractSensorValues(List<dynamic> data) {
+  Map<String, dynamic> extractSensorValues(List<dynamic> data) {
     double pm = 0.0;
     double temperatureValue = 0.0;
     double humidityValue = 0.0;
+    String timeLastUpdated = '';
+
+    bool isFirstDataPoint = true; // To track the first data point
 
     int count = 0; // Counter to limit to 10 data points with 'aqi' parameter
 
     for (var item in data) {
       if (item.containsKey('kei') && item.containsKey('value')) {
+        if (isFirstDataPoint) {
+          timeLastUpdated = item['timestamp'];
+          isFirstDataPoint = false; // Set to false after the first data point
+        }
+
         var kei = item['kei'];
         var value = item['value'];
 
@@ -67,6 +75,7 @@ class SensorDataFetcher {
     }
 
     return {
+      'timeLastUpdated': timeLastUpdated,
       'pressure': pm, // Default to 0.0 if value not found
       'temperature': temperatureValue,
       'humidity': humidityValue,
