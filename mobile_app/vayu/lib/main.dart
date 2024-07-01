@@ -10,6 +10,7 @@ import 'package:vayu/provider/bluetooth_manager.dart';
 import 'package:vayu/provider/user_provider.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
 import 'package:vayu/screen/IOT_DATA/data_showing.dart';
+import 'package:vayu/screen/IOT_DATA/favorites_more.dart';
 import 'package:vayu/screen/change_password_screen.dart';
 import 'package:vayu/screen/edit_profile_screen.dart';
 import 'package:vayu/screen/home_screen.dart';
@@ -122,6 +123,7 @@ class MyApp extends StatelessWidget {
         '/edit_profile': (context) => const EditProfileScreen(),
         '/change_password': (context) => const ChangePasswordScreen(),
         '/data_showing': (context) => const DataShowing(),
+        '/favorites_more': (context) => const FavoritesMore(favoriteLocations: [],),
       },
     );
   }
