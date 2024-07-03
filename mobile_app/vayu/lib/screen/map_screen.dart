@@ -9,6 +9,7 @@ import 'package:vayu/models/favorite_locations.dart';
 import 'package:vayu/services/data_save.dart';
 
 import 'package:geocoding/geocoding.dart';
+import 'package:vayu/services/sensors_data.dart';
 import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
 import 'package:vayu/utils/functions.dart';
@@ -23,7 +24,6 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   LatLng _initialLocation = LatLng(27.7172, 85.3240);
-
   MapController _mapController = MapController();
   bool _locationPermissionGranted = false;
   List<LatLng> _routeLocations = [];
@@ -32,7 +32,6 @@ class _MapScreenState extends State<MapScreen> {
   TextEditingController _searchController = TextEditingController();
   LatLng? _searchLocationVal;
   String _currentLocationName = '';
-
   List<LatLng> _favoriteLocations = [];
   bool _isSearchActive = false;
   LatLng? _pointLocation;
@@ -42,14 +41,40 @@ class _MapScreenState extends State<MapScreen> {
     super.initState();
     checkGps(context);
     _getCurrentLocation();
-    _fetchPollutionData();
-    // _startPeriodicLocationUpdates();
+    _fetchPollutionDataForVisibleArea();
+
+    // Listen for map view changes
+    _mapController.mapEventStream.listen((event) {
+      _fetchPollutionDataForVisibleArea();
+    });
   }
 
   @override
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  Future<void> _fetchPollutionDataForVisibleArea() async {
+    final bounds = _mapController.bounds!;
+    final northWest = bounds.northWest;
+    final southEast = bounds.southEast;
+
+    // Fetch pollution data within the bounds
+    SensorDataFetcher dataSave = SensorDataFetcher();
+    List<PollutionData> pollutionData =
+        await dataSave.getPollutionDataWithinBounds(
+      northWest.latitude,
+      northWest.longitude,
+      southEast.latitude,
+      southEast.longitude,
+    );
+
+    print("Pollution data fetched: $pollutionData"); // Debug print
+
+    setState(() {
+      _pollutionData = pollutionData;
+    });
   }
 
   Future<void> _searchLocation(String query) async {
@@ -130,7 +155,7 @@ class _MapScreenState extends State<MapScreen> {
     });
   }
 
-  Future<void> _fetchPollutionData() async {
+  Future<void> _fetchPollutionDataFromStorage() async {
     DataSave dataSave = DataSave();
     List<PollutionData> pollutionData =
         (await dataSave.getPollutionData())?.cast<PollutionData>() ?? [];
@@ -150,7 +175,7 @@ class _MapScreenState extends State<MapScreen> {
       List<Placemark> placemarks = await placemarkFromCoordinates(lat, lng);
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks[0];
-        return "${place.locality}, ${place.country}";
+        return getAddress(place);
       } else {
         return "Unknown Location";
       }
@@ -159,7 +184,8 @@ class _MapScreenState extends State<MapScreen> {
       return "Unknown Location";
     }
   }
-void _addFavoriteLocation() async {
+
+  void _addFavoriteLocation() async {
     LatLng? locationToAdd;
 
     if (_searchLocationVal != null) {
@@ -200,7 +226,6 @@ void _addFavoriteLocation() async {
       }
     }
   }
-
 
   @override
   Widget build(BuildContext context) {

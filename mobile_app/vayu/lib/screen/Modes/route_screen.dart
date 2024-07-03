@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/services/data_save_api.dart';
 import 'package:vayu/utils/customToast.dart';
+import 'package:vayu/utils/functions.dart';
 
 class RouteMapScreen extends StatefulWidget {
   const RouteMapScreen({Key? key}) : super(key: key);
@@ -50,6 +51,23 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     }
   }
 
+  Future<void> getAddressHere(LatLng latLng, bool isInitial) async {
+    try {
+      List<Placemark> placemarks =
+          await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
+      String name = getAddress(placemarks[0]);
+      setState(() {
+        if (isInitial) {
+          _initialLocationController.text = name;
+        } else {
+          _finalLocationController.text = name;
+        }
+      });
+    } catch (e) {
+      print('Error getting address: $e');
+    }
+  }
+
   void onConfirmLocation() async {
     if (_initialLocation == null || _finalLocation == null) {
       CustomToast.showErrorMsg(
@@ -62,8 +80,12 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     });
 
     final val = await DataSaveApi().createRoute(
-      _initialLocationController.text,
-      _finalLocationController.text,
+      _initialLocationController.text.isEmpty
+          ? 'Unnamed Location'
+          : _initialLocationController.text,
+      _finalLocationController.text.isEmpty
+          ? 'Unnamed Location'
+          : _finalLocationController.text,
       _descriptionController.text,
       _initialLocation!,
       _finalLocation!,
@@ -99,35 +121,24 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
 
   void _setTempLocationFromTap(LatLng latLng) {
     setState(() {
-      _tempLocation = latLng; 
+      _tempLocation = latLng;
     });
   }
 
-  void _confirmLocation() {
-    setState(() {
+  void _confirmLocation() async {
+    if (_tempLocation != null) {
       if (_isSettingInitial) {
-        GeocodingPlatform.instance
-            ?.placemarkFromCoordinates(
-                _tempLocation!.latitude, _tempLocation!.longitude)
-            .then((value) => _initialLocationController.text =
-                value.first.name != null
-                    ? value.first.name.toString()
-                    : "Not defined");
         _initialLocation = _tempLocation;
-
+        await getAddressHere(_initialLocation!, true);
         _isSettingInitial = false;
       } else {
-        GeocodingPlatform.instance
-            ?.placemarkFromCoordinates(
-                _tempLocation!.latitude, _tempLocation!.longitude)
-            .then((value) => _finalLocationController.text =
-                value.first.name != null
-                    ? value.first.name.toString()
-                    : "Not defined");
         _finalLocation = _tempLocation;
+        await getAddressHere(_finalLocation!, false);
       }
-      _tempLocation = null;
-    });
+      setState(() {
+        _tempLocation = null;
+      });
+    }
   }
 
   List<LatLng> _getRoutePoints() {
