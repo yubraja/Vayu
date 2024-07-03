@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart';
 import 'package:vayu/config/constant.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/favorite_locations.dart';
@@ -11,13 +12,14 @@ import 'package:vayu/screen/IOT_DATA/favorites_more.dart';
 import 'package:vayu/services/data_load.dart';
 import 'package:vayu/services/sensors_data.dart';
 import 'package:vayu/services/tokenStorage.dart';
+import 'package:vayu/utils/functions.dart';
 import 'package:vayu/utils/qualityDefine.dart';
 
 Future<User?> getUser() async {
   User? user = await TokenStorage.getUser();
 
   if (user == null) {
-    user = await DataLoad().fetchUser();
+    user = await DataLoad().fetchUser(context);
   }
 
   await getCurrentPosition();
@@ -31,16 +33,47 @@ double? currentLat;
 double? currentLong;
 
 Future<void> getCurrentPosition() async {
+  bool serviceEnabled;
+  LocationPermission permission;
+
+  // Test if location services are enabled.
+  serviceEnabled = await Geolocator.isLocationServiceEnabled();
+  if (!serviceEnabled) {
+    // Location services are not enabled, do something
+    print('Location services are disabled.');
+    return;
+  }
+
+  permission = await Geolocator.checkPermission();
+  if (permission == LocationPermission.denied) {
+    permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.denied) {
+      // Permissions are denied, do something
+      print('Location permissions are denied.');
+      return;
+    }
+  }
+
+  if (permission == LocationPermission.deniedForever) {
+    // Permissions are denied forever, do something
+    print(
+        'Location permissions are permanently denied, we cannot request permissions.');
+    return;
+  }
+
   try {
     Position position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high);
     currentLat = position.latitude;
     currentLong = position.longitude;
 
+    print(currentLat);
+    print(currentLong);
+
     List<Placemark> placemarks =
         await placemarkFromCoordinates(position.latitude, position.longitude);
     Placemark place = placemarks[0];
-    currentLocationName = '${place.locality}';
+    currentLocationName = getAddress(place);
   } catch (e) {
     print('Error getting current position: $e');
   }
@@ -92,9 +125,7 @@ class _DataShowingState extends State<DataShowing> {
     fetchSensorData(-10, -10);
     _futureUser = getUser();
     getFavoriteLocations().then((value) {
-      setState(() {
-        favoriteLocations = value;
-      });
+      favoriteLocations = value;
     });
   }
 
@@ -109,7 +140,7 @@ class _DataShowingState extends State<DataShowing> {
 
       // Make API call using SensorDataFetcher
       Map<String, dynamic> sensorData = await _sensorDataFetcher
-          .fetchDataValuesWithinRadius(latitude, longitude);
+          .fetchDataValuesWithinRadius(latitude, longitude, 0.1);
 
       setState(() {
         pmValue = sensorData['pressure'] ?? 0.0;
@@ -200,9 +231,9 @@ class _DataShowingState extends State<DataShowing> {
                             ],
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(8),
                             child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Row(
                                   mainAxisAlignment:
@@ -220,13 +251,8 @@ class _DataShowingState extends State<DataShowing> {
                                         border: Border.all(color: greenColor),
                                       ),
                                       child: GestureDetector(
-                                        onTap: () => Navigator.push(ctx,
-                                            MaterialPageRoute(builder: (ctx) {
-                                          return FavoritesMore(
-                                            favoriteLocations:
-                                                favoriteLocations,
-                                          );
-                                        })),
+                                        onTap: () => Navigator.pushNamed(
+                                            ctx, '/favorites_more'),
                                         child: const Row(
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceEvenly,
@@ -245,54 +271,70 @@ class _DataShowingState extends State<DataShowing> {
                                     )
                                   ],
                                 ),
-
-
-                                
-                                GridView.builder(
-                                  shrinkWrap: true,
-                                  physics: NeverScrollableScrollPhysics(),
-                                  gridDelegate:
-                                      SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 2,
-                                    crossAxisSpacing: 10,
-                                    mainAxisSpacing: 10,
-                                  ),
-                                  itemCount: favoriteLocations.length > 4
-                                      ? 4
-                                      : favoriteLocations.length,
-                                  itemBuilder: (context, index) {
-                                    final location = favoriteLocations[index];
-                                    return FutureBuilder(
-                                      future:
-                                          fetchSensorDataForLocation(location),
-                                      builder: (ctx, snapshot) {
-                                        if (snapshot.connectionState ==
-                                            ConnectionState.waiting) {
-                                          return Center(
-                                            child: CircularProgressIndicator(),
+                                favoriteLocations.isEmpty
+                                    ? Padding(
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 20, vertical: 120),
+                                        child: Text(
+                                          'No favorite locations',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      )
+                                    : GridView.builder(
+                                        shrinkWrap: true,
+                                        physics: NeverScrollableScrollPhysics(),
+                                        gridDelegate:
+                                            SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: 2,
+                                          crossAxisSpacing: 10,
+                                          mainAxisSpacing: 10,
+                                        ),
+                                        itemCount: favoriteLocations.length > 4
+                                            ? 4
+                                            : favoriteLocations.length,
+                                        itemBuilder: (context, index) {
+                                          final location =
+                                              favoriteLocations[index];
+                                          return FutureBuilder(
+                                            future: fetchSensorDataForLocation(
+                                                location),
+                                            builder: (ctx, snapshot) {
+                                              if (snapshot.connectionState ==
+                                                  ConnectionState.waiting) {
+                                                return Center(
+                                                  child:
+                                                      CircularProgressIndicator(),
+                                                );
+                                              } else if (snapshot.hasError) {
+                                                return Center(
+                                                  child: Text(
+                                                      'Error loading data for ${location.locationName}'),
+                                                );
+                                              } else if (snapshot.hasData) {
+                                                final sensorData =
+                                                    snapshot.data!;
+                                                return cardContainer(
+                                                  location.locationName,
+                                                  sensorData['pressure'],
+                                                );
+                                              } else {
+                                                return Center(
+                                                  child: Text(
+                                                      'No data available for ${location.locationName}'),
+                                                );
+                                              }
+                                            },
                                           );
-                                        } else if (snapshot.hasError) {
-                                          return Center(
-                                            child: Text('Error'),
-                                          );
-                                        } else if (snapshot.hasData) {
-                                          final sensorData = snapshot.data!;
-                                          return cardContainer(
-                                            location.locationName,
-                                            sensorData['pressure'],
-                                          );
-                                        } else {
-                                          return Center(child: Text('No data'));
-                                        }
-                                      },
-                                    );
-                                  },
-                                ),
+                                        },
+                                      ),
                               ],
                             ),
                           ),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           height: 20,
                         )
                       ],
@@ -310,6 +352,7 @@ class _DataShowingState extends State<DataShowing> {
                             children: [
                               Text(
                                 'Hi ${user.firstName} ${user.lastName} 👋',
+                                overflow: TextOverflow.ellipsis,
                                 style: Theme.of(context)
                                     .primaryTextTheme
                                     .titleMedium,
@@ -376,14 +419,22 @@ class _DataShowingState extends State<DataShowing> {
                                                   Icons.location_on_outlined,
                                                   color: Colors.grey,
                                                 ),
-                                                Text(
-                                                  currentLocationName ??
-                                                      'Your Location',
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                      fontSize: 14,
-                                                      color: Colors.grey),
+                                                SizedBox(
+                                                  width: MediaQuery.of(context)
+                                                          .size
+                                                          .width *
+                                                      0.27,
+                                                  child: Text(
+                                                    softWrap: true,
+                                                    currentLocationName != null
+                                                        ? currentLocationName!
+                                                        : 'Your Location',
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                        fontSize: 14,
+                                                        color: Colors.grey),
+                                                  ),
                                                 ),
                                               ],
                                             ),
@@ -401,16 +452,16 @@ class _DataShowingState extends State<DataShowing> {
                                             progressCircle(pmValue),
                                             const SizedBox(width: 15),
                                             progressCircle(pmValue),
+                                            IconButton(
+                                              icon: const Icon(
+                                                size: 18,
+                                                Icons.info_outlined,
+                                                color: Colors.grey,
+                                              ),
+                                              onPressed: () {},
+                                            )
                                           ],
                                         ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            size: 18,
-                                            Icons.info_outlined,
-                                            color: Colors.grey,
-                                          ),
-                                          onPressed: () {},
-                                        )
                                       ],
                                     ),
                                     const SizedBox(height: 10),
@@ -477,41 +528,13 @@ class _DataShowingState extends State<DataShowing> {
 
   Future<Map<String, dynamic>> fetchSensorDataForLocation(
       FavoriteLocations location) async {
-    return await _sensorDataFetcher.fetchDataValuesWithinRadius(
-        location.lat, location.lng);
-  }
-
-  Stack progressCircle(double progressValue) {
-    final Color color = QualityDefine(progressValue).values.first;
-    double percentage = progressValue / 150;
-
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        SizedBox(
-          height: 55,
-          width: 55,
-          child: CircularProgressIndicator(
-            backgroundColor: Colors.grey[300],
-            strokeWidth: 8,
-            value: percentage,
-            valueColor: AlwaysStoppedAnimation<Color>(color),
-          ),
-        ),
-        Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              '$progressValue',
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const Text('PM2.5', style: TextStyle(fontSize: 9)),
-          ],
-        ),
-      ],
-    );
+    try {
+      // Fetch sensor data for the location using its latitude and longitude
+      return await _sensorDataFetcher.fetchDataValuesWithinRadius(
+          location.lat, location.lng, 0.1);
+    } catch (e) {
+      print('Error fetching sensor data for ${location.locationName}: $e');
+      throw e; // Propagate the error for handling
+    }
   }
 }
