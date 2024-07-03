@@ -1,28 +1,101 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/favorite_locations.dart';
 import 'package:vayu/screen/IOT_DATA/components/functions.dart';
 import 'package:vayu/services/sensors_data.dart';
+import 'package:vayu/services/tokenStorage.dart';
+import 'package:vayu/utils/customToast.dart';
 
-class FavoritesMore extends StatelessWidget {
-  const FavoritesMore({super.key, required this.favoriteLocations});
+class FavoritesMore extends StatefulWidget {
+  const FavoritesMore({Key? key}) : super(key: key);
 
-  final List<FavoriteLocations> favoriteLocations;
+  @override
+  _FavoritesMoreState createState() => _FavoritesMoreState();
+}
+
+class _FavoritesMoreState extends State<FavoritesMore> {
+  List<FavoriteLocations> favoriteLocations = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFavoriteLocations();
+  }
+
+  Future<void> _loadFavoriteLocations() async {
+    List<FavoriteLocations>  value = await TokenStorage.getFavoriteLocations();
+    if (value != []) {
+      setState(() {
+        favoriteLocations = value;
+      });
+    }
+  }
+
+  Future<void> _deleteFavoriteLocation(FavoriteLocations fav) async {
+    bool result = await TokenStorage.deleteFavoriteLocation(fav);
+    if (result) {
+      setState(() {
+        favoriteLocations
+            .removeWhere((element) => element.locationName == fav.locationName && element.lat == fav.lat && element.lng == fav.lng);
+      });
+      CustomToast.showSuccessMsg('Successfully deleted favorite location');
+    } else {
+      CustomToast.showErrorMsg('Failed to delete favorite location');
+    }
+  }
+
+  Future<Map<String, dynamic>> fetchSensorDataForLocation(
+      FavoriteLocations location) async {
+    return await SensorDataFetcher()
+        .fetchDataValuesWithinRadius(location.lat, location.lng,0.1);
+  }
+
+  void _showDeleteConfirmationDialog(
+      BuildContext context, FavoriteLocations fav) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Delete Confirmation'),
+          content: Text(
+              'Are you sure you want to delete ${fav.locationName} from Favorite Locations?'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Dismiss the dialog
+              },
+              child: Text('No'),
+            ),
+            TextButton(
+              onPressed: () {
+                _deleteFavoriteLocation(fav).then((_) {
+                  Navigator.of(context).pop(); // Dismiss the dialog
+                });
+              },
+              child: Text('Yes'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          title: Text('Favorites'),
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back,
-              color: kPrimaryColor,
-            ),
-            onPressed: () {
-              Navigator.pop(context);
-            },
-          )),
+        title: Text('Favorites'),
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back,
+            color: kPrimaryColor,
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+      ),
       body: Center(
         child: Container(
           decoration: BoxDecoration(
@@ -59,6 +132,8 @@ class FavoritesMore extends StatelessWidget {
                               SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
                             crossAxisSpacing: 10,
+                            childAspectRatio: 3 /
+                                2, // Adjust the aspect ratio to make items smaller
                             mainAxisSpacing: 10,
                           ),
                           itemCount: favoriteLocations.length,
@@ -78,9 +153,27 @@ class FavoritesMore extends StatelessWidget {
                                   );
                                 } else if (snapshot.hasData) {
                                   final sensorData = snapshot.data!;
-                                  return cardContainer(
-                                    location.locationName,
-                                    sensorData['pressure'],
+                                  return Stack(
+                                    children: [
+                                      cardContainer(
+                                        location.locationName,
+                                        sensorData['pressure'],
+                                      ),
+                                      Positioned(
+                                        right: -10,
+                                        top: -15,
+                                        child: IconButton(
+                                          icon: const Icon(
+                                            Icons.cancel_outlined,
+                                            color: Colors.white,
+                                          ),
+                                          onPressed: () {
+                                            _showDeleteConfirmationDialog(
+                                                context, location);
+                                          },
+                                        ),
+                                      ),
+                                    ],
                                   );
                                 } else {
                                   return Center(child: Text('No data'));
@@ -97,13 +190,4 @@ class FavoritesMore extends StatelessWidget {
       ),
     );
   }
-
-  Future<Map<String, dynamic>> fetchSensorDataForLocation(
-      FavoriteLocations location) async {
-    return await SensorDataFetcher()
-        .fetchDataValuesWithinRadius(location.lat, location.lng);
-  }
 }
-
-
-
