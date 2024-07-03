@@ -28,7 +28,7 @@ Container cardContainer(String location, double aqi) {
 
   return Container(
     height: 110,
-    width: 160,
+    width: 160, // Ensure these values are what you desire
     decoration: BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(15),
@@ -41,7 +41,7 @@ Container cardContainer(String location, double aqi) {
       ],
     ),
     child: Padding(
-      padding: const EdgeInsets.only(left: 10, right: 10, top: 10),
+      padding: const EdgeInsets.all(8.0), // Adjust padding to suit your needs
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,5 +100,39 @@ Container cardContainer(String location, double aqi) {
         ],
       ),
     ),
+  );
+}
+
+Stack progressCircle(double progressValue) {
+  final Color color = QualityDefine(progressValue).values.first;
+  double percentage = progressValue / 150;
+
+  return Stack(
+    alignment: Alignment.center,
+    children: [
+      SizedBox(
+        height: 55,
+        width: 55,
+        child: CircularProgressIndicator(
+          backgroundColor: Colors.grey[300],
+          strokeWidth: 8,
+          value: percentage,
+          valueColor: AlwaysStoppedAnimation<Color>(color),
+        ),
+      ),
+      Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            '$progressValue',
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const Text('PM2.5', style: TextStyle(fontSize: 9)),
+        ],
+      ),
+    ],
   );
 }

@@ -80,7 +80,7 @@ class TokenStorage {
   }
 
 //need to save multiple favorite locations too
-static Future<bool> saveFavoriteLocation(FavoriteLocations fav) async {
+  static Future<bool> saveFavoriteLocation(FavoriteLocations fav) async {
     List<Map<String, dynamic>> favoriteLocations = [];
 
     // Read current favorite locations from storage
@@ -114,4 +114,36 @@ static Future<bool> saveFavoriteLocation(FavoriteLocations fav) async {
     return favoriteLocations;
   }
 
+  static Future<bool> deleteFavoriteLocation(FavoriteLocations fav) async {
+    try {
+      // Read current favorite locations from storage
+      var value = await _storage.read(key: 'favorite_locations');
+      if (value == null) {
+        print('No favorite locations found in storage.');
+        return false;
+      }
+
+      List<Map<String, dynamic>> favoriteLocations =
+          jsonDecode(value).cast<Map<String, dynamic>>();
+      print('Favorite locations before deletion: $favoriteLocations');
+
+      // Remove favorite location
+      favoriteLocations.removeWhere((element) =>
+          element['location_name'] == fav.locationName &&
+          element['lat'] == fav.lat &&
+          element['lng'] == fav.lng);
+      print('Favorite locations after deletion: $favoriteLocations');
+
+      // Write updated list back to storage
+      await _storage.write(
+        key: 'favorite_locations',
+        value: jsonEncode(favoriteLocations),
+      );
+
+      return true;
+    } catch (e) {
+      print('Error deleting favorite location: $e');
+      return false;
+    }
+  }
 }

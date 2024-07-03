@@ -58,11 +58,11 @@ class DataSave {
   }
 
 // Function to group locations within a 50-meter radius and average the pollution values
-  Future<List<PollutionData>> getPollutionData() async {
+   Future<List<PollutionData>> getPollutionData() async {
     List<UserData> users = await DataProvider.readTable();
     List<PollutionData> pollutionData = users
-        .map((user) =>
-            PollutionData(LatLng(user.latitude, user.longitude), user.pm))
+        .map((user) => PollutionData(
+            latitude: user.latitude, longitude: user.longitude, value: user.pm))
         .toList();
 
     List<PollutionData> averagedPollutionData = [];
@@ -73,7 +73,9 @@ class DataSave {
 
       // Find all data points within 50 meters of the base point
       pollutionData.removeWhere((data) {
-        if (calculateDistance(baseData.location, data.location) <= 50) {
+        if (calculateDistance(LatLng(baseData.latitude, baseData.longitude),
+                LatLng(data.latitude, data.longitude)) <=
+            50) {
           nearbyData.add(data);
           return true;
         }
@@ -89,9 +91,13 @@ class DataSave {
               nearbyData.length;
 
       // Use the base point location for the averaged data
-      LatLng avgLocation = baseData.location;
+      LatLng avgLocation = LatLng(baseData.latitude, baseData.longitude);
 
-      averagedPollutionData.add(PollutionData(avgLocation, avgPm));
+      averagedPollutionData.add(PollutionData(
+        latitude: avgLocation.latitude,
+        longitude: avgLocation.longitude,
+        value: avgPm,
+      ));
     }
 
     return averagedPollutionData;
@@ -99,8 +105,19 @@ class DataSave {
 }
 
 class PollutionData {
-  final LatLng location;
+  final double latitude;
+  final double longitude;
   final double value;
 
-  PollutionData(this.location, this.value);
+  PollutionData(
+      {required this.latitude, required this.longitude, required this.value});
+
+  factory PollutionData.fromJson(Map<String, dynamic> json) {
+    return PollutionData(
+      latitude: json['position']['lati'],
+      longitude: json['position']['lngi'],
+      value: json['value'] != null ? json['value'].toDouble() : 0.0,
+    );
+  }
 }
+

@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:latlong2/latlong.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/routes.dart';
@@ -8,16 +7,37 @@ import 'package:vayu/utils/customToast.dart';
 import 'package:http/http.dart' as http;
 
 class DataSaveApi {
+  // Base URL for API
   final String _baseUrl = ApiConstants.baseUrl;
+  // Singleton instance
+  static final DataSaveApi _instance = DataSaveApi._internal();
+  // Access token
+  String? _token;
 
+  // Private constructor
+  DataSaveApi._internal();
+
+  // Factory constructor
+  factory DataSaveApi() {
+    return _instance;
+  }
+
+  // Method to get the token, ensuring it is only fetched once
+  Future<void> _ensureToken() async {
+    if (_token == null) {
+      _token = await TokenStorage.getAccessToken();
+      print('Fetched Token: $_token');
+    }
+  }
+
+  // Method to create a route
   Future<bool> createRoute(String startPlace, String finishPlace,
       String description, LatLng startLoc, LatLng finishLoc) async {
     try {
       print('Remotely fetching user from server');
-      String? token = await TokenStorage.getAccessToken();
-      print('Token: $token');
+      await _ensureToken();
 
-      if (token == null) {
+      if (_token == null) {
         throw Exception('No token found');
       }
 
@@ -25,7 +45,7 @@ class DataSaveApi {
         Uri.parse(_baseUrl + '/routes'),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
+          'Authorization': 'Bearer $_token',
         },
         body: jsonEncode({
           "start": startPlace,
@@ -38,7 +58,6 @@ class DataSaveApi {
       print('Response body: ${response.body}');
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        // If the server returns an OK response, then parse the JSON.
         final jsonDecoded = jsonDecode(response.body);
         final _id = jsonDecoded['_id'];
         print('ID is here: $_id');
@@ -50,6 +69,9 @@ class DataSaveApi {
       } else if (response.statusCode == 401) {
         CustomToast.showErrorMsg('Unauthorized: Token Invalid');
         throw Exception('Unauthorized: Token Invalid');
+      } else if (response.statusCode == 403) {
+        print('Forbidden: ${response.body}');
+        throw Exception('Forbidden: ${response.body}');
       } else {
         print('Failed to create route: ${response.statusCode}');
         throw Exception('Failed to create route on server');
@@ -59,7 +81,9 @@ class DataSaveApi {
       throw e; // Rethrow the exception to propagate it further
     }
   }
-Future<bool> saveDataToAPI({
+
+  // Method to save data to API
+  Future<bool> saveDataToAPI({
     double? lat,
     double? lng,
     double? altitude,
@@ -69,12 +93,11 @@ Future<bool> saveDataToAPI({
   }) async {
     try {
       print('Remotely fetching user from server');
-      String? token = await TokenStorage.getAccessToken();
-      print('Token: $token');
+      await _ensureToken();
 
       Routes? route = await TokenStorage.getRouteID();
 
-      if (token == null) {
+      if (_token == null) {
         throw Exception('No token found');
       }
 
@@ -84,24 +107,26 @@ Future<bool> saveDataToAPI({
         "alti": altitude ?? 0,
         "sensorData": [
           {
-            "kei": "00",
+            "kei": "0",
             "timestamp": DateTime.now().toIso8601String(),
+            "userId": 1,
             "value": pm ?? '0',
           },
           {
-            "kei": "01",
+            "kei": "1",
             "timestamp": DateTime.now().toIso8601String(),
+            "userId": 1,
             "value": temp ?? '0',
           },
           {
-            "kei": "10",
+            "kei": "2",
             "timestamp": DateTime.now().toIso8601String(),
+            "userId": 1,
             "value": hum ?? '0',
           }
         ]
       };
 
-      // Only add routeId if it is not null
       if (route != null) {
         body["routeId"] = route.routeID;
       }
@@ -110,11 +135,13 @@ Future<bool> saveDataToAPI({
         Uri.parse(_baseUrl + '/positions/create-with-sensor-data'),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
+          'Authorization': 'Bearer $_token',
         },
         body: jsonEncode(body),
       );
 
+      print('Request Body: ${jsonEncode(body)}');
+      print('Request Headers: ${response.request?.headers}');
       print('Response status: ${response.statusCode}');
       print('Response body: ${response.body}');
 
@@ -125,6 +152,9 @@ Future<bool> saveDataToAPI({
       } else if (response.statusCode == 401) {
         print('Unauthorized: Token Invalid');
         throw Exception('Unauthorized: Token Invalid');
+      } else if (response.statusCode == 403) {
+        print('Forbidden: ${response.body}');
+        throw Exception('Forbidden: ${response.body}');
       } else {
         print('Failed to create route: ${response.statusCode}');
         throw Exception('Failed to create route on server');
@@ -134,10 +164,4 @@ Future<bool> saveDataToAPI({
       throw e;
     }
   }
-
-
-
-
-
-
 }

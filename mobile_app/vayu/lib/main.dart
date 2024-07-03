@@ -7,7 +7,6 @@ import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
 import 'package:vayu/provider/bluetooth_manager.dart';
-import 'package:vayu/provider/user_provider.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
 import 'package:vayu/screen/IOT_DATA/data_showing.dart';
 import 'package:vayu/screen/IOT_DATA/favorites_more.dart';
@@ -29,7 +28,6 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => BluetoothManager()),
       ],
       child: const MyApp(),
@@ -123,7 +121,7 @@ class MyApp extends StatelessWidget {
         '/edit_profile': (context) => const EditProfileScreen(),
         '/change_password': (context) => const ChangePasswordScreen(),
         '/data_showing': (context) => const DataShowing(),
-        '/favorites_more': (context) => const FavoritesMore(favoriteLocations: [],),
+        '/favorites_more': (context) => const FavoritesMore(),
       },
     );
   }

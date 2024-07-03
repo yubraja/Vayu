@@ -26,7 +26,8 @@ class LoginForm extends StatelessWidget {
             User user = state.user;
 
             if (user.isVerified) {
-              Navigator.pushNamed(context, '/home');
+              Navigator.pushNamedAndRemoveUntil(
+                  context, '/home', (route) => false);
             } else {
               Navigator.pushNamed(
                 context,

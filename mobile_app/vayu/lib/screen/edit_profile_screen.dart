@@ -20,7 +20,7 @@ class EditProfileScreen extends StatelessWidget {
     editProfileState.value.fetchUser(editProfileState);
 
     DataLoad dataLoad = DataLoad();
-    print(dataLoad.fetchUser());
+    print(dataLoad.fetchUser(context));
 
     return Scaffold(
       appBar: AppBar(

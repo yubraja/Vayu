@@ -36,8 +36,6 @@ class _ScanScreenState extends State<ScanScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('device_id', device.id.toString());
 
-
-
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -59,7 +57,10 @@ class _ScanScreenState extends State<ScanScreen> {
           ? context.read<BluetoothManager>().stopScan
           : context.read<BluetoothManager>().startScan,
       backgroundColor: isScanning ? Colors.red : kPrimaryColor,
-      child: Icon(isScanning ? Icons.stop : Icons.search),
+      child: Icon(
+        isScanning ? Icons.stop : Icons.search,
+        color: Colors.white,
+      ),
     );
   }
 

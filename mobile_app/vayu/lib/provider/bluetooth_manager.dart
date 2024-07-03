@@ -118,7 +118,8 @@ class BluetoothManager extends ChangeNotifier {
         desiredAccuracy: LocationAccuracy.high);
     position = _currentPosition;
   }
-Future<bool> saveToAPI(String? pm, String? temp, String? hum) async {
+
+  Future<bool> saveToAPI(String? pm, String? temp, String? hum) async {
     try {
       await getLocation();
 
@@ -146,7 +147,6 @@ Future<bool> saveToAPI(String? pm, String? temp, String? hum) async {
       return false;
     }
   }
-
 
   Future<void> disconnect() async {
     if (connectedDevice != null) {

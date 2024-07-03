@@ -21,7 +21,7 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
   }
 
   Future<User?> getUser() async {
-    return await TokenStorage.getUser() ?? await DataLoad().fetchUser();
+    return await TokenStorage.getUser() ?? await DataLoad().fetchUser(context);
   }
 
   @override

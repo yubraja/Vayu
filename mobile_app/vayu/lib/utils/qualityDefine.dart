@@ -3,7 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:vayu/services/data_save.dart';
+import 'package:vayu/utils/functions.dart';
 
 String temperature(double temp) {
   if (temp < -20) {
@@ -16,17 +18,14 @@ String temperature(double temp) {
     return 'Cool';
   } else if (temp < 20) {
     return 'Brisk';
-  }
-  else if(temp < 30){
+  } else if (temp < 30) {
     return 'Warm';
-  }
-  else if(temp < 35){
+  } else if (temp < 35) {
     return 'Hot';
-  }
-  else if(temp < 40){
+  } else if (temp < 40) {
     return 'Very Hot';
   }
-    return 'Extreme Hot';
+  return 'Extreme Hot';
 }
 
 Map<String, Color> QualityDefine(double value) {
@@ -77,7 +76,7 @@ List<CircleMarker> buildPollutionCircles(List<PollutionData>? pollutionData) {
 
   return pollutionData.map((data) {
     return CircleMarker(
-      point: data.location,
+      point: LatLng(data.latitude, data.longitude),
       color: getColorForPollutionIndex(data.value).withOpacity(0.5),
       radius: 40.0,
       useRadiusInMeter: true,
@@ -92,7 +91,7 @@ List<Marker> buildPollutionMarkers(List<PollutionData>? pollutionData) {
     return Marker(
       width: 80.0,
       height: 80.0,
-      point: data.location,
+      point: LatLng(data.latitude, data.longitude),
       child: Center(
         child: Text(
           data.value.toStringAsFixed(2),
@@ -151,9 +150,7 @@ Future<String> getAddressFromLatLng(double lat, double long) async {
     if (placemarks.isNotEmpty) {
       Placemark place = placemarks[0];
 
-      print("${place.name}" + "${place.street}" + "${place.locality}");
-
-      return "${place.name}" + "${place.street}" + "${place.locality}";
+      return getAddress(place);
     }
     return '';
   } catch (e) {
