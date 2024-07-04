@@ -51,11 +51,15 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   void dispose() {
+    _mapController.dispose();
+
     _timer?.cancel();
     super.dispose();
   }
 
   Future<void> _fetchPollutionDataForVisibleArea() async {
+    if (!mounted) return;
+
     final bounds = _mapController.bounds!;
     final northWest = bounds.northWest;
     final southEast = bounds.southEast;
@@ -72,9 +76,11 @@ class _MapScreenState extends State<MapScreen> {
 
     print("Pollution data fetched: $pollutionData"); // Debug print
 
-    setState(() {
-      _pollutionData = pollutionData;
-    });
+    if (mounted) {
+      setState(() {
+        _pollutionData = pollutionData;
+      });
+    }
   }
 
   Future<void> _searchLocation(String query) async {
@@ -209,6 +215,10 @@ class _MapScreenState extends State<MapScreen> {
 
     if (shouldAdd) {
       try {
+        print(
+          locationToAdd.latitude,
+        );
+        print(locationToAdd.longitude);
         await TokenStorage.saveFavoriteLocation(FavoriteLocations(
           locationName: locationName,
           lat: locationToAdd.latitude,

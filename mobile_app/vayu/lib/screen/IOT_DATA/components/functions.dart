@@ -22,13 +22,14 @@ Row iconVal({required IconData icon, required String value}) {
   );
 }
 
-Container cardContainer(String location, double aqi) {
+Container cardContainer(
+    String location, double aqi, double tem, double humidity) {
   final String status = QualityDefine(aqi).keys.first;
   final Color color = QualityDefine(aqi).values.first;
 
   return Container(
-    height: 110,
-    width: 160, // Ensure these values are what you desire
+    height: 190, // Adjust this height to fit your content properly
+    width: 160, // Adjust this width to fit your content properly
     decoration: BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(15),
@@ -43,7 +44,7 @@ Container cardContainer(String location, double aqi) {
     child: Padding(
       padding: const EdgeInsets.all(8.0), // Adjust padding to suit your needs
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
@@ -97,9 +98,34 @@ Container cardContainer(String location, double aqi) {
               ),
             ],
           ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              buildCardFavorites(Icons.thermostat, '$tem°C'),
+              buildCardFavorites(Icons.water_drop_outlined, '$humidity%'),
+            ],
+          ),
         ],
       ),
     ),
+  );
+}
+
+Row buildCardFavorites(IconData icon, String val) {
+  return Row(
+    children: [
+      Row(
+        children: [
+          Icon(icon, color: Colors.white),
+          Text(
+            val,
+            style: const TextStyle(
+                fontSize: 11, fontWeight: FontWeight.w300, color: Colors.white),
+          )
+        ],
+      )
+    ],
   );
 }
 

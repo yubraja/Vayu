@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vayu/config/constant.dart';
 import 'package:vayu/constants.dart';
 import '/utils/parameterVal.dart';
-import 'components/pinput_form.dart';
+import './components/pinput_form.dart';
 import '/utils/fonts.dart';
 
 class InputPin extends StatefulWidget {

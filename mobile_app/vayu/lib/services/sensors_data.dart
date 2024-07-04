@@ -7,7 +7,6 @@ import 'package:vayu/services/data_save.dart';
 class SensorDataFetcher {
   final String apiUrl = 'http://159.65.157.137/sensorDatas/list/filter';
   static const double earthRadius = 6371.0; // Earth's radius in kilometers
-
   Future<Map<String, dynamic>> fetchDataValuesWithinRadius(
       double latitude, double longitude, double radiusInMeters) async {
     // Calculate bounding box coordinates based on radius
@@ -16,7 +15,7 @@ class SensorDataFetcher {
 
     // Constructing the URL with dynamic bounding box parameters
     final url = Uri.parse(
-        '$apiUrl?page=1&limit=10&sortBy=createdAt&sortOrder=desc&'
+        '$apiUrl?page=1&limit=20&sortBy=createdAt&sortOrder=desc&'
         'filters=position.lngi=gt_${boundingBox['minLng']}_and_position.lngi=lt_${boundingBox['maxLng']}_and_position.lati=gt_${boundingBox['minLat']}_and_position.lati=lt_${boundingBox['maxLat']}'
         '&attributes=value,position.lngi,position.lati,aqi&'
         'conditions=aqi=not_null');
@@ -27,13 +26,18 @@ class SensorDataFetcher {
       if (response.statusCode == 200) {
         final data = json.decode(response.body)['data'];
         print(data);
-        return extractSensorValues(data);
+        return extractAndCalculateAverages(data);
       } else {
         throw Exception('Failed to fetch data: ${response.statusCode}');
       }
     } catch (e) {
       print('Error fetching data: $e');
-      throw e;
+      // Handle the case where data fetch fails, return default values
+      return {
+        'pressure': 0.0,
+        'temperature': 0.0,
+        'humidity': 0.0,
+      };
     }
   }
 
@@ -61,12 +65,13 @@ class SensorDataFetcher {
     };
   }
 
-  Map<String, double> extractSensorValues(List<dynamic> data) {
-    double pm = 0.0;
-    double temperatureValue = 0.0;
-    double humidityValue = 0.0;
-
-    int count = 0; // Counter to limit to 10 data points with 'aqi' parameter
+  Map<String, double> extractAndCalculateAverages(List<dynamic> data) {
+    double pmSum = 0.0;
+    double temperatureSum = 0.0;
+    double humiditySum = 0.0;
+    int pmCount = 0;
+    int temperatureCount = 0;
+    int humidityCount = 0;
 
     for (var item in data) {
       if (item.containsKey('kei') && item.containsKey('value')) {
@@ -75,33 +80,35 @@ class SensorDataFetcher {
 
         switch (kei) {
           case '0':
-            pm = value.toDouble();
+            pmSum += value.toDouble();
+            pmCount++;
             break;
           case '1':
-            temperatureValue = value.toDouble();
+            temperatureSum += value.toDouble();
+            temperatureCount++;
             break;
           case '2':
-            humidityValue = value.toDouble();
+            humiditySum += value.toDouble();
+            humidityCount++;
             break;
           default:
             // Handle other keys if needed
             break;
         }
       }
-
-      // Limit to 10 data points with 'aqi' parameter
-      if (item.containsKey('aqi')) {
-        count++;
-        if (count >= 10) {
-          break;
-        }
-      }
     }
 
+    // Calculate averages
+    double pmAverage = pmCount > 0 ? pmSum / pmCount : 0.0;
+    double temperatureAverage =
+        temperatureCount > 0 ? temperatureSum / temperatureCount : 0.0;
+    double humidityAverage =
+        humidityCount > 0 ? humiditySum / humidityCount : 0.0;
+
     return {
-      'pressure': pm, // Default to 0.0 if value not found
-      'temperature': temperatureValue,
-      'humidity': humidityValue,
+      'pressure': double.parse(pmAverage.toStringAsFixed(2)),
+      'temperature': double.parse(temperatureAverage.toStringAsFixed(2)),
+      'humidity': double.parse(humidityAverage.toStringAsFixed(2)),
     };
   }
 

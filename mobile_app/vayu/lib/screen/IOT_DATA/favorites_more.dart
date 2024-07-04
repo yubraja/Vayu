@@ -15,40 +15,41 @@ class FavoritesMore extends StatefulWidget {
 }
 
 class _FavoritesMoreState extends State<FavoritesMore> {
-  List<FavoriteLocations> favoriteLocations = [];
+  Future<List<Map<String, dynamic>>>? _favoriteLocationsFuture;
 
   @override
   void initState() {
     super.initState();
-    _loadFavoriteLocations();
+    _favoriteLocationsFuture = _loadFavoriteLocationsWithSensorData();
   }
 
-  Future<void> _loadFavoriteLocations() async {
-    List<FavoriteLocations>  value = await TokenStorage.getFavoriteLocations();
-    if (value != []) {
-      setState(() {
-        favoriteLocations = value;
+  Future<List<Map<String, dynamic>>>
+      _loadFavoriteLocationsWithSensorData() async {
+    List<FavoriteLocations> favoriteLocations =
+        await TokenStorage.getFavoriteLocations();
+
+    List<Map<String, dynamic>> favoriteLocationsWithSensorData = [];
+    for (var loc in favoriteLocations) {
+      Map<String, dynamic> sensorData = await SensorDataFetcher()
+          .fetchDataValuesWithinRadius(loc.lat, loc.lng, 0.1);
+      favoriteLocationsWithSensorData.add({
+        'location': loc,
+        'sensorData': sensorData,
       });
     }
+    return favoriteLocationsWithSensorData;
   }
 
   Future<void> _deleteFavoriteLocation(FavoriteLocations fav) async {
     bool result = await TokenStorage.deleteFavoriteLocation(fav);
     if (result) {
       setState(() {
-        favoriteLocations
-            .removeWhere((element) => element.locationName == fav.locationName && element.lat == fav.lat && element.lng == fav.lng);
+        _favoriteLocationsFuture = _loadFavoriteLocationsWithSensorData();
       });
       CustomToast.showSuccessMsg('Successfully deleted favorite location');
     } else {
       CustomToast.showErrorMsg('Failed to delete favorite location');
     }
-  }
-
-  Future<Map<String, dynamic>> fetchSensorDataForLocation(
-      FavoriteLocations location) async {
-    return await SensorDataFetcher()
-        .fetchDataValuesWithinRadius(location.lat, location.lng,0.1);
   }
 
   void _showDeleteConfirmationDialog(
@@ -111,8 +112,15 @@ class _FavoritesMoreState extends State<FavoritesMore> {
           ),
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: favoriteLocations.isEmpty
-                ? Center(
+            child: FutureBuilder<List<Map<String, dynamic>>>(
+              future: _favoriteLocationsFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                } else if (snapshot.hasError) {
+                  return Center(child: Text('Error'));
+                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return Center(
                     child: Text(
                       'No favorite locations',
                       style: TextStyle(
@@ -120,71 +128,61 @@ class _FavoritesMoreState extends State<FavoritesMore> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                  )
-                : Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  );
+                } else {
+                  var favoriteLocationsWithSensorData = snapshot.data!;
+                  return ListView(
                     children: [
-                      Expanded(
-                        child: GridView.builder(
-                          shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 10,
-                            childAspectRatio: 3 /
-                                2, // Adjust the aspect ratio to make items smaller
-                            mainAxisSpacing: 10,
-                          ),
-                          itemCount: favoriteLocations.length,
-                          itemBuilder: (context, index) {
-                            final location = favoriteLocations[index];
-                            return FutureBuilder(
-                              future: fetchSensorDataForLocation(location),
-                              builder: (ctx, snapshot) {
-                                if (snapshot.connectionState ==
-                                    ConnectionState.waiting) {
-                                  return Center(
-                                    child: CircularProgressIndicator(),
-                                  );
-                                } else if (snapshot.hasError) {
-                                  return Center(
-                                    child: Text('Error'),
-                                  );
-                                } else if (snapshot.hasData) {
-                                  final sensorData = snapshot.data!;
-                                  return Stack(
-                                    children: [
-                                      cardContainer(
-                                        location.locationName,
-                                        sensorData['pressure'],
-                                      ),
-                                      Positioned(
-                                        right: -10,
-                                        top: -15,
-                                        child: IconButton(
-                                          icon: const Icon(
-                                            Icons.cancel_outlined,
-                                            color: Colors.white,
-                                          ),
-                                          onPressed: () {
-                                            _showDeleteConfirmationDialog(
-                                                context, location);
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                                } else {
-                                  return Center(child: Text('No data'));
-                                }
-                              },
-                            );
-                          },
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: NeverScrollableScrollPhysics(),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
                         ),
+                        itemCount: favoriteLocationsWithSensorData.length,
+                        itemBuilder: (context, index) {
+                          final locationWithSensorData =
+                              favoriteLocationsWithSensorData[index];
+                          final location = locationWithSensorData['location']
+                              as FavoriteLocations;
+                          final sensorData =
+                              locationWithSensorData['sensorData']
+                                  as Map<String, dynamic>;
+                          return Stack(
+                            children: [
+                              SizedBox(
+                                child: cardContainer(
+                                  location.locationName,
+                                  sensorData['pressure'],
+                                  sensorData['temperature'],
+                                  sensorData['humidity'],
+                                ),
+                              ),
+                              Positioned(
+                                right: -10,
+                                top: -15,
+                                child: IconButton(
+                                  icon: const Icon(
+                                    Icons.cancel_outlined,
+                                    color: Colors.white,
+                                  ),
+                                  onPressed: () {
+                                    _showDeleteConfirmationDialog(
+                                        context, location);
+                                  },
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ],
-                  ),
+                  );
+                }
+              },
+            ),
           ),
         ),
       ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:vayu/auth/Screens/Signup/components/or_divider.dart';
-import 'package:vayu/auth/Screens/Signup/components/social_icon.dart';
 
+import '../../../screens/Signup/components/or_divider.dart';
+import '../../../screens/Signup/components/social_icon.dart';
 
 class SocalSignUp extends StatelessWidget {
   const SocalSignUp({
