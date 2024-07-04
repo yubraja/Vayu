@@ -4,9 +4,7 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vayu/constants.dart';
-import 'package:vayu/main.dart';
 import 'package:vayu/provider/bluetooth_manager.dart';
-import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/utils/customToast.dart';
 
 class DataDisplayScreen extends StatefulWidget {

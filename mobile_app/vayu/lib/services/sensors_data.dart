@@ -117,34 +117,63 @@ class SensorDataFetcher {
     final url = Uri.parse(
         '$apiUrl?page=1&limit=10&sortBy=createdAt&sortOrder=desc&'
         'filters=position.lati=gt_${southLat}_and_position.lati=lt_${northLat}_and_position.lngi=gt_${westLng}_and_position.lngi=lt_${eastLng}'
-        '&attributes=value,position.lngi,position.lati,kei&'
-        'conditions=kei=0');
+        '&attributes=value,kei');
 
-    int retries = 3;
-    for (int attempt = 0; attempt < retries; attempt++) {
-      try {
-        final response = await http.get(url);
+    try {
+      final response = await http.get(url);
 
-        if (response.statusCode == 200) {
-          final data = json.decode(response.body)['data'];
-          print(data);
-          return data
-              .where((item) => item['kei'] == '0')
-              .map<PollutionData>((item) => PollutionData.fromJson(item))
-              .toList();
-        } else {
-          throw HttpException('Failed to fetch data: ${response.statusCode}');
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body)['data'];
+
+        // Map to store cumulative values and counts per location
+        Map<String, Map<String, dynamic>> cumulativeData = {};
+
+        for (var item in jsonData) {
+          if (item.containsKey('kei') && item.containsKey('value')) {
+            var kei = item['kei'];
+            var value = item['value'];
+
+            if (kei == '0') {
+              String locationKey =
+                  '${item['position']['lati']},${item['position']['lngi']}';
+
+              if (!cumulativeData.containsKey(locationKey)) {
+                cumulativeData[locationKey] = {
+                  'sum': 0.0,
+                  'count': 0,
+                  'latitude': item['position']['lati'],
+                  'longitude': item['position']['lngi'],
+                };
+              }
+
+              cumulativeData[locationKey]!['sum'] +=
+                  double.parse(value.toString());
+              cumulativeData[locationKey]!['count']++;
+            }
+          }
         }
-      } catch (e) {
-        if (attempt == retries - 1) {
-          print('Error fetching data after $retries attempts: $e');
-          throw e;
-        } else {
-          print('Retrying... (${attempt + 1}/$retries)');
-          await Future.delayed(Duration(seconds: 2));
-        }
+
+        // Calculate averages and create PollutionData objects
+        List<PollutionData> pollutionDataList = [];
+        cumulativeData.forEach((key, value) {
+          double averageValue =
+              value['count'] > 0 ? value['sum'] / value['count'] : 0.0;
+          PollutionData pollutionData = PollutionData(
+            latitude: value['latitude'],
+            longitude: value['longitude'],
+            value: averageValue,
+          );
+          pollutionDataList.add(pollutionData);
+        });
+
+        return pollutionDataList;
+      } else {
+        throw HttpException('Failed to fetch data: ${response.statusCode}');
       }
+    } catch (e) {
+      print('Error fetching data: $e');
+      throw e;
     }
-    return [];
   }
+
 }

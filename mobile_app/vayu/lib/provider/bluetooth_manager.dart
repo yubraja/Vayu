@@ -99,7 +99,7 @@ class BluetoothManager extends ChangeNotifier {
                   });
                 }
 
-                notifyListeners();
+                // notifyListeners();
               });
             }
           }

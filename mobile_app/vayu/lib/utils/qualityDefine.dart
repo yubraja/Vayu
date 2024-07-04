@@ -31,7 +31,7 @@ String temperature(double temp) {
 Map<String, Color> QualityDefine(double value) {
   if (value <= 12) {
     return {
-      "Good": Color.fromARGB(255, 5, 109, 9),
+      "Good": Color.fromARGB(255, 2, 126, 6),
     };
   } else if (value <= 35.4) {
     return {

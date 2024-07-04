@@ -104,7 +104,7 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ),
-      initialRoute: '/login',
+      initialRoute: '/home',
       routes: {
         '/': (context) => const WelcomeScreen(),
         '/selectScreen': (context) => const SelectScreen(),

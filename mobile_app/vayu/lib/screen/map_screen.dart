@@ -36,6 +36,7 @@ class _MapScreenState extends State<MapScreen> {
   bool _isSearchActive = false;
   LatLng? _pointLocation;
 
+  SensorDataFetcher _sensorDataFetcher = SensorDataFetcher();
   @override
   void initState() {
     super.initState();
@@ -64,22 +65,27 @@ class _MapScreenState extends State<MapScreen> {
     final northWest = bounds.northWest;
     final southEast = bounds.southEast;
 
-    // Fetch pollution data within the bounds
-    SensorDataFetcher dataSave = SensorDataFetcher();
-    List<PollutionData> pollutionData =
-        await dataSave.getPollutionDataWithinBounds(
-      northWest.latitude,
-      northWest.longitude,
-      southEast.latitude,
-      southEast.longitude,
-    );
+    try {
+      List<PollutionData> pollutionData =
+          await _sensorDataFetcher.getPollutionDataWithinBounds(
+        northWest.latitude,
+        northWest.longitude,
+        southEast.latitude,
+        southEast.longitude,
+      );
 
-    print("Pollution data fetched: $pollutionData"); // Debug print
-
-    if (mounted) {
-      setState(() {
-        _pollutionData = pollutionData;
-      });
+      if (pollutionData.isNotEmpty) {
+        setState(() {
+          _pollutionData = pollutionData;
+        });
+      } else {
+        setState(() {
+          _pollutionData = [];
+        });
+      }
+    } catch (e) {
+      print('Error fetching pollution data: $e');
+      // Handle error as needed
     }
   }
 

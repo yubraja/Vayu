@@ -4,12 +4,10 @@ import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart';
 import 'package:vayu/config/constant.dart';
-import 'package:vayu/constants.dart';
 import 'package:vayu/models/favorite_locations.dart';
 import 'package:vayu/models/user.dart';
 import 'package:vayu/screen/IOT_DATA/components/favorite_container.dart';
 import 'package:vayu/screen/IOT_DATA/components/functions.dart';
-import 'package:vayu/screen/IOT_DATA/favorites_more.dart';
 import 'package:vayu/services/data_load.dart';
 import 'package:vayu/services/sensors_data.dart';
 import 'package:vayu/services/tokenStorage.dart';
@@ -191,19 +189,21 @@ class _DataShowingState extends State<DataShowing> {
                           height: 220,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              stops: const [0.0084, 0.9565],
-                              colors: [backgroundColor, backgroundColor],
-                            ),
-                          ),
+                              color: QualityDefine(pmValue).values.first
+
+                              // gradient: LinearGradient(
+                              //   begin: Alignment.topLeft,
+                              //   end: Alignment.bottomRight,
+                              //   stops: const [0.0084, 0.9565],
+                              //   colors: [QualityDefine(pmValue).values.first, QualityDefine(pmValue).values.first],
+                              // ),
+                              ),
                         ),
                         Container(
                           height: 140,
                           width: MediaQuery.of(context).size.width / 1.2,
                           decoration: BoxDecoration(
-                            color: backgroundColor,
+                            color: QualityDefine(pmValue).values.first,
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: const [
                               BoxShadow(
