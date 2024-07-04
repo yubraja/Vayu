@@ -76,39 +76,48 @@ Color getColorForPollutionIndex(double index) {
   }
 }
 
-List<CircleMarker> buildPollutionCircles(List<PollutionData>? pollutionData) {
-  if (pollutionData == null) return [];
+List<CircleMarker> buildPollutionCircles(List<PollutionData?> pollutionData) {
+  List<CircleMarker> circles = [];
 
-  return pollutionData.map((data) {
-    return CircleMarker(
-      point: LatLng(data.latitude, data.longitude),
-      color: getColorForPollutionIndex(data.value).withOpacity(0.5),
-      radius: 40.0,
-      useRadiusInMeter: true,
-    );
-  }).toList();
+  for (var entry in pollutionData) {
+    if (entry != null) {
+      circles.add(CircleMarker(
+          point: LatLng(entry.latitude, entry.longitude),
+          radius: 50,
+          color: getColorForPollutionIndex(entry.value).withOpacity(0.2)));
+    }
+  }
+
+  return circles;
 }
 
-List<Marker> buildPollutionMarkers(List<PollutionData>? pollutionData) {
-  if (pollutionData == null) return [];
+List<Marker> buildPollutionMarkers(List<PollutionData?> pollutionData) {
+  List<Marker> marker = [];
 
-  return pollutionData!.map((data) {
-    return Marker(
-      width: 80.0,
-      height: 80.0,
-      point: LatLng(data.latitude, data.longitude),
-      child: Center(
-        child: Text(
-          data.value.toStringAsFixed(2),
-          style: TextStyle(
-            fontSize: 8,
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }).toList();
+  for (var entry in pollutionData) {
+    if (entry != null) {
+      marker.add(
+        Marker(
+            point: LatLng(entry.latitude, entry.longitude),
+            child: Container(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    entry.value.toStringAsFixed(2),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            )),
+      );
+    }
+  }
+  return marker;
 }
 
 Future<bool> showAddFavoriteDialog(

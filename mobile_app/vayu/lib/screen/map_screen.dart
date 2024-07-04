@@ -7,8 +7,9 @@ import 'package:latlong2/latlong.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/favorite_locations.dart';
+import 'package:vayu/screen/IOT_DATA/components/map_circle_radius.dart';
 import 'package:vayu/services/data_save.dart';
-import 'package:vayu/services/sensors_data.dart';
+import 'package:vayu/services/map_sensor_data.dart';
 import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
 import 'package:vayu/utils/functions.dart';
@@ -26,7 +27,7 @@ class _MapScreenState extends State<MapScreen> {
   MapController _mapController = MapController();
   bool _locationPermissionGranted = false;
   List<LatLng> _routeLocations = [];
-  List<PollutionData>? _pollutionData = [];
+  List<PollutionData?> _pollutionData = [];
   Timer? _timer;
   TextEditingController _searchController = TextEditingController();
   LatLng? _searchLocationVal;
@@ -36,14 +37,20 @@ class _MapScreenState extends State<MapScreen> {
   LatLng? _pointLocation;
   List<CircleMarker> circleMarkers = [];
 
-  SensorDataFetcher _sensorDataFetcher = SensorDataFetcher();
+  MapSensorData mapSensorData = MapSensorData();
 
+  MapCircleRadiusCalculator _circleRadiusCalculator =
+      MapCircleRadiusCalculator();
+  List<LatLng> distributedPoints = [];
+  Size? size;
+
+  double radius = 0;
   @override
   void initState() {
     super.initState();
     checkGps(context);
     _getCurrentLocation();
-    _fetchPollutionDataForVisibleArea();
+    _searchController = TextEditingController(); // Add this line
 
     // Listen for map view changes
     _mapController.mapEventStream.listen((event) {
@@ -58,71 +65,32 @@ class _MapScreenState extends State<MapScreen> {
     super.dispose();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Place initialization logic that depends on inherited widgets here
+  }
+
   Future<void> _fetchPollutionDataForVisibleArea() async {
-    if (!mounted) return;
+    double zoom = _mapController.camera.zoom;
+    radius = _circleRadiusCalculator.calculateRadius(
+        zoom, size!.width, size!.height);
 
-    final bounds = _mapController.bounds!;
-    final northWest = bounds.northWest;
-    final southEast = bounds.southEast;
+    distributedPoints =
+        _circleRadiusCalculator.generateEquallyDistributedPoints(
+            _initialLocation.latitude, _initialLocation.longitude, radius, 12);
 
-    try {
-      // Fetch pollution data for the visible area
-      List<PollutionData> pollutionData =
-          await _sensorDataFetcher.getPollutionDataWithinBounds(
-        northWest.latitude,
-        northWest.longitude,
-        southEast.latitude,
-        southEast.longitude,
-      );
+    List<PollutionData?> tempPollutionData = [];
 
-      List<CircleMarker> circles = [];
-
-      for (var data in pollutionData) {
-        // Calculate circle radius based on pollution value
-        double radius = calculateRadiusForZoom(_mapController.zoom);
-        Color color = getColorForPollutionIndex(data.value);
-
-        // Create circle marker
-        CircleMarker circleMarker = CircleMarker(
-          point: LatLng(data.latitude, data.longitude),
-          radius: radius,
-          color: color.withOpacity(0.6), // Adjust opacity as needed
-        );
-
-        circles.add(circleMarker);
-      }
-
-      setState(() {
-        _pollutionData = pollutionData;
-        circleMarkers = circles;
-      });
-    } catch (e) {
-      print('Error fetching pollution data: $e');
-      // Handle error as needed
-    }
-  }
-
-// Function to calculate average pollution value for a list of pollution data
-  double _calculateAveragePollutionValue(List<PollutionData> data) {
-    if (data.isEmpty) return 0;
-
-    double totalValue = 0;
-    for (var item in data) {
-      totalValue += item.value;
+    for (var location in distributedPoints) {
+      PollutionData? val = await mapSensorData.fetchDataValuesWithinRadius(
+          location.latitude, location.longitude, radius);
+      tempPollutionData.add(val);
     }
 
-    return totalValue / data.length;
-  }
-
-
-  // Function to calculate circle radius based on zoom level
-  double calculateRadiusForZoom(double zoom) {
-    // Example implementation: Adjust radius based on zoom level
-    // This is a simplistic example, adjust as per your requirement
-    double baseRadius = 1000; // Base radius in meters at zoom level 0
-
-    // Example: Linear scaling of radius based on zoom level
-    return baseRadius / (zoom + 1);
+    setState(() {
+      _pollutionData = tempPollutionData;
+    });
   }
 
   Future<void> _searchLocation(String query) async {
@@ -134,7 +102,7 @@ class _MapScreenState extends State<MapScreen> {
         setState(() {
           _searchLocationVal = LatLng(location.latitude, location.longitude);
           _mapController.move(_searchLocationVal!, 18);
-          _isSearchActive = true; // Set search active flag to true
+          _isSearchActive = true;
         });
       }
     } catch (e) {
@@ -146,7 +114,7 @@ class _MapScreenState extends State<MapScreen> {
   void _getCurrentLocationButtonPressed() {
     _searchLocationVal = null;
     _searchController.text = '';
-    _isSearchActive = false; // Set search active flag to false
+    _isSearchActive = false;
     _getCurrentLocation();
   }
 
@@ -196,12 +164,6 @@ class _MapScreenState extends State<MapScreen> {
     List<LatLng> locations = await dataSave.getSavedLocations();
     setState(() {
       _routeLocations = locations;
-    });
-  }
-
-  void _startPeriodicLocationUpdates() {
-    _timer = Timer.periodic(Duration(seconds: 30), (timer) async {
-      await _getCurrentLocation();
     });
   }
 
@@ -264,6 +226,8 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    size = MediaQuery.of(context).size;
+
     return SafeArea(
       child: Scaffold(
         floatingActionButton: Column(
@@ -342,30 +306,41 @@ class _MapScreenState extends State<MapScreen> {
                           child: Icon(
                             Icons.location_on,
                             color: Colors.red,
-                            size: 50.0,
+                            size: 50,
                           ),
                         ),
                       ),
-                    ..._favoriteLocations
-                        .map(
-                          (loc) => Marker(
-                            width: 80.0,
-                            height: 80.0,
-                            point: loc,
-                            child: Container(
-                              child: Icon(
-                                Icons.favorite,
-                                color: Colors.red,
-                                size: 50.0,
-                              ),
-                            ),
-                          ),
-                        )
-                        .toList(),
                   ],
                 ),
+                MarkerLayer(
+                  markers: _favoriteLocations.map((LatLng favLoc) {
+                    return Marker(
+                      width: 80.0,
+                      height: 80.0,
+                      point: favLoc,
+                      child: Container(
+                        child: IconButton(
+                          icon: Icon(Icons.location_pin),
+                          color: Colors.green,
+                          iconSize: 45,
+                          onPressed: () {},
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                if (_routeLocations.isNotEmpty)
+                  PolylineLayer(
+                    polylines: [
+                      Polyline(
+                        points: _routeLocations,
+                        strokeWidth: 4.0,
+                        color: kPrimaryColor,
+                      ),
+                    ],
+                  ),
                 CircleLayer(
-                  circles: circleMarkers,
+                  circles: buildPollutionCircles(_pollutionData),
                 ),
                 MarkerLayer(
                   markers: buildPollutionMarkers(_pollutionData),
@@ -373,34 +348,79 @@ class _MapScreenState extends State<MapScreen> {
               ],
             ),
             Positioned(
-              top: 5,
-              left: 5,
-              right: 5,
-              child: Column(
-                children: [
-                  Container(
-                    margin: EdgeInsets.only(left: 10, right: 10, top: 10),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: TextField(
-                      controller: _searchController,
-                      decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.search),
-                        hintText: 'Search for a location',
-                        fillColor: Colors.white,
-                        border: InputBorder.none,
-                      ),
-                      onSubmitted: (value) => _searchLocation(value),
-                    ),
-                  ),
-                ],
+              top: 15.0,
+              left: 15.0,
+              right: 15.0,
+              child: SearchBar(
+                searchController: _searchController,
+                searchLocation: _searchLocation,
+                showClearButton: _searchLocationVal != null,
+                clearSearch: () {
+                  setState(() {
+                    _searchController.clear();
+                    _searchLocationVal = null;
+                    _isSearchActive = false;
+                  });
+                },
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+
+}
+
+class SearchBar extends StatelessWidget {
+  final TextEditingController searchController;
+  final Function(String) searchLocation;
+  final bool showClearButton;
+  final Function() clearSearch;
+
+  const SearchBar({
+    Key? key,
+    required this.searchController,
+    required this.searchLocation,
+    required this.showClearButton,
+    required this.clearSearch,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.0),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10.0),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 5.0,
+            spreadRadius: 0.5,
+            offset: Offset(0, 0.5),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: searchController,
+              decoration: InputDecoration(
+                hintText: 'Search location',
+                border: InputBorder.none,
+              ),
+              onSubmitted: searchLocation,
+            ),
+          ),
+          if (showClearButton)
+            IconButton(
+              icon: Icon(Icons.clear),
+              onPressed: clearSearch,
+            ),
+        ],
       ),
     );
   }
