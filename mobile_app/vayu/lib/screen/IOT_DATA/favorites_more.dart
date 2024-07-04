@@ -31,7 +31,7 @@ class _FavoritesMoreState extends State<FavoritesMore> {
     List<Map<String, dynamic>> favoriteLocationsWithSensorData = [];
     for (var loc in favoriteLocations) {
       Map<String, dynamic> sensorData = await SensorDataFetcher()
-          .fetchDataValuesWithinRadius(loc.lat, loc.lng, 0.1);
+          .fetchDataValuesWithinRadius(loc.lat, loc.lng, 100);
       favoriteLocationsWithSensorData.add({
         'location': loc,
         'sensorData': sensorData,
@@ -155,7 +155,7 @@ class _FavoritesMoreState extends State<FavoritesMore> {
                               SizedBox(
                                 child: cardContainer(
                                   location.locationName,
-                                  sensorData['pressure'],
+                                  sensorData['pmvalue'],
                                   sensorData['temperature'],
                                   sensorData['humidity'],
                                 ),

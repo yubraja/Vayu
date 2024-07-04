@@ -4,11 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/favorite_locations.dart';
 import 'package:vayu/services/data_save.dart';
-
-import 'package:geocoding/geocoding.dart';
 import 'package:vayu/services/sensors_data.dart';
 import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
@@ -35,8 +34,10 @@ class _MapScreenState extends State<MapScreen> {
   List<LatLng> _favoriteLocations = [];
   bool _isSearchActive = false;
   LatLng? _pointLocation;
+  List<CircleMarker> circleMarkers = [];
 
   SensorDataFetcher _sensorDataFetcher = SensorDataFetcher();
+
   @override
   void initState() {
     super.initState();
@@ -53,7 +54,6 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void dispose() {
     _mapController.dispose();
-
     _timer?.cancel();
     super.dispose();
   }
@@ -66,6 +66,7 @@ class _MapScreenState extends State<MapScreen> {
     final southEast = bounds.southEast;
 
     try {
+      // Fetch pollution data for the visible area
       List<PollutionData> pollutionData =
           await _sensorDataFetcher.getPollutionDataWithinBounds(
         northWest.latitude,
@@ -74,27 +75,59 @@ class _MapScreenState extends State<MapScreen> {
         southEast.longitude,
       );
 
-      if (pollutionData.isNotEmpty) {
-        setState(() {
-          _pollutionData = pollutionData;
-        });
-      } else {
-        setState(() {
-          _pollutionData = [];
-        });
+      List<CircleMarker> circles = [];
+
+      for (var data in pollutionData) {
+        // Calculate circle radius based on pollution value
+        double radius = calculateRadiusForZoom(_mapController.zoom);
+        Color color = getColorForPollutionIndex(data.value);
+
+        // Create circle marker
+        CircleMarker circleMarker = CircleMarker(
+          point: LatLng(data.latitude, data.longitude),
+          radius: radius,
+          color: color.withOpacity(0.6), // Adjust opacity as needed
+        );
+
+        circles.add(circleMarker);
       }
+
+      setState(() {
+        _pollutionData = pollutionData;
+        circleMarkers = circles;
+      });
     } catch (e) {
       print('Error fetching pollution data: $e');
       // Handle error as needed
     }
   }
 
+// Function to calculate average pollution value for a list of pollution data
+  double _calculateAveragePollutionValue(List<PollutionData> data) {
+    if (data.isEmpty) return 0;
+
+    double totalValue = 0;
+    for (var item in data) {
+      totalValue += item.value;
+    }
+
+    return totalValue / data.length;
+  }
+
+
+  // Function to calculate circle radius based on zoom level
+  double calculateRadiusForZoom(double zoom) {
+    // Example implementation: Adjust radius based on zoom level
+    // This is a simplistic example, adjust as per your requirement
+    double baseRadius = 1000; // Base radius in meters at zoom level 0
+
+    // Example: Linear scaling of radius based on zoom level
+    return baseRadius / (zoom + 1);
+  }
+
   Future<void> _searchLocation(String query) async {
     try {
       List<Location> locations = await locationFromAddress(query);
-      for (var location in locations) {
-        print(location.toString());
-      }
 
       if (locations.isNotEmpty) {
         Location location = locations.first;
@@ -161,18 +194,8 @@ class _MapScreenState extends State<MapScreen> {
   Future<void> _fetchRouteData() async {
     DataSave dataSave = DataSave();
     List<LatLng> locations = await dataSave.getSavedLocations();
-    print(locations);
     setState(() {
       _routeLocations = locations;
-    });
-  }
-
-  Future<void> _fetchPollutionDataFromStorage() async {
-    DataSave dataSave = DataSave();
-    List<PollutionData> pollutionData =
-        (await dataSave.getPollutionData())?.cast<PollutionData>() ?? [];
-    setState(() {
-      _pollutionData = pollutionData;
     });
   }
 
@@ -221,10 +244,6 @@ class _MapScreenState extends State<MapScreen> {
 
     if (shouldAdd) {
       try {
-        print(
-          locationToAdd.latitude,
-        );
-        print(locationToAdd.longitude);
         await TokenStorage.saveFavoriteLocation(FavoriteLocations(
           locationName: locationName,
           lat: locationToAdd.latitude,
@@ -293,50 +312,64 @@ class _MapScreenState extends State<MapScreen> {
                       width: 80.0,
                       height: 80.0,
                       point: _initialLocation,
-                      child: Icon(
-                        Icons.location_on,
-                        color: kPrimaryColor,
-                        size: 50.0,
+                      child: Container(
+                        child: Icon(
+                          Icons.location_on,
+                          color: kPrimaryColor,
+                          size: 50.0,
+                        ),
                       ),
                     ),
                     if (_pointLocation != null)
                       Marker(
-                        child: Icon(
-                          Icons.location_on,
-                          color: Colors.blue,
-                          size: 50,
-                        ),
-                        point: _pointLocation!,
                         width: 80.0,
                         height: 80.0,
+                        point: _pointLocation!,
+                        child: Container(
+                          child: Icon(
+                            Icons.location_on,
+                            color: Colors.blue,
+                            size: 50,
+                          ),
+                        ),
                       ),
                     if (_searchLocationVal != null)
                       Marker(
                         width: 80.0,
                         height: 80.0,
                         point: _searchLocationVal!,
-                        child: Icon(
-                          Icons.location_on,
-                          color: Colors.red,
-                          size: 50.0,
+                        child: Container(
+                          child: Icon(
+                            Icons.location_on,
+                            color: Colors.red,
+                            size: 50.0,
+                          ),
                         ),
                       ),
                     ..._favoriteLocations
-                        .map((loc) => Marker(
-                              width: 80.0,
-                              height: 80.0,
-                              point: loc,
+                        .map(
+                          (loc) => Marker(
+                            width: 80.0,
+                            height: 80.0,
+                            point: loc,
+                            child: Container(
                               child: Icon(
                                 Icons.favorite,
                                 color: Colors.red,
                                 size: 50.0,
                               ),
-                            ))
+                            ),
+                          ),
+                        )
                         .toList(),
                   ],
                 ),
-                CircleLayer(circles: buildPollutionCircles(_pollutionData)),
-                MarkerLayer(markers: buildPollutionMarkers(_pollutionData)),
+                CircleLayer(
+                  circles: circleMarkers,
+                ),
+                MarkerLayer(
+                  markers: buildPollutionMarkers(_pollutionData),
+                ),
               ],
             ),
             Positioned(

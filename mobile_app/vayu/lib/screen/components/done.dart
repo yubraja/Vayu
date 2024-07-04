@@ -99,7 +99,7 @@
 // // //           .fetchDataValuesWithinRadius(latitude, longitude);
 
 // // //       setState(() {
-// // //         pmValue = sensorData['pressure'] ?? 0.0;
+// // //         pmValue = sensorData['pmvalue'] ?? 0.0;
 // // //         tempValue = sensorData['temperature'] ?? 0.0;
 // // //         humidityValue = sensorData['humidity'] ?? 0.0;
 // // //         status = QualityDefine(pmValue).keys.first;
@@ -243,7 +243,7 @@
 // // //                                     final sensorData = snapshot.data!;
 // // //                                     return cardContainer(
 // // //                                       location.locationName,
-// // //                                       sensorData['pressure'],
+// // //                                       sensorData['pmvalue'],
 // // //                                     );
 // // //                                   } else {
 // // //                                     return Center(child: Text('No data'));
@@ -447,7 +447,7 @@
 // //                                   final sensorData = snapshot.data!;
 // //                                   return cardContainer(
 // //                                     location.locationName,
-// //                                     sensorData['pressure'],
+// //                                     sensorData['pmvalue'],
 // //                                   );
 // //                                 } else {
 // //                                   return Center(child: Text('No data'));
@@ -638,7 +638,7 @@
 //           .fetchDataValuesWithinRadius(latitude, longitude);
 
 //       setState(() {
-//         pmValue = sensorData['pressure'] ?? 0.0;
+//         pmValue = sensorData['pmvalue'] ?? 0.0;
 //         tempValue = sensorData['temperature'] ?? 0.0;
 //         humidityValue = sensorData['humidity'] ?? 0.0;
 //         status = QualityDefine(pmValue).keys.first;
@@ -798,7 +798,7 @@
 //                                           final sensorData = snapshot.data!;
 //                                           return cardContainer(
 //                                             location.locationName,
-//                                             sensorData['pressure'],
+//                                             sensorData['pmvalue'],
 //                                           );
 //                                         } else {
 //                                           return Center(child: Text('No data'));

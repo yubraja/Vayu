@@ -29,7 +29,7 @@ class _FavoriteContainerState extends State<FavoriteContainer> {
     for (var location in widget.favoriteLocations) {
       try {
         Map<String, dynamic> sensorData = await SensorDataFetcher()
-            .fetchDataValuesWithinRadius(location.lat, location.lng, 0.1);
+            .fetchDataValuesWithinRadius(location.lat, location.lng, 100);
         if (sensorData.isNotEmpty) {
           data.add(sensorData);
         }
@@ -94,9 +94,9 @@ class _FavoriteContainerState extends State<FavoriteContainer> {
                     final sensorData = _sensorDataList[index];
                     return cardContainer(
                       widget.favoriteLocations[index].locationName,
-                      sensorData['pressure'],
-                      sensorData['temperature'],
-                      sensorData['humidity'],
+                      sensorData['pmvalue'] ?? 0.0,
+                      sensorData['temperature'] ?? 0.0,
+                      sensorData['humidity'] ?? 0.0,
                     );
                   },
                 ),

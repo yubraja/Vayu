@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:vayu/config/constant.dart';
 import 'package:vayu/services/data_save.dart';
 import 'package:vayu/utils/functions.dart';
 
@@ -29,13 +30,17 @@ String temperature(double temp) {
 }
 
 Map<String, Color> QualityDefine(double value) {
-  if (value <= 12) {
+  if (value <= 0) {
+    return {
+      "Unknwond": backgroundColor,
+    };
+  } else if (value <= 12) {
     return {
       "Good": Color.fromARGB(255, 2, 126, 6),
     };
   } else if (value <= 35.4) {
     return {
-      "Moderate": Color.fromARGB(255, 254, 230, 12),
+      "Moderate": Color.fromARGB(255, 135, 129, 70),
     };
   } else if (value <= 55.4) {
     return {

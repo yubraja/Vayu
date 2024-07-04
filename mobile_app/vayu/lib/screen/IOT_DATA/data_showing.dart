@@ -147,10 +147,10 @@ class _DataShowingState extends State<DataShowing> {
       // Make API call using SensorDataFetcher
       Map<String, dynamic> sensorData =
           await _sensorDataFetcher.fetchDataValuesWithinRadius(
-              latitude, longitude, 0.1); // Adjust radius here
+              latitude, longitude, 100); // Adjust radius here
 
       setState(() {
-        pmValue = sensorData['pressure'] ?? 0.0;
+        pmValue = sensorData['pmvalue'] ?? 0.0;
         tempValue = sensorData['temperature'] ?? 0.0;
         humidityValue = sensorData['humidity'] ?? 0.0;
         status = QualityDefine(pmValue).keys.first;
@@ -189,15 +189,16 @@ class _DataShowingState extends State<DataShowing> {
                           height: 220,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                              color: QualityDefine(pmValue).values.first
-
-                              // gradient: LinearGradient(
-                              //   begin: Alignment.topLeft,
-                              //   end: Alignment.bottomRight,
-                              //   stops: const [0.0084, 0.9565],
-                              //   colors: [QualityDefine(pmValue).values.first, QualityDefine(pmValue).values.first],
-                              // ),
-                              ),
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              stops: const [0.0084, 0.9565],
+                              colors: [
+                                QualityDefine(pmValue).values.first,
+                                QualityDefine(pmValue).values.first
+                              ],
+                            ),
+                          ),
                         ),
                         Container(
                           height: 140,
@@ -257,12 +258,15 @@ class _DataShowingState extends State<DataShowing> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Hi ${user.firstName} ${user.lastName} 👋',
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .primaryTextTheme
-                                    .titleMedium,
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.7,
+                                child: Text(
+                                  'Hi ${user.firstName} ${user.lastName} 👋',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .primaryTextTheme
+                                      .titleMedium,
+                                ),
                               ),
                               const SizedBox(height: 5),
                               Text(
