@@ -4,8 +4,11 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vayu/constants.dart';
+import 'package:vayu/models/token.dart';
+import 'package:vayu/models/user.dart';
 import 'package:vayu/provider/bluetooth_manager.dart';
 import 'package:vayu/services/device_iot.dart';
+import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
 
 class DataDisplayScreen extends StatefulWidget {
@@ -33,7 +36,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
           mode = args['mode'];
         });
         if (mode == 'stationary') {
-          _fetchIotData(); // Fetch API data for stationary mode
+          getUser();
         } else {
           _startListeningToCharacteristics(); // Fetch Bluetooth data
         }
@@ -43,9 +46,24 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
     });
   }
 
-  Future<void> _fetchIotData() async {
+  void getUser() async {
+    print(TokenStorage.getUser());
+
+    User? user = await TokenStorage.getUser();
+
+    if (user?.deviceId == null) {
+      if (mounted) {
+        CustomToast.showErrorMsg('Unable to get Device Data');
+        Navigator.pop(context);
+      }
+    }
+
+    _fetchIotData(user?.deviceId); // Fetch API data for stationary mode
+  }
+
+  Future<void> _fetchIotData(String? deviceId) async {
     try {
-      final data = await DeviceIot().fetchDataIot(widget.device.id.id);
+      final data = await DeviceIot().fetchDataIot(deviceId!);
       setState(() {
         _iotData = data;
       });

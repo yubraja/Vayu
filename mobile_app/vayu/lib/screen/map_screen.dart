@@ -106,7 +106,8 @@ class _MapScreenState extends State<MapScreen> {
 
   Future<void> _fetchPollutionDataForVisibleArea() async {
     List<PollutionData?> tempPollutionData = [];
-
+    print(radius);
+    print("radius");
     for (var location in distributedPoints) {
       PollutionData? val = await mapSensorData.fetchDataValuesWithinRadius(
           location.latitude, location.longitude, radius);
@@ -170,7 +171,7 @@ class _MapScreenState extends State<MapScreen> {
 
       Position position = await Geolocator.getCurrentPosition();
 
-      if (!_isSearchActive) {
+      if (!_isSearchActive && mounted) {
         setState(() {
           _initialLocation = LatLng(position.latitude, position.longitude);
           _locationPermissionGranted = true;
@@ -181,8 +182,15 @@ class _MapScreenState extends State<MapScreen> {
       _fetchRouteData();
     } catch (e) {
       print("Error getting current location: $e");
-      CustomToast.showErrorMsg(
-          'Error getting current location. Please try again.');
+      if (mounted) {
+
+
+        CustomToast.showErrorMsg(
+            'Error getting current location. Please try again.');
+
+
+      }
+  
     }
   }
 
@@ -238,15 +246,19 @@ class _MapScreenState extends State<MapScreen> {
           lat: locationToAdd.latitude,
           lng: locationToAdd.longitude,
         ));
+        if (mounted) {
+          setState(() {
+            _favoriteLocations.add(locationToAdd!);
+          });
 
-        setState(() {
-          _favoriteLocations.add(locationToAdd!);
-        });
-
-        CustomToast.showSuccessMsg('Location added to favorites');
+          CustomToast.showSuccessMsg('Location added to favorites');
+        }
       } catch (e) {
         print('Error saving favorite location: $e');
-        CustomToast.showErrorMsg('Failed to add location to favorites');
+
+        if (mounted) {
+          CustomToast.showErrorMsg('Failed to add location to favorites');
+        }
       }
     }
   }

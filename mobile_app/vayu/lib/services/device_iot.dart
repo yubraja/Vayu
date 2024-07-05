@@ -36,9 +36,9 @@ class DeviceIot {
 
   Future<double> _fetchSingleValue(String deviceId, String kei) async {
     final url = Uri.parse(
-      // '$apiUrl?page=1&limit=1&sortBy=createdAt&sortOrder=desc&filters=device._id=eq_$deviceId&filters=kei=eq_$kei&attributes=value,kei',
+      '$apiUrl?page=1&limit=1&sortBy=createdAt&sortOrder=desc&filters=device._id=eq_$deviceId&filters=kei=eq_$kei&attributes=value,kei',
 
-      '$apiUrl?page=1&limit=1&sortBy=createdAt&sortOrder=desc&filters=device._id=eq_6684401c1aef92c4979ee0f9&filters=kei=eq_$kei&attributes=value,kei',
+      // '$apiUrl?page=1&limit=1&sortBy=createdAt&sortOrder=desc&filters=device._id=eq_6684401c1aef92c4979ee0f9&filters=kei=eq_$kei&attributes=value,kei',
     );
 
     final response = await http.get(url);

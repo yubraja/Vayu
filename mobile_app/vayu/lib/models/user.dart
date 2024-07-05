@@ -6,6 +6,7 @@ class User {
   String lastName;
   String? profilePicture;
   bool isVerified;
+  String? deviceId;
 
   User({
     this.id,
@@ -15,6 +16,7 @@ class User {
     required this.password,
     this.profilePicture,
     required this.isVerified,
+    this.deviceId
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -26,18 +28,20 @@ class User {
       password: json['password'],
       profilePicture: json['profilePicture'],
       isVerified: json['isVerified'],
+      deviceId: json['deviceId']
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'id':id,
+      'id': id,
       'email': email,
       'firstName': firstName,
       'lastName': lastName,
       'password': password,
       'profilePicture': profilePicture,
       'isVerified': isVerified,
+      'deviceId':deviceId
     };
   }
 }

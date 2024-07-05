@@ -18,6 +18,8 @@ class MapCircleRadiusCalculator {
     double circleDiameter = visibleDistance / numCols;
     double radius = circleDiameter / 2;
 
+    print(radius);
+
     return radius;
   }
 
@@ -33,6 +35,7 @@ class MapCircleRadiusCalculator {
 
     return visibleDistance;
   }
+
   List<LatLng> generateEquallyDistributedPoints(
       LatLngBounds bounds, double radiusInMeters, int numPoints) {
     List<LatLng> points = [];
