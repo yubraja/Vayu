@@ -89,6 +89,8 @@ class BluetoothManager extends ChangeNotifier {
               _dataSubscription = characteristic.value.listen((value) {
                 _data = value;
 
+                print(_data);
+
                 if (_apiTimer == null || !_apiTimer!.isActive) {
                   _apiTimer =
                       Timer.periodic(Duration(seconds: time), (timer) async {
@@ -99,7 +101,7 @@ class BluetoothManager extends ChangeNotifier {
                   });
                 }
 
-                // notifyListeners();
+                notifyListeners();
               });
             }
           }

@@ -59,11 +59,17 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
         Provider.of<BluetoothManager>(context, listen: false);
 
     bluetoothManager.connectToDevice(widget.device).then((_) {
-      setState(() {
-        _data = bluetoothManager.data;
-      });
+      bluetoothManager.addListener(_updateData);
     }).catchError((e) {
       CustomToast.showErrorMsg("Service discovery failed: $e");
+    });
+  }
+
+  void _updateData() {
+    final bluetoothManager =
+        Provider.of<BluetoothManager>(context, listen: false);
+    setState(() {
+      _data = bluetoothManager.data;
     });
   }
 
@@ -84,6 +90,15 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
     } catch (e) {
       CustomToast.showErrorMsg('Failed to disconnect: $e');
     }
+  }
+
+  @override
+  void dispose() {
+    final bluetoothManager =
+        Provider.of<BluetoothManager>(context, listen: false);
+    bluetoothManager.removeListener(_updateData);
+    _disconnectFromDevice();
+    super.dispose();
   }
 
   @override

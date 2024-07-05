@@ -92,7 +92,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     );
 
     if (val) {
-      Navigator.pushNamed(context, '/ble_screen');
+      Navigator.pushNamed(context, '/ble_screen',arguments: {'initial':_initialLocation,'final':_finalLocation});
       CustomToast.showSuccessMsg('Successfully added');
     } else {
       CustomToast.showErrorMsg('Error while adding the route');
