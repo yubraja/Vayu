@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/provider/bluetooth_manager.dart';
 import 'package:vayu/utils/customToast.dart';
+import 'package:vayu/utils/shimmer_list.dart';
 import 'data_display_screen.dart';
 
 class ScanScreen extends StatefulWidget {
@@ -72,7 +73,11 @@ class _ScanScreenState extends State<ScanScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: kPrimaryColor),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => Navigator.pushNamedAndRemoveUntil(
+            context,
+            '/selectScreen',
+            (route) => false,
+          ),
         ),
         title: const Text(
           'Find Devices',
@@ -84,7 +89,7 @@ class _ScanScreenState extends State<ScanScreen> {
         ),
       ),
       body: scanResults.isEmpty
-          ? Center(child: CircularProgressIndicator())
+          ? ShimmerList()
           : ListView.builder(
               itemCount: scanResults.length,
               itemBuilder: (context, index) {

@@ -13,6 +13,7 @@ import 'package:vayu/services/sensors_data.dart';
 import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/functions.dart';
 import 'package:vayu/utils/qualityDefine.dart';
+import 'package:vayu/utils/shimmer_list.dart';
 
 Future<User?> getUser() async {
   User? user = await TokenStorage.getUser();
@@ -173,7 +174,7 @@ class _DataShowingState extends State<DataShowing> {
           future: _futureUser,
           builder: (ctx, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const ShimmerList();
             } else if (snapshot.hasError) {
               return const Center(
                 child: Text('An error occurred'),

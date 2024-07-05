@@ -13,20 +13,15 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
   late Future<User?> _userFuture;
-  late final RouteObserver<Route> _routeObserver;
 
   @override
   void initState() {
     super.initState();
     _userFuture = getUser();
-    _routeObserver = RouteObserver();
-    _routeObserver.subscribe(this, ModalRoute.of(context)!);
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _routeObserver.subscribe(this, ModalRoute.of(context)!);
+  Future<User?> getUser() async {
+    return await TokenStorage.getUser() ?? await DataLoad().fetchUser(context);
   }
 
   @override
@@ -39,16 +34,7 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
     }
   }
 
-  Future<User?> getUser() async {
-    return await TokenStorage.getUser() ?? await DataLoad().fetchUser(context);
-  }
-
   @override
-  void dispose() {
-    _routeObserver.unsubscribe(this);
-    super.dispose();
-  }
-
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
 
@@ -146,5 +132,33 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
         ),
       ),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Subscribe to route observer to detect when this screen is popped back to
+    ModalRoute.of(context)?.addScopedWillPopCallback(() async {
+      if (mounted) {
+        setState(() {
+          _userFuture = getUser();
+        });
+      }
+      return true;
+    });
+  }
+
+  @override
+  void dispose() {
+    // Unsubscribe from route observer
+    ModalRoute.of(context)?.removeScopedWillPopCallback(() async {
+      if (mounted) {
+        setState(() {
+          _userFuture = getUser();
+        });
+      }
+      return true;
+    });
+    super.dispose();
   }
 }

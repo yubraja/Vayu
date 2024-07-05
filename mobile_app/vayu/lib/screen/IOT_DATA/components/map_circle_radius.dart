@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 class MapCircleRadiusCalculator {
@@ -32,26 +33,28 @@ class MapCircleRadiusCalculator {
 
     return visibleDistance;
   }
-
   List<LatLng> generateEquallyDistributedPoints(
-      double lat, double lng, double radiusInMeters, int numPoints) {
+      LatLngBounds bounds, double radiusInMeters, int numPoints) {
     List<LatLng> points = [];
     double angleIncrement = (2 * pi) / numPoints;
-    double currentAngle = 0;
+
+    // Calculate the center of the visible bounds
+    double latCenter = (bounds.north + bounds.south) / 2;
+    double lngCenter = (bounds.east + bounds.west) / 2;
 
     double earthRadius = 6371000;
 
     for (int i = 0; i < numPoints; i++) {
+      double currentAngle = angleIncrement * i;
+
       double dx = radiusInMeters * cos(currentAngle);
       double dy = radiusInMeters * sin(currentAngle);
 
-      double latPoint = lat + (180 * dy / (pi * earthRadius));
-      double lngPoint =
-          lng + (180 * dx / (pi * earthRadius * cos(lat * pi / 180)));
+      double latPoint = latCenter + (180 * dy / (pi * earthRadius));
+      double lngPoint = lngCenter +
+          (180 * dx / (pi * earthRadius * cos(latCenter * pi / 180)));
 
       points.add(LatLng(latPoint, lngPoint));
-
-      currentAngle += angleIncrement;
     }
 
     return points;

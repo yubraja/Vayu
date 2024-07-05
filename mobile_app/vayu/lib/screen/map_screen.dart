@@ -29,6 +29,7 @@ class _MapScreenState extends State<MapScreen> {
   List<LatLng> _routeLocations = [];
   List<PollutionData?> _pollutionData = [];
   Timer? _timer;
+  Timer? _debounceTimer;
   TextEditingController _searchController = TextEditingController();
   LatLng? _searchLocationVal;
   String _currentLocationName = '';
@@ -36,6 +37,7 @@ class _MapScreenState extends State<MapScreen> {
   bool _isSearchActive = false;
   LatLng? _pointLocation;
   List<CircleMarker> circleMarkers = [];
+  double radius = 0;
 
   MapSensorData mapSensorData = MapSensorData();
 
@@ -44,7 +46,6 @@ class _MapScreenState extends State<MapScreen> {
   List<LatLng> distributedPoints = [];
   Size? size;
 
-  double radius = 0;
   @override
   void initState() {
     super.initState();
@@ -54,7 +55,7 @@ class _MapScreenState extends State<MapScreen> {
 
     // Listen for map view changes
     _mapController.mapEventStream.listen((event) {
-      _fetchPollutionDataForVisibleArea();
+      _updateDistributedPoints();
     });
   }
 
@@ -62,6 +63,7 @@ class _MapScreenState extends State<MapScreen> {
   void dispose() {
     _mapController.dispose();
     _timer?.cancel();
+    _debounceTimer?.cancel();
     super.dispose();
   }
 
@@ -71,15 +73,29 @@ class _MapScreenState extends State<MapScreen> {
     // Place initialization logic that depends on inherited widgets here
   }
 
-  Future<void> _fetchPollutionDataForVisibleArea() async {
-    double zoom = _mapController.camera.zoom;
-    radius = _circleRadiusCalculator.calculateRadius(
-        zoom, size!.width, size!.height);
+  void _updateDistributedPoints() {
+    // Get the visible bounds of the map
+    LatLngBounds visibleBounds = _mapController.camera.visibleBounds;
 
+    // Calculate the radius based on the zoom level and screen size
+    radius = _circleRadiusCalculator.calculateRadius(
+        _mapController.camera.zoom, size!.width, size!.height);
+
+    // Generate equally distributed points within the visible bounds
     distributedPoints =
         _circleRadiusCalculator.generateEquallyDistributedPoints(
-            _initialLocation.latitude, _initialLocation.longitude, radius, 12);
+      visibleBounds,
+      radius, // Use the calculated radius dynamically
+      30, // Number of points you want
+    );
 
+    _fetchPollutionDataForVisibleArea();
+
+    // Update the UI
+    setState(() {});
+  }
+
+  Future<void> _fetchPollutionDataForVisibleArea() async {
     List<PollutionData?> tempPollutionData = [];
 
     for (var location in distributedPoints) {
@@ -236,19 +252,13 @@ class _MapScreenState extends State<MapScreen> {
             FloatingActionButton(
               onPressed: _getCurrentLocationButtonPressed,
               backgroundColor: Colors.white,
-              child: Icon(
-                Icons.location_on,
-                color: kPrimaryColor,
-              ),
+              child: Icon(Icons.location_on, color: kPrimaryColor),
             ),
             const SizedBox(height: 10),
             FloatingActionButton(
               onPressed: _addFavoriteLocation,
               backgroundColor: Colors.white,
-              child: Icon(
-                Icons.favorite,
-                color: Colors.red,
-              ),
+              child: Icon(Icons.favorite, color: Colors.red),
             ),
           ],
         ),
@@ -276,12 +286,10 @@ class _MapScreenState extends State<MapScreen> {
                       width: 80.0,
                       height: 80.0,
                       point: _initialLocation,
-                      child: Container(
-                        child: Icon(
-                          Icons.location_on,
-                          color: kPrimaryColor,
-                          size: 50.0,
-                        ),
+                      child: Icon(
+                        Icons.location_on,
+                        color: kPrimaryColor,
+                        size: 50.0,
                       ),
                     ),
                     if (_pointLocation != null)
@@ -289,12 +297,10 @@ class _MapScreenState extends State<MapScreen> {
                         width: 80.0,
                         height: 80.0,
                         point: _pointLocation!,
-                        child: Container(
-                          child: Icon(
-                            Icons.location_on,
-                            color: Colors.blue,
-                            size: 50,
-                          ),
+                        child: Icon(
+                          Icons.location_on,
+                          color: Colors.blue,
+                          size: 50,
                         ),
                       ),
                     if (_searchLocationVal != null)
@@ -302,12 +308,10 @@ class _MapScreenState extends State<MapScreen> {
                         width: 80.0,
                         height: 80.0,
                         point: _searchLocationVal!,
-                        child: Container(
-                          child: Icon(
-                            Icons.location_on,
-                            color: Colors.red,
-                            size: 50,
-                          ),
+                        child: Icon(
+                          Icons.location_on,
+                          color: Colors.red,
+                          size: 50,
                         ),
                       ),
                   ],
@@ -318,13 +322,11 @@ class _MapScreenState extends State<MapScreen> {
                       width: 80.0,
                       height: 80.0,
                       point: favLoc,
-                      child: Container(
-                        child: IconButton(
-                          icon: Icon(Icons.location_pin),
-                          color: Colors.green,
-                          iconSize: 45,
-                          onPressed: () {},
-                        ),
+                      child: IconButton(
+                        icon: Icon(Icons.location_pin),
+                        color: Colors.green,
+                        iconSize: 45,
+                        onPressed: () {},
                       ),
                     );
                   }).toList(),
@@ -347,7 +349,7 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ],
             ),
-             Positioned(
+            Positioned(
               top: 5,
               left: 5,
               right: 5,
@@ -371,12 +373,12 @@ class _MapScreenState extends State<MapScreen> {
                       onSubmitted: (value) => _searchLocation(value),
                     ),
                   ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
-          ]
-    )));
+    );
   }
-
-
 }
