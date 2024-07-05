@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/provider/bluetooth_manager.dart';
+import 'package:vayu/services/device_iot.dart';
 import 'package:vayu/utils/customToast.dart';
 
 class DataDisplayScreen extends StatefulWidget {
@@ -18,11 +19,39 @@ class DataDisplayScreen extends StatefulWidget {
 
 class _DataDisplayScreenState extends State<DataDisplayScreen> {
   List<int> _data = [];
+  Map<String, dynamic> _iotData = {}; // Store API data
+  String mode = 'ble'; // Default mode
 
   @override
   void initState() {
     super.initState();
-    _startListeningToCharacteristics();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final args =
+          ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
+      if (args != null && args.containsKey('mode')) {
+        setState(() {
+          mode = args['mode'];
+        });
+        if (mode == 'stationary') {
+          _fetchIotData(); // Fetch API data for stationary mode
+        } else {
+          _startListeningToCharacteristics(); // Fetch Bluetooth data
+        }
+      } else {
+        _startListeningToCharacteristics(); // Default to Bluetooth data
+      }
+    });
+  }
+
+  Future<void> _fetchIotData() async {
+    try {
+      final data = await DeviceIot().fetchDataIot(widget.device.id.id);
+      setState(() {
+        _iotData = data;
+      });
+    } catch (e) {
+      CustomToast.showErrorMsg("Error fetching IoT data: $e");
+    }
   }
 
   void _startListeningToCharacteristics() {
@@ -30,8 +59,9 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
         Provider.of<BluetoothManager>(context, listen: false);
 
     bluetoothManager.connectToDevice(widget.device).then((_) {
-      // Access data directly from BluetoothManager
-      _data = bluetoothManager.data;
+      setState(() {
+        _data = bluetoothManager.data;
+      });
     }).catchError((e) {
       CustomToast.showErrorMsg("Service discovery failed: $e");
     });
@@ -58,8 +88,6 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bluetoothManager = Provider.of<BluetoothManager>(context);
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -96,30 +124,38 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
                 children: [
                   _buildDataContainer(
                     'PM2.5',
-                    bluetoothManager.data.isNotEmpty
-                        ? bluetoothManager.data[0]
-                        : 0,
+                    mode == 'stationary'
+                        ? _iotData['pmvalue'] ?? 0
+                        : _data.isNotEmpty
+                            ? _data[0]
+                            : 0,
                     Icons.air,
                   ),
                   _buildDataContainer(
                     'Temperature',
-                    bluetoothManager.data.length > 1
-                        ? bluetoothManager.data[1]
-                        : 0,
+                    mode == 'stationary'
+                        ? _iotData['temperature'] ?? 0
+                        : _data.length > 1
+                            ? _data[1]
+                            : 0,
                     Icons.thermostat,
                   ),
                   _buildDataContainer(
                     'Humidity',
-                    bluetoothManager.data.length > 2
-                        ? bluetoothManager.data[2]
-                        : 0,
+                    mode == 'stationary'
+                        ? _iotData['humidity'] ?? 0
+                        : _data.length > 2
+                            ? _data[2]
+                            : 0,
                     Icons.water_drop,
                   ),
                   _buildDataContainer(
                     'Value 4',
-                    bluetoothManager.data.length > 3
-                        ? bluetoothManager.data[3]
-                        : 0,
+                    mode == 'stationary'
+                        ? 0 // Assuming Value 4 is not available in stationary mode
+                        : _data.length > 3
+                            ? _data[3]
+                            : 0,
                     Icons.waves,
                   ),
                 ],
@@ -148,7 +184,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
     );
   }
 
-  Widget _buildDataContainer(String label, int value, IconData icon) {
+  Widget _buildDataContainer(String label, dynamic value, IconData icon) {
     return Card(
       elevation: 5.0,
       shape: RoundedRectangleBorder(

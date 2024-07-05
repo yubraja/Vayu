@@ -75,7 +75,7 @@ class _ScanScreenState extends State<ScanScreen> {
           icon: const Icon(Icons.arrow_back, color: kPrimaryColor),
           onPressed: () => Navigator.pushNamedAndRemoveUntil(
             context,
-            '/selectScreen',
+            '/home',
             (route) => false,
           ),
         ),

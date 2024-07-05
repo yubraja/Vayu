@@ -8,6 +8,7 @@ import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
 import 'package:vayu/provider/bluetooth_manager.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
+import 'package:vayu/screen/BLE/screens/data_display_screen.dart';
 import 'package:vayu/screen/IOT_DATA/data_showing.dart';
 import 'package:vayu/screen/IOT_DATA/favorites_more.dart';
 import 'package:vayu/screen/change_password_screen.dart';
@@ -122,6 +123,8 @@ class MyApp extends StatelessWidget {
         '/change_password': (context) => const ChangePasswordScreen(),
         '/data_showing': (context) => const DataShowing(),
         '/favorites_more': (context) => const FavoritesMore(),
+        '/data_display': (context) =>
+            DataDisplayScreen(device: BluetoothDevice.fromId("123"))
       },
     );
   }

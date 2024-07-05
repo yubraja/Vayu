@@ -55,7 +55,7 @@ class _MapScreenState extends State<MapScreen> {
 
     // Listen for map view changes
     _mapController.mapEventStream.listen((event) {
-      _updateDistributedPoints();
+      _debounceUpdateDistributedPoints();
     });
   }
 
@@ -71,6 +71,12 @@ class _MapScreenState extends State<MapScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Place initialization logic that depends on inherited widgets here
+  }
+
+  void _debounceUpdateDistributedPoints() {
+    if (_debounceTimer?.isActive ?? false) _debounceTimer?.cancel();
+    _debounceTimer =
+        Timer(const Duration(milliseconds: 500), _updateDistributedPoints);
   }
 
   void _updateDistributedPoints() {
@@ -89,10 +95,10 @@ class _MapScreenState extends State<MapScreen> {
       30, // Number of points you want
     );
 
-    _fetchPollutionDataForVisibleArea();
-
     // Update the UI
-    setState(() {});
+    setState(() {
+      _fetchPollutionDataForVisibleArea();
+    });
   }
 
   Future<void> _fetchPollutionDataForVisibleArea() async {

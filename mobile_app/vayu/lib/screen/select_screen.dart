@@ -56,7 +56,13 @@ class SelectScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+
+                                              Navigator.popAndPushNamed(context, '/data_display',arguments: {'mode': 'stationary'});
+
+
+
+                    },
                     child: const Text('Stationary Mode'),
                   ),
                 ],
