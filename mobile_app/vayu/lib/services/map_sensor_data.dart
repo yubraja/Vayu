@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:http/http.dart' as http;
+import 'package:vayu/models/pollution_data.dart';
 import 'package:vayu/services/data_save.dart';
 
 class MapSensorData {

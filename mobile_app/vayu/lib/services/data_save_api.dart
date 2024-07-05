@@ -1,42 +1,39 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:latlong2/latlong.dart';
+import 'package:vayu/config/sqflite_config.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/routes.dart';
 import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
 import 'package:http/http.dart' as http;
+import 'data_save.dart';
 
 class DataSaveApi {
-  // Base URL for API
   final String _baseUrl = ApiConstants.baseUrl;
-  // Singleton instance
   static final DataSaveApi _instance = DataSaveApi._internal();
-  // Access token
   String? _token;
 
-  // Private constructor
   DataSaveApi._internal();
 
-  // Factory constructor
   factory DataSaveApi() {
     return _instance;
   }
 
-  // Method to get the token, ensuring it is only fetched once
   Future<void> _ensureToken() async {
     if (_token == null) {
       _token = await TokenStorage.getAccessToken();
       print('Fetched Token: $_token');
+      if (_token == null) {
+        throw Exception('Failed to fetch token');
+      }
     }
   }
 
-  // Method to create a route
   Future<bool> createRoute(String startPlace, String finishPlace,
       String description, LatLng startLoc, LatLng finishLoc) async {
     try {
-      print('Remotely fetching user from server');
       await _ensureToken();
-
       if (_token == null) {
         throw Exception('No token found');
       }
@@ -54,36 +51,26 @@ class DataSaveApi {
         }),
       );
 
-      print('Response status: ${response.statusCode}');
-      print('Response body: ${response.body}');
-
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final jsonDecoded = jsonDecode(response.body);
         final _id = jsonDecoded['_id'];
-        print('ID is here: $_id');
-
         await TokenStorage.saveRouteID(_id, startLoc.latitude,
             startLoc.longitude, finishLoc.latitude, finishLoc.longitude);
-
         return true;
       } else if (response.statusCode == 401) {
         CustomToast.showErrorMsg('Unauthorized: Token Invalid');
         throw Exception('Unauthorized: Token Invalid');
       } else if (response.statusCode == 403) {
-        print('Forbidden: ${response.body}');
         throw Exception('Forbidden: ${response.body}');
       } else {
-        print('Failed to create route: ${response.statusCode}');
         throw Exception('Failed to create route on server');
       }
     } catch (e) {
       print('Error creating route: $e');
-      throw e; // Rethrow the exception to propagate it further
+      throw e;
     }
   }
-
-  // Method to save data to API
-  Future<bool> saveDataToAPI({
+Future<bool> saveDataToAPI({
     double? lat,
     double? lng,
     double? altitude,
@@ -92,9 +79,7 @@ class DataSaveApi {
     String? hum,
   }) async {
     try {
-      print('Remotely fetching user from server');
       await _ensureToken();
-
       Routes? route = await TokenStorage.getRouteID();
 
       if (_token == null) {
@@ -127,7 +112,7 @@ class DataSaveApi {
         ]
       };
 
-      if (route != null) {
+      if (route != null && route.routeID != null) {
         body["routeId"] = route.routeID;
       }
 
@@ -140,28 +125,60 @@ class DataSaveApi {
         body: jsonEncode(body),
       );
 
-      print('Request Body: ${jsonEncode(body)}');
-      print('Request Headers: ${response.request?.headers}');
-      print('Response status: ${response.statusCode}');
-      print('Response body: ${response.body}');
-
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        final jsonDecoded = jsonDecode(response.body);
-        print('ID is here: $jsonDecoded');
         return true;
       } else if (response.statusCode == 401) {
-        print('Unauthorized: Token Invalid');
         throw Exception('Unauthorized: Token Invalid');
       } else if (response.statusCode == 403) {
-        print('Forbidden: ${response.body}');
         throw Exception('Forbidden: ${response.body}');
       } else {
-        print('Failed to create route: ${response.statusCode}');
-        throw Exception('Failed to create route on server');
+        throw Exception(
+            'Failed to save data on server: ${response.statusCode}');
+      }
+    } on SocketException catch (e) {
+      print('Network error: $e');
+      // Save data locally if network request fails
+      await DataSave().saveData(lat, lng, altitude, pm, temp, hum);
+      return false;
+    } on Exception catch (e) {
+      print('Error saving data: $e');
+      // Handle other exceptions
+      return false;
+    }
+  }
+
+
+  // Method to sync data when the connection is restored
+  // Method to sync data when the connection is restored
+  Future<void> syncData() async {
+    try {
+      // Ensure token is available
+      await _ensureToken();
+
+      // Retrieve unsynced data from local storage
+      List<UserData> unsyncedData = await DataProvider.readTable();
+
+      // Iterate through unsynced data and attempt to save to server
+      for (var data in unsyncedData) {
+        bool success = await saveDataToAPI(
+          lat: data.latitude,
+          lng: data.longitude,
+          altitude: data.altitude,
+          pm: data.pm,
+          temp: data.tempInCelsius,
+          hum: data.humidity,
+        );
+        if (success) {
+          // If data sync succeeds, delete it from local storage
+          await DataProvider.deleteData(data);
+        } else {
+          // If sync fails due to network error or other issues, log and continue
+          print('Failed to sync data for ${data.time}: ${data.toString()}');
+        }
       }
     } catch (e) {
-      print('Error creating route: $e');
-      throw e;
+      // Handle any exceptions thrown during synchronization
+      print('Error syncing data: $e');
     }
   }
 }

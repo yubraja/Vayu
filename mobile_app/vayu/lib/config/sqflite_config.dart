@@ -20,9 +20,9 @@ class UserData {
   double latitude;
   double longitude;
   double altitude;
-  double pm;
-  double humidity;
-  double tempInCelsius;
+  String pm;
+  String humidity;
+  String tempInCelsius;
   bool syncVal;
   DateTime time;
 
@@ -33,7 +33,7 @@ class UserData {
     required this.pm,
     required this.humidity,
     required this.tempInCelsius,
-    required this.time, // Remove default value
+    required this.time,
     this.syncVal = false,
   });
 
@@ -45,73 +45,76 @@ class UserData {
       columnPM: pm,
       columnHumidity: humidity,
       columnTemp: tempInCelsius,
-      columnTime: time.toIso8601String(), // Convert DateTime to string
+      columnTime: time.toIso8601String(),
     };
   }
 
-  UserData.fromMap(Map<String, dynamic> map)
-      : latitude = map[columnLatitude],
-        longitude = map[columnLongitude],
-        altitude = map[columnAltitude],
-        pm = map[columnPM],
-        humidity = map[columnHumidity],
-        tempInCelsius = map[columnTemp],
-        syncVal = map[columnSync] ?? false,
-        time = DateTime.parse(map[columnTime]); // Parse string back to DateTime
+  static UserData fromMap(Map<String, dynamic> map) {
+    return UserData(
+      latitude: map[columnLatitude],
+      longitude: map[columnLongitude],
+      altitude: map[columnAltitude],
+      pm: map[columnPM],
+      humidity: map[columnHumidity],
+      tempInCelsius: map[columnTemp],
+      time: DateTime.parse(map[columnTime]),
+    );
+  }
 }
 
 class DataProvider {
-  static Future<void> _createTable(Database db) async {
-    await db.execute('''
-    CREATE TABLE IF NOT EXISTS $tableLocation (
-      $columnLocationId INTEGER PRIMARY KEY AUTOINCREMENT,
-      $columnLatitude REAL,
-      $columnLongitude REAL,
-      $columnAltitude REAL,
-      $columnPM REAL,
-      $columnHumidity REAL,
-      $columnTemp REAL,
-      $columnSync INTEGER,
-      $columnTime TEXT
-    )
-  ''');
+  static Database? _database;
+
+  static Future<void> initializeDatabase() async {
+    _database = await openDatabase(
+      join(await getDatabasesPath(), databaseName),
+      onCreate: (db, version) {
+        return db.execute(
+          'CREATE TABLE $tableLocation('
+          '$columnLocationId INTEGER PRIMARY KEY AUTOINCREMENT, '
+          '$columnLatitude REAL, '
+          '$columnLongitude REAL, '
+          '$columnAltitude REAL, '
+          '$columnPM TEXT, '
+          '$columnHumidity TEXT, '
+          '$columnTemp TEXT, '
+          '$columnSync INTEGER DEFAULT 0, '
+          '$columnTime TEXT)',
+        );
+      },
+      version: databaseVersion,
+    );
   }
 
-  static Future<void> writeTable(UserData user) async {
-    var databasesPath = await getDatabasesPath();
-    String path = join(databasesPath, databaseName);
-
-    Database db = await openDatabase(path, version: databaseVersion);
-    await _createTable(db); // Ensure table exists
-
-    await db.insert(tableLocation, user.toMap());
+  static Future<void> writeTable(UserData userData) async {
+    await _database!.insert(
+      tableLocation,
+      userData.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   static Future<List<UserData>> readTable() async {
-    List<UserData> users = [];
+    final List<Map<String, dynamic>> maps =
+        await _database!.query(tableLocation);
 
-    var databasesPath = await getDatabasesPath();
-    String path = join(databasesPath, databaseName);
-
-    Database db = await openDatabase(path, version: databaseVersion);
-    await _createTable(db); // Ensure table exists
-
-    List<Map<String, Object?>> records = await db.query(tableLocation);
-
-    for (var record in records) {
-      UserData user = UserData.fromMap(record);
-      users.add(user);
-    }
-
-    return users;
+    return List.generate(maps.length, (i) {
+      return UserData.fromMap(maps[i]);
+    });
   }
 
-  static Future<void> deleteTable() async {
-    var databasesPath = await getDatabasesPath();
-    String path = join(databasesPath, databaseName);
-
-    Database db = await openDatabase(path, version: databaseVersion);
-
-    await db.delete(tableLocation);
+  static Future<void> deleteData(UserData data) async {
+    await _database!.delete(
+      tableLocation,
+      where:
+          "$columnLatitude = ? AND $columnLongitude = ? AND $columnPM = ? AND $columnHumidity = ? AND $columnTemp = ?",
+      whereArgs: [
+        data.latitude,
+        data.longitude,
+        data.pm,
+        data.humidity,
+        data.tempInCelsius
+      ],
+    );
   }
 }
