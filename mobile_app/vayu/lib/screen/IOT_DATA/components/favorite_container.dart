@@ -14,12 +14,12 @@ class FavoriteContainer extends StatefulWidget {
 }
 
 class _FavoriteContainerState extends State<FavoriteContainer> {
-  late List<Map<String, dynamic>> _sensorDataList;
+  List<Map<String, dynamic>> _sensorDataList = [];
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _sensorDataList = []; // Initialize an empty list
     _fetchSensorDataForAllLocations();
   }
 
@@ -32,14 +32,20 @@ class _FavoriteContainerState extends State<FavoriteContainer> {
             .fetchDataValuesWithinRadius(location.lat, location.lng, 100);
         if (sensorData.isNotEmpty) {
           data.add(sensorData);
+        } else {
+          // Add placeholder data when sensorData is empty
+          data.add({'yubs': 'yubs'});
         }
       } catch (e) {
         print('Error fetching sensor data for ${location.locationName}: $e');
+        // Add placeholder data on error
+        data.add({'yubs': 'yubs'});
       }
     }
 
     setState(() {
       _sensorDataList = data;
+      _isLoading = false;
     });
   }
 
@@ -49,6 +55,7 @@ class _FavoriteContainerState extends State<FavoriteContainer> {
       padding: const EdgeInsets.all(8),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -78,28 +85,44 @@ class _FavoriteContainerState extends State<FavoriteContainer> {
               )
             ],
           ),
-          _sensorDataList.isEmpty
-              ? const Center(child: CircularProgressIndicator())
-              : GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                  ),
-                  itemCount:
-                      _sensorDataList.length > 4 ? 4 : _sensorDataList.length,
-                  itemBuilder: (context, index) {
-                    final sensorData = _sensorDataList[index];
-                    return cardContainer(
-                      widget.favoriteLocations[index].locationName,
-                      sensorData['pmvalue'] ?? 0.0,
-                      sensorData['temperature'] ?? 0.0,
-                      sensorData['humidity'] ?? 0.0,
-                    );
-                  },
-                ),
+          SizedBox(height: 8),
+          _isLoading
+              ? SizedBox(
+                  height: 200,
+                  child: Center(child: CircularProgressIndicator()))
+              : _sensorDataList.isEmpty ||
+                      _sensorDataList.any((data) => data.containsKey('yubs'))
+                  ? SizedBox(
+                      height: 200,
+                      child: Center(
+                        child: Text('Empty Favorites'),
+                      ),
+                    )
+                  : GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
+                      ),
+                      itemCount: _sensorDataList.length > 4
+                          ? 4
+                          : _sensorDataList.length,
+                      itemBuilder: (context, index) {
+                        final sensorData = _sensorDataList[index];
+                        if (sensorData.containsKey('yubs')) {
+                          return SizedBox.shrink(); // Placeholder widget
+                        }
+                        return cardContainer(
+                          widget.favoriteLocations[index].locationName,
+                          sensorData['pmvalue'] ?? 0.0,
+                          sensorData['temperature'] ?? 0.0,
+                          sensorData['humidity'] ?? 0.0,
+                        );
+                      },
+                    ),
         ],
       ),
     );

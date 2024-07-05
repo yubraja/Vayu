@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
@@ -125,15 +126,31 @@ class _DataShowingState extends State<DataShowing> {
   late Future<User?> _futureUser;
 
   List<FavoriteLocations> favoriteLocations = [];
+   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+      FlutterLocalNotificationsPlugin();
+
 
   @override
   void initState() {
     super.initState();
+        _initializeNotifications();
+
     fetchSensorData(-10, -10);
     _futureUser = getUser();
     getFavoriteLocations().then((value) {
       favoriteLocations = value;
     });
+  }
+
+    void _initializeNotifications() {
+    const AndroidInitializationSettings initializationSettingsAndroid =
+        AndroidInitializationSettings('app_icon');
+    
+    const InitializationSettings initializationSettings =
+        InitializationSettings(
+            android: initializationSettingsAndroid,
+           );
+    flutterLocalNotificationsPlugin.initialize(initializationSettings);
   }
 
   Future<void> fetchSensorData(double latitude, double longitude) async {
@@ -150,23 +167,69 @@ class _DataShowingState extends State<DataShowing> {
           await _sensorDataFetcher.fetchDataValuesWithinRadius(
               latitude, longitude, 100); // Adjust radius here
 
+      // Extract sensor data and update UI
       setState(() {
         pmValue = sensorData['pmvalue'] ?? 0.0;
         tempValue = sensorData['temperature'] ?? 0.0;
         humidityValue = sensorData['humidity'] ?? 0.0;
         status = QualityDefine(pmValue).keys.first;
 
-        if (sensorData['timeLastUpdated'] != null) {
-          lastUpdated = DateTime.parse(sensorData['timeLastUpdated']);
-          lastUpdate = DateFormat('MMMM dd, yyyy').format(lastUpdated!);
+        // Parse timestamp from API data
+        if (sensorData['timestamp'] != null) {
+          // Assuming 'timestamp' is a string in ISO 8601 format
+          DateTime latestTime = DateTime.parse(sensorData['timestamp']);
+          lastUpdated = latestTime;
+          lastUpdate = DateFormat('MMMM dd, yyyy').format(latestTime);
+        } else {
+          lastUpdated = null;
+          lastUpdate = 'Unknown';
         }
       });
+
+            showNotificationBasedOnQuality(pmValue);
+
     } catch (e) {
       print('Error fetching sensor data: $e');
       // Handle error as needed
     }
   }
+  void showNotificationBasedOnQuality(double pmValue) {
+    // Define thresholds based on your air quality categories
+    if (pmValue <= 12.0 || (pmValue > 12.0 && pmValue <= 35.4)) {
+      _showNotification(
+          title: 'Air Quality Notification',
+          body: 'Current air quality is good to moderate.');
+    } else if (pmValue > 55.4) {
+      _showNotification(
+          title: 'Air Quality Alert',
+          body: 'Air quality has reached unhealthy levels.');
+    }
+  }
 
+
+    Future<void> _showNotification(
+      {required String title, required String body}) async {
+    const AndroidNotificationDetails androidPlatformChannelSpecifics =
+        AndroidNotificationDetails(
+      'sensor_data_notifications',
+      'Sensor Data Notifications',
+      channelDescription:       'Notifications for sensor data changes',
+      playSound: true,
+
+      importance: Importance.max,
+      priority: Priority.high,
+      showWhen: false,
+    );
+    const NotificationDetails platformChannelSpecifics =
+        NotificationDetails(android: androidPlatformChannelSpecifics);
+    await flutterLocalNotificationsPlugin.show(
+      0, // Notification ID
+      title,
+      body,
+      platformChannelSpecifics,
+      payload: 'sensor_data',
+    );
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
