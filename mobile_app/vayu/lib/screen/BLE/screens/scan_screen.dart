@@ -69,54 +69,60 @@ class _ScanScreenState extends State<ScanScreen> {
   Widget build(BuildContext context) {
     final scanResults = context.watch<BluetoothManager>().scanResults;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: kPrimaryColor),
-          onPressed: () => Navigator.pushNamedAndRemoveUntil(
-            context,
-            '/home',
-            (route) => false,
-          ),
-        ),
-        title: const Text(
-          'Find Devices',
-          style: TextStyle(
-            color: kPrimaryColor,
-            fontSize: 20,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
-      body: scanResults.isEmpty
-          ? ShimmerList()
-          : ListView.builder(
-              itemCount: scanResults.length,
-              itemBuilder: (context, index) {
-                final result = scanResults[index];
-                return Padding(
-                  padding: const EdgeInsets.all(10.0),
-                  child: ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      side: BorderSide(color: kPrimaryColor, width: 1),
-                    ),
-                    isThreeLine: true,
-                    leading: const Icon(Icons.bluetooth),
-                    title: Text(result.device.name.isEmpty
-                        ? "Unknown Device"
-                        : result.device.name),
-                    subtitle: Text(result.device.id.toString()),
-                    trailing: TextButton(
-                      onPressed: () => onDeviceSelected(result.device),
-                      child: const Text('Connect'),
-                    ),
-                    onTap: () => onDeviceSelected(result.device),
-                  ),
-                );
-              },
+    return WillPopScope(
+      onWillPop: () async {
+        Navigator.pushReplacementNamed(context, '/home');
+        return true;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: kPrimaryColor),
+            onPressed: () => Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/home',
+              (route) => false,
             ),
-      floatingActionButton: buildScanButton(context),
+          ),
+          title: const Text(
+            'Find Devices',
+            style: TextStyle(
+              color: kPrimaryColor,
+              fontSize: 20,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        body: scanResults.isEmpty
+            ? ShimmerList()
+            : ListView.builder(
+                itemCount: scanResults.length,
+                itemBuilder: (context, index) {
+                  final result = scanResults[index];
+                  return Padding(
+                    padding: const EdgeInsets.all(10.0),
+                    child: ListTile(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: BorderSide(color: kPrimaryColor, width: 1),
+                      ),
+                      isThreeLine: true,
+                      leading: const Icon(Icons.bluetooth),
+                      title: Text(result.device.name.isEmpty
+                          ? "Unknown Device"
+                          : result.device.name),
+                      subtitle: Text(result.device.id.toString()),
+                      trailing: TextButton(
+                        onPressed: () => onDeviceSelected(result.device),
+                        child: const Text('Connect'),
+                      ),
+                      onTap: () => onDeviceSelected(result.device),
+                    ),
+                  );
+                },
+              ),
+        floatingActionButton: buildScanButton(context),
+      ),
     );
   }
 }

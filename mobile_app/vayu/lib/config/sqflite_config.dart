@@ -15,14 +15,13 @@ const String columnHumidity = 'Humidity';
 const String columnTemp = 'Temperature';
 const String columnSync = 'sync';
 const String columnTime = 'time';
-
 class UserData {
   double latitude;
   double longitude;
   double altitude;
   String pm;
   String humidity;
-  String tempInCelsius;
+  String temperature; // Rename tempInCelsius to temperature
   bool syncVal;
   DateTime time;
 
@@ -32,34 +31,37 @@ class UserData {
     required this.altitude,
     required this.pm,
     required this.humidity,
-    required this.tempInCelsius,
+    required this.temperature, // Use temperature instead of tempInCelsius
     required this.time,
     this.syncVal = false,
   });
 
   Map<String, dynamic> toMap() {
     return {
-      columnLatitude: latitude,
-      columnLongitude: longitude,
-      columnAltitude: altitude,
-      columnPM: pm,
-      columnHumidity: humidity,
-      columnTemp: tempInCelsius,
-      columnTime: time.toIso8601String(),
+      'latitude': latitude,
+      'longitude': longitude,
+      'altitude': altitude,
+      'pm': pm,
+      'humidity': humidity,
+      'temperature': temperature, // Use temperature instead of tempInCelsius
+      'sync': syncVal ? 1 : 0,
+      'time': time.toIso8601String(),
     };
   }
 
-  static UserData fromMap(Map<String, dynamic> map) {
+static UserData fromMap(Map<String, dynamic> map) {
     return UserData(
-      latitude: map[columnLatitude],
-      longitude: map[columnLongitude],
-      altitude: map[columnAltitude],
-      pm: map[columnPM],
-      humidity: map[columnHumidity],
-      tempInCelsius: map[columnTemp],
-      time: DateTime.parse(map[columnTime]),
+      latitude: map['latitude'] ?? 0.0,
+      longitude: map['longitude'] ?? 0.0,
+      altitude: map['altitude'] ?? 0.0,
+      pm: map['pm'] ?? '',
+      humidity: map['humidity'] ?? '',
+      temperature: map['temperature'] ?? '',
+      time: DateTime.parse(map['time'] ?? ''),
+      syncVal: map['sync'] == 1,
     );
   }
+
 }
 
 class DataProvider {
@@ -113,7 +115,7 @@ class DataProvider {
         data.longitude,
         data.pm,
         data.humidity,
-        data.tempInCelsius
+        data.temperature
       ],
     );
   }

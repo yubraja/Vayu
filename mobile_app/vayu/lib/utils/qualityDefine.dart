@@ -5,6 +5,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vayu/config/constant.dart';
+import 'package:vayu/models/pollution_data.dart';
 import 'package:vayu/services/data_save.dart';
 import 'package:vayu/utils/functions.dart';
 

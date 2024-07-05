@@ -9,6 +9,7 @@ environment:
   sdk: ">=3.2.5 <4.0.0"
 
 dependencies:
+  connectivity_plus: ^6.0.3
   cupertino_icons: ^1.0.2
   equatable: ^2.0.5
   flutter:

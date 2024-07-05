@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/favorite_locations.dart';
+import 'package:vayu/models/pollution_data.dart';
 import 'package:vayu/screen/IOT_DATA/components/map_circle_radius.dart';
 import 'package:vayu/services/data_save.dart';
 import 'package:vayu/services/map_sensor_data.dart';

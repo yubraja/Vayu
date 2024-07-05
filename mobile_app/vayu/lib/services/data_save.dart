@@ -15,7 +15,7 @@ class DataSave {
       altitude: altitude ?? 0,
       pm: pm ?? '',
       humidity: hum ?? '',
-      tempInCelsius: temp ?? '',
+      temperature: temp ?? '',
       time: DateTime.now(),
     );
 

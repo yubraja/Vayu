@@ -31,23 +31,17 @@ void main() async {
   final List<ConnectivityResult> connectivityResult =
       await (Connectivity().checkConnectivity());
 
-
-
-
-  if(  connectivityResult.contains(ConnectivityResult.mobile) || connectivityResult.contains(ConnectivityResult.wifi))
-
-
-  {
+  if (connectivityResult.contains(ConnectivityResult.mobile) ||
+      connectivityResult.contains(ConnectivityResult.wifi)) {
 // Check if there is unsynced data
     List<UserData> unsyncedData = await DataProvider.readTable();
+    print(unsyncedData);
     if (unsyncedData.isNotEmpty) {
       await DataSaveApi().syncData(); // Call syncData if there is unsynced data
     }
 
-
-
+    print('EMpty');
   }
-  
 
   runApp(
     MultiProvider(

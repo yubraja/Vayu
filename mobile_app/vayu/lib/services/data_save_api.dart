@@ -70,7 +70,8 @@ class DataSaveApi {
       throw e;
     }
   }
-Future<bool> saveDataToAPI({
+
+  Future<bool> saveDataToAPI({
     double? lat,
     double? lng,
     double? altitude,
@@ -147,7 +148,6 @@ Future<bool> saveDataToAPI({
     }
   }
 
-
   // Method to sync data when the connection is restored
   // Method to sync data when the connection is restored
   Future<void> syncData() async {
@@ -165,10 +165,11 @@ Future<bool> saveDataToAPI({
           lng: data.longitude,
           altitude: data.altitude,
           pm: data.pm,
-          temp: data.tempInCelsius,
+          temp: data.temperature,
           hum: data.humidity,
         );
         if (success) {
+          print('finished upoading');
           // If data sync succeeds, delete it from local storage
           await DataProvider.deleteData(data);
         } else {
