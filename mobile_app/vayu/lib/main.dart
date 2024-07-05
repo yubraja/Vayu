@@ -29,7 +29,7 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => BluetoothManager()),
-      ],
+      ], 
       child: const MyApp(),
     ),
   );

@@ -31,7 +31,7 @@ class _FavoritesMoreState extends State<FavoritesMore> {
     List<Map<String, dynamic>> favoriteLocationsWithSensorData = [];
     for (var loc in favoriteLocations) {
       Map<String, dynamic> sensorData = await SensorDataFetcher()
-          .fetchDataValuesWithinRadius(loc.lat, loc.lng, 100);
+          .fetchDataValuesWithinRadius(loc.lat, loc.lng, 10);
       favoriteLocationsWithSensorData.add({
         'location': loc,
         'sensorData': sensorData,

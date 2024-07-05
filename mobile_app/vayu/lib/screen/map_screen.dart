@@ -347,81 +347,36 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ],
             ),
-            Positioned(
-              top: 15.0,
-              left: 15.0,
-              right: 15.0,
-              child: SearchBar(
-                searchController: _searchController,
-                searchLocation: _searchLocation,
-                showClearButton: _searchLocationVal != null,
-                clearSearch: () {
-                  setState(() {
-                    _searchController.clear();
-                    _searchLocationVal = null;
-                    _isSearchActive = false;
-                  });
-                },
-              ),
-            ),
+             Positioned(
+              top: 5,
+              left: 5,
+              right: 5,
+              child: Column(
+                children: [
+                  Container(
+                    margin: EdgeInsets.only(left: 10, right: 10, top: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(Icons.search),
+                        hintText: 'Search for a location',
+                        fillColor: Colors.white,
+                        border: InputBorder.none,
+                      ),
+                      onSubmitted: (value) => _searchLocation(value),
+                    ),
+                  ),
           ],
         ),
       ),
-    );
+          ]
+    )));
   }
 
 
-}
-
-class SearchBar extends StatelessWidget {
-  final TextEditingController searchController;
-  final Function(String) searchLocation;
-  final bool showClearButton;
-  final Function() clearSearch;
-
-  const SearchBar({
-    Key? key,
-    required this.searchController,
-    required this.searchLocation,
-    required this.showClearButton,
-    required this.clearSearch,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 5.0,
-            spreadRadius: 0.5,
-            offset: Offset(0, 0.5),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: searchController,
-              decoration: InputDecoration(
-                hintText: 'Search location',
-                border: InputBorder.none,
-              ),
-              onSubmitted: searchLocation,
-            ),
-          ),
-          if (showClearButton)
-            IconButton(
-              icon: Icon(Icons.clear),
-              onPressed: clearSearch,
-            ),
-        ],
-      ),
-    );
-  }
 }

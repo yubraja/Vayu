@@ -103,14 +103,14 @@ List<Marker> buildPollutionMarkers(List<PollutionData?> pollutionData) {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    entry.value.toStringAsFixed(2),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  // Text(
+                  //   entry.value.toStringAsFixed(2),
+                  //   style: TextStyle(
+                  //     fontSize: 12,
+                  //     color: Colors.white,
+                  //     fontWeight: FontWeight.bold,
+                  //   ),
+                  // ),
                 ],
               ),
             )),
