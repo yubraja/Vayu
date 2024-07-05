@@ -96,9 +96,12 @@ class _MapScreenState extends State<MapScreen> {
     );
 
     // Update the UI
-    setState(() {
-      _fetchPollutionDataForVisibleArea();
-    });
+
+    if (mounted) {
+      setState(() {
+        _fetchPollutionDataForVisibleArea();
+      });
+    }
   }
 
   Future<void> _fetchPollutionDataForVisibleArea() async {
@@ -110,9 +113,11 @@ class _MapScreenState extends State<MapScreen> {
       tempPollutionData.add(val);
     }
 
-    setState(() {
-      _pollutionData = tempPollutionData;
-    });
+    if (mounted) {
+      setState(() {
+        _pollutionData = tempPollutionData;
+      });
+    }
   }
 
   Future<void> _searchLocation(String query) async {

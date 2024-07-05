@@ -106,10 +106,12 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
           ),
         ),
         actions: [
-          IconButton(
-            onPressed: _disconnectFromDevice,
-            icon: const Icon(Icons.bluetooth_disabled),
-          ),
+          mode != 'stationary'
+              ? IconButton(
+                  onPressed: _disconnectFromDevice,
+                  icon: const Icon(Icons.bluetooth_disabled),
+                )
+              : SizedBox()
         ],
       ),
       body: Padding(
@@ -161,23 +163,25 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
                 ],
               ),
             ),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: kPrimaryColor,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.0),
-                  ),
-                ),
-                onPressed: _disconnectFromDevice,
-                child: Text(
-                  'Disconnect from Device',
-                  style: TextStyle(color: Colors.white),
-                ),
-              ),
-            ),
+            mode != 'stationary'
+                ? SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: kPrimaryColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10.0),
+                        ),
+                      ),
+                      onPressed: _disconnectFromDevice,
+                      child: Text(
+                        'Disconnect from Device',
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  )
+                : SizedBox()
           ],
         ),
       ),

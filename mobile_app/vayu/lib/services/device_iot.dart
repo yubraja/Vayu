@@ -5,54 +5,25 @@ class DeviceIot {
   final String apiUrl = 'http://159.65.157.137/sensorDatas/list/filter';
 
   Future<Map<String, dynamic>> fetchDataIot(String deviceId) async {
-    // final url = Uri.parse(
-    //   '$apiUrl?page=1&limit=1&sortBy=createdAt&sortOrder=desc&filters=device._id=eq_$deviceId&attributes=value,kei',
-    // );
-
-    final url = Uri.parse(
-      '$apiUrl?page=1&limit=1&sortBy=createdAt&sortOrder=desc&filters=device._id=eq_6684401c1aef92c4979ee0f9attributes=value,kei',
-    );
+    double pmValue = 0.0;
+    double temperature = 0.0;
+    double humidity = 0.0;
 
     try {
-      final response = await http.get(url);
-      print('hey');
-      print('badar');
-      print('ddo'); 
-      print(response);
+      // Fetch PM2.5 value (kei = "0")
+      pmValue = await _fetchSingleValue(deviceId, '0');
 
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body)['data'];
-        print('API Response Data: $data');
+      // Fetch Temperature value (kei = "1")
+      temperature = await _fetchSingleValue(deviceId, '1');
 
-        double pmValue = 0.0;
-        double temperature = 0.0;
-        double humidity = 0.0;
+      // Fetch Humidity value (kei = "2")
+      humidity = await _fetchSingleValue(deviceId, '2');
 
-        if (data.isNotEmpty) {
-          for (var item in data) {
-            if (item['kei'] == 'pmvalue') {
-              pmValue = item['value'].toDouble();
-            } else if (item['kei'] == 'temperature') {
-              temperature = item['value'].toDouble();
-            } else if (item['kei'] == 'humidity') {
-              humidity = item['value'].toDouble();
-            }
-          }
-        }
-
-        return {
-          'pmvalue': pmValue,
-          'temperature': temperature,
-          'humidity': humidity,
-        };
-      } else {
-        print('Failed to load data: ${response.statusCode}');
-        return {
-          'pmvalue': 0.0,
-          'temperature': 0.0,
-          'humidity': 0.0,
-        };
-      }
+      return {
+        'pmvalue': pmValue,
+        'temperature': temperature,
+        'humidity': humidity,
+      };
     } catch (e) {
       print('Error fetching data: $e');
       return {
@@ -60,6 +31,29 @@ class DeviceIot {
         'temperature': 0.0,
         'humidity': 0.0,
       };
+    }
+  }
+
+  Future<double> _fetchSingleValue(String deviceId, String kei) async {
+    final url = Uri.parse(
+      // '$apiUrl?page=1&limit=1&sortBy=createdAt&sortOrder=desc&filters=device._id=eq_$deviceId&filters=kei=eq_$kei&attributes=value,kei',
+
+      '$apiUrl?page=1&limit=1&sortBy=createdAt&sortOrder=desc&filters=device._id=eq_6684401c1aef92c4979ee0f9&filters=kei=eq_$kei&attributes=value,kei',
+    );
+
+    final response = await http.get(url);
+    print(response);
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body)['data'];
+      if (data.isNotEmpty) {
+        return data[0]['value'].toDouble();
+      } else {
+        print('No data found for kei=$kei');
+        return 0.0;
+      }
+    } else {
+      print('Failed to load data for kei=$kei: ${response.statusCode}');
+      return 0.0;
     }
   }
 }
