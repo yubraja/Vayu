@@ -1,5 +1,10 @@
 import 'package:geocoding/geocoding.dart';
-
+import 'package:geolocator/geolocator.dart';
+import 'package:vayu/models/pollution_data.dart';
+import 'package:vayu/services/map_sensor_data.dart';
+import 'package:vayu/services/notification_service.dart';
+import 'package:vayu/utils/customToast.dart';
+import 'package:vayu/utils/qualityDefine.dart';
 
 String getAddress(Placemark place) {
   print(place.locality);
@@ -23,5 +28,70 @@ String getAddress(Placemark place) {
   } else {
     return place.country ?? "Unknown";
   }
-
 }
+
+Future<Position> getCurrentLocation() async {
+  try {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      return Future.error('Location services are disabled.');
+    }
+
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        return Future.error('Location permissions are denied');
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      return Future.error(
+          'Location permissions are permanently denied, we cannot request permissions.');
+    }
+
+    return await Geolocator.getCurrentPosition();
+  } catch (e) {
+    print("Error getting current location: $e");
+    CustomToast.showErrorMsg(
+        'Error getting current location. Please try again.');
+
+    return Position(
+        longitude: 0.0,
+        latitude: 0,
+        timestamp: DateTime.now(),
+        accuracy: 0,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0);
+  }
+}
+
+void fetchPollutionData(Position position) async {
+  MapSensorData mapSensorData = MapSensorData();
+
+  PollutionData? pollutionData = await mapSensorData
+      .fetchDataValuesWithinRadius(position.latitude, position.longitude, 25,
+          number: 1);
+
+  pollutionData == null
+      ? PollutionData(latitude: 0, longitude: 0, value: 0)
+      : pollutionData;
+
+  String title = QualityDefine(pollutionData!.value).keys.first;
+
+  String body = getQualitySuggestion(pollutionData.value);
+
+  NotificationServices.sendInstantNotification(
+    title: 'Air Quality Looks ' + title,
+    body: body,
+    payload: "Hey",
+  );
+}
+

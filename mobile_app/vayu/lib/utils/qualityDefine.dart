@@ -33,7 +33,7 @@ String temperature(double temp) {
 Map<String, Color> QualityDefine(double value) {
   if (value <= 0) {
     return {
-      "Unknwond": backgroundColor,
+      "Unknwon": backgroundColor,
     };
   } else if (value <= 12) {
     return {
@@ -76,6 +76,26 @@ Color getColorForPollutionIndex(double index) {
     return Colors.deepPurple; // Hazardous
   }
 }
+
+String getQualitySuggestion(double value) {
+  if (value <= 0) {
+    return "Check your sensor or data source.";
+  } else if (value <= 12) {
+    return "Enjoy your outdoor activities!";
+  } else if (value <= 35.4) {
+    return "Sensitive individuals should reduce prolonged outdoor exertion.";
+  } else if (value <= 55.4) {
+    return "People with respiratory issues should limit outdoor activities.";
+  } else if (value <= 150.4) {
+    return "Everyone should reduce prolonged outdoor exertion.";
+  } else if (value <= 250.4) {
+    return "Wear a mask and avoid outdoor activities.";
+  }
+  return "Avoid outdoor activities and stay indoors.";
+}
+
+
+
 
 List<CircleMarker> buildPollutionCircles(List<PollutionData?> pollutionData) {
   List<CircleMarker> circles = [];

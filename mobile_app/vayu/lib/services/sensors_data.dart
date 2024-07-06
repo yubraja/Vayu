@@ -8,10 +8,11 @@ class SensorDataFetcher {
   final String apiUrl = 'http://159.65.157.137/sensorDatas/list/filter';
   static const double earthRadius = 6371.0; // Earth's radius in kilometers
 
-  Future<Map<String, dynamic>> fetchDataValuesWithinRadius(
-      double latitude, double longitude, double radiusInMeters) async {
+  Future<Map<String, dynamic>> fetchDataValuesWithinRadius(double latitude,
+      double longitude, double radiusInMeters, ) async {
     Map<String, dynamic> boundingBox =
         _calculateBoundingBox(latitude, longitude, radiusInMeters);
+
 
     final url = Uri.parse(
       '$apiUrl?page=1&limit=10&sortBy=createdAt&sortOrder=desc&filters=position.lati=gt_${boundingBox['minLat']}&filters=position.lati=lt_${boundingBox['maxLat']}&attributes=value,kei,timestamp&filters=position.lngi=gt_${boundingBox['minLng']}&filters=position.lngi=lt_${boundingBox['maxLng']}',
@@ -78,7 +79,7 @@ class SensorDataFetcher {
       };
     }
 
-    String? timeStamp=null;
+    String? timeStamp = null;
     double pmSum = 0.0;
     double temperatureSum = 0.0;
     double humiditySum = 0.0;
@@ -89,10 +90,8 @@ class SensorDataFetcher {
     data.forEach((item) {
       print('Raw Data Item: $item');
 
-      if(timeStamp==null)
-      {
-       timeStamp= item['timestamp'];
-
+      if (timeStamp == null) {
+        timeStamp = item['timestamp'];
       }
 
       double lati = item['position']['lati'] ?? 0.0;

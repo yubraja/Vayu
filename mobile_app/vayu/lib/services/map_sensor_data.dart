@@ -10,7 +10,8 @@ class MapSensorData {
   static const double earthRadius = 6371.0; // Earth's radius in kilometers
 
   Future<PollutionData?> fetchDataValuesWithinRadius(
-      double latitude, double longitude, double radiusInMeters) async {
+      double latitude, double longitude, double radiusInMeters,
+      {int number=3}) async {
     Map<String, double> boundingBox =
         _calculateBoundingBox(latitude, longitude, radiusInMeters);
 

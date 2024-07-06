@@ -11,6 +11,7 @@ import 'package:vayu/models/pollution_data.dart';
 import 'package:vayu/screen/IOT_DATA/components/map_circle_radius.dart';
 import 'package:vayu/services/data_save.dart';
 import 'package:vayu/services/map_sensor_data.dart';
+import 'package:vayu/services/notification_service.dart';
 import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
 import 'package:vayu/utils/functions.dart';
@@ -51,13 +52,23 @@ class _MapScreenState extends State<MapScreen> {
   void initState() {
     super.initState();
     checkGps(context);
+                NotificationServices.startPeriodicNotifications(Duration(minutes: 15));
+
+            getCurrentLocation();
+
+
+
     _getCurrentLocation();
     _searchController = TextEditingController(); // Add this line
 
     // Listen for map view changes
     _mapController.mapEventStream.listen((event) {
       _debounceUpdateDistributedPoints();
+      
     });
+    
+
+
   }
 
   @override

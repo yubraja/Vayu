@@ -1,6 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 import 'package:vayu/auth/Screens/Login/login_screen.dart';
 import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
@@ -8,6 +9,7 @@ import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
 import 'package:vayu/config/sqflite_config.dart';
+import 'package:vayu/models/pollution_data.dart';
 import 'package:vayu/provider/bluetooth_manager.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
 import 'package:vayu/screen/BLE/screens/data_display_screen.dart';
@@ -21,7 +23,12 @@ import 'package:vayu/screen/profile_screen.dart';
 import 'package:vayu/screen/Modes/route_screen.dart';
 import 'package:vayu/screen/select_screen.dart';
 import 'package:vayu/constants.dart';
-import 'package:vayu/services/data_save_api.dart'; // Import DataProvider and syncData
+import 'package:vayu/services/data_save_api.dart';
+import 'package:vayu/services/map_sensor_data.dart';
+import 'package:vayu/services/notification_service.dart';
+import 'package:vayu/utils/customToast.dart';
+import 'package:vayu/utils/functions.dart';
+import 'package:vayu/utils/qualityDefine.dart'; // Import DataProvider and syncData
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -55,8 +62,22 @@ void main() async {
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({Key? key}) : super(key: key);
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  @override
+  void initState() {
+    // TODO: implement initState
+    NotificationServices.askForNotificationPermission();
+    NotificationServices.init();
+
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
