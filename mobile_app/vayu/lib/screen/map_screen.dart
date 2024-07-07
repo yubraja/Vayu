@@ -52,11 +52,10 @@ class _MapScreenState extends State<MapScreen> {
   void initState() {
     super.initState();
     checkGps(context);
-                NotificationServices.startPeriodicNotifications(Duration(minutes: 15));
-
-            getCurrentLocation();
 
 
+    getCurrentLocation();
+    NotificationServices.startPeriodicNotifications(Duration(minutes: 3));
 
     _getCurrentLocation();
     _searchController = TextEditingController(); // Add this line
@@ -64,11 +63,7 @@ class _MapScreenState extends State<MapScreen> {
     // Listen for map view changes
     _mapController.mapEventStream.listen((event) {
       _debounceUpdateDistributedPoints();
-      
     });
-    
-
-
   }
 
   @override
@@ -99,13 +94,19 @@ class _MapScreenState extends State<MapScreen> {
     radius = _circleRadiusCalculator.calculateRadius(
         _mapController.camera.zoom, size!.width, size!.height);
 
+    print(radius);
+    print("radius");
+
     // Generate equally distributed points within the visible bounds
     distributedPoints =
         _circleRadiusCalculator.generateEquallyDistributedPoints(
       visibleBounds,
       radius, // Use the calculated radius dynamically
-      30, // Number of points you want
+      15, // Number of points you want
     );
+
+    print("distributedPoints listtttt");
+    print(distributedPoints);
 
     // Update the UI
 
@@ -191,28 +192,23 @@ class _MapScreenState extends State<MapScreen> {
         });
       }
 
-      _fetchRouteData();
+      // _fetchRouteData();
     } catch (e) {
       print("Error getting current location: $e");
       if (mounted) {
-
-
         CustomToast.showErrorMsg(
             'Error getting current location. Please try again.');
-
-
       }
-  
     }
   }
 
-  Future<void> _fetchRouteData() async {
-    DataSave dataSave = DataSave();
-    List<LatLng> locations = await dataSave.getSavedLocations();
-    setState(() {
-      _routeLocations = locations;
-    });
-  }
+  // Future<void> _fetchRouteData() async {
+  //   DataSave dataSave = DataSave();
+  //   List<LatLng> locations = await dataSave.getSavedLocations();
+  //   setState(() {
+  //     _routeLocations = locations;
+  //   });
+  // }
 
   Future<String> _getPlaceName(double lat, double lng) async {
     try {

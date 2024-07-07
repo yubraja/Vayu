@@ -62,10 +62,15 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
   }
 
   Future<void> _fetchIotData(String? deviceId) async {
+    Map<String, dynamic> data = {};
     try {
-      final data = await DeviceIot().fetchDataIot(deviceId!);
-      setState(() {
-        _iotData = data;
+      Timer.periodic(const Duration(minutes: 1), (timer) async {
+        print('data is fetching');
+
+        data = await DeviceIot().fetchDataIot(deviceId!);
+        setState(() {
+          _iotData = data;
+        });
       });
     } catch (e) {
       CustomToast.showErrorMsg("Error fetching IoT data: $e");

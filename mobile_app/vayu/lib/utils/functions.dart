@@ -6,6 +6,8 @@ import 'package:vayu/services/notification_service.dart';
 import 'package:vayu/utils/customToast.dart';
 import 'package:vayu/utils/qualityDefine.dart';
 
+double? pm = null;
+
 String getAddress(Placemark place) {
   print(place.locality);
   print(place.administrativeArea);
@@ -74,24 +76,47 @@ Future<Position> getCurrentLocation() async {
 }
 
 void fetchPollutionData(Position position) async {
-  MapSensorData mapSensorData = MapSensorData();
+  try {
+    MapSensorData mapSensorData = MapSensorData();
 
-  PollutionData? pollutionData = await mapSensorData
-      .fetchDataValuesWithinRadius(position.latitude, position.longitude, 25,
-          number: 1);
+    PollutionData? pollutionData =
+        await mapSensorData.fetchDataValuesWithinRadius(
+      position.latitude,
+      position.longitude,
+      25,
+      number: 1,
+    );
 
-  pollutionData == null
-      ? PollutionData(latitude: 0, longitude: 0, value: 0)
-      : pollutionData;
+    if (pollutionData == null) {
+      pollutionData = PollutionData(latitude: 0, longitude: 0, value: 0);
+    }
 
-  String title = QualityDefine(pollutionData!.value).keys.first;
+    print('Current Pollution Data Value: ${pollutionData.value}');
+    print('Previous PM Value: $pm');
 
-  String body = getQualitySuggestion(pollutionData.value);
+    var currentQuality = QualityDefine(pollutionData.value);
+    var previousQuality = QualityDefine(pm ?? 0);
 
-  NotificationServices.sendInstantNotification(
-    title: 'Air Quality Looks ' + title,
-    body: body,
-    payload: "Hey",
-  );
+    print('Current Quality: ${currentQuality.keys.first}');
+    print('Previous Quality: ${previousQuality.keys.first}');
+
+    if (currentQuality.keys.first != previousQuality.keys.first ) {
+      String title = currentQuality.keys.first;
+      String body = getQualitySuggestion(pollutionData.value);
+
+      NotificationServices.sendInstantNotification(
+        title: 'Air Quality Looks ' + title,
+        body: body,
+        payload: "Hey",
+      );
+
+      print('Notification Sent: $title - $body');
+    } else {
+      print('No significant change in pollution level.');
+    }
+
+    pm = pollutionData.value;
+  } catch (e) {
+    print('Error fetching pollution data: $e');
+  }
 }
-

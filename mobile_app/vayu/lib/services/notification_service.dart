@@ -13,6 +13,9 @@ class NotificationServices {
   static FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
+
+  
+
   // GlobalKey for navigation
   static GlobalKey<NavigatorState> globalKey = GlobalKey<NavigatorState>();
 
@@ -64,12 +67,17 @@ class NotificationServices {
   }
 
   // Method to schedule notifications at regular intervals
-  static void startPeriodicNotifications(Duration interval) {
+  static void startPeriodicNotifications(Duration interval)async {
+   Position firstPosition= await getCurrentLocation();
+   fetchPollutionData(firstPosition);
+
     Timer.periodic(interval, (timer) async {
       Position position = await getCurrentLocation();
       fetchPollutionData(position);
     });
   }
+
+
 
   // Method to cancel periodic notifications
   static Future<void> cancelPeriodicNotification() async {
