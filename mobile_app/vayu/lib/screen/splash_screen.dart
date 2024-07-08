@@ -1,8 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/models/user.dart';
+import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/services/data_load.dart';
 
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Vayu',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      initialRoute: SplashScreen.routeName,
+      routes: {
+        SplashScreen.routeName: (context) => const SplashScreen(),
+        '/home': (context) =>
+            const HomeScreen(), // Define your HomeScreen widget
+        '/welcome': (context) =>
+            const WelcomeScreen(), // Define your WelcomeScreen widget
+      },
+    );
+  }
+}
+
 class SplashScreen extends StatefulWidget {
+  static const String routeName = '/';
   const SplashScreen({super.key});
 
   @override
@@ -42,6 +70,9 @@ class _SplashScreenState extends State<SplashScreen>
                   return LoadingWidget(
                       animationController: _animationController);
                 } else if (snapshot.hasError || !snapshot.hasData) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    Navigator.pushReplacementNamed(context, '/welcome');
+                  });
                   return LoadingWidget(
                       animationController: _animationController);
                 } else {
@@ -76,7 +107,7 @@ class LoadingWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 80,vertical: 80),
       color: Colors.white54,
       child: Center(
         child: AnimatedBuilder(

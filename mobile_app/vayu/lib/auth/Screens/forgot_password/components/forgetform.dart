@@ -77,7 +77,8 @@ class _ForgetFormState extends State<ForgetForm> {
                         setState(() {
                           _isLoading = false;
                         });
-                        Navigator.pushNamed(context, '/verifypin',
+                        Navigator.restorablePushNamedAndRemoveUntil(
+                            context, '/verifypin', (route) => false,
                             arguments: ParameterVal(
                                 email: emailController.text, text: "forget"));
                         CustomToast.showSuccessMsg('Pin is sent to your email');

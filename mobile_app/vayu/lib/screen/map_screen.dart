@@ -93,7 +93,6 @@ class _MapScreenState extends State<MapScreen> {
     radius = _circleRadiusCalculator.calculateRadius(
         _mapController.camera.zoom, size!.width, size!.height);
 
-
     print(radius);
     print("radius");
     print(visibleBounds);
@@ -104,7 +103,7 @@ class _MapScreenState extends State<MapScreen> {
         _circleRadiusCalculator.generateEquallyDistributedPoints(
       visibleBounds,
       radius, // Use the calculated radius dynamically
-      15, // Number of points you want
+      10, // Number of points you want
     );
 
     print("distributedPoints listtttt");
@@ -217,6 +216,8 @@ class _MapScreenState extends State<MapScreen> {
       List<Placemark> placemarks = await placemarkFromCoordinates(lat, lng);
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks[0];
+        getAddress(placemarks[1]);
+        getAddress(placemarks[2]);
         return getAddress(place);
       } else {
         return "Unknown Location";
@@ -383,7 +384,7 @@ class _MapScreenState extends State<MapScreen> {
               ],
             ),
             Positioned(
-              top: 5,
+              top: 0,
               left: 5,
               right: 5,
               child: Column(

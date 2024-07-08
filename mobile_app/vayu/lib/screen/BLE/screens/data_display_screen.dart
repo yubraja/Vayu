@@ -68,6 +68,9 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
         print('data is fetching');
 
         data = await DeviceIot().fetchDataIot(deviceId!);
+
+        print(data);
+        print('data changessss');
         setState(() {
           _iotData = data;
         });

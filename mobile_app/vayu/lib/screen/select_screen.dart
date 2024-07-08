@@ -11,8 +11,11 @@ class SelectScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Image.asset('assets/images/vayu_bg.png'),
-            const SizedBox(height: 20),
+            Image.asset(
+              'assets/images/vayu_bg.png',
+              height: 200,
+              width: 200,
+            ),
             Padding(
               padding: const EdgeInsets.only(left: 20, right: 20),
               child: Column(
@@ -57,11 +60,8 @@ class SelectScreen extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
-
-                                              Navigator.popAndPushNamed(context, '/data_display',arguments: {'mode': 'stationary'});
-
-
-
+                      Navigator.popAndPushNamed(context, '/data_display',
+                          arguments: {'mode': 'stationary'});
                     },
                     child: const Text('Stationary Mode'),
                   ),

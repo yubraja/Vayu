@@ -29,7 +29,7 @@ class _FavoriteContainerState extends State<FavoriteContainer> {
     for (var location in widget.favoriteLocations) {
       try {
         Map<String, dynamic> sensorData = await SensorDataFetcher()
-            .fetchDataValuesWithinRadius(location.lat, location.lng, 100);
+            .fetchDataValuesWithinRadius(location.lat, location.lng, 10);
         if (sensorData.isNotEmpty) {
           data.add(sensorData);
         } else {
