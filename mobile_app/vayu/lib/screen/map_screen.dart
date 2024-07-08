@@ -53,7 +53,6 @@ class _MapScreenState extends State<MapScreen> {
     super.initState();
     checkGps(context);
 
-
     getCurrentLocation();
     NotificationServices.startPeriodicNotifications(Duration(minutes: 3));
 
@@ -94,8 +93,11 @@ class _MapScreenState extends State<MapScreen> {
     radius = _circleRadiusCalculator.calculateRadius(
         _mapController.camera.zoom, size!.width, size!.height);
 
+
     print(radius);
     print("radius");
+    print(visibleBounds);
+    print('Visbibe Bounds');
 
     // Generate equally distributed points within the visible bounds
     distributedPoints =

@@ -1,7 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 import 'package:vayu/auth/Screens/Login/login_screen.dart';
 import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
@@ -9,7 +8,7 @@ import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
 import 'package:vayu/config/sqflite_config.dart';
-import 'package:vayu/models/pollution_data.dart';
+import 'package:vayu/models/user.dart';
 import 'package:vayu/provider/bluetooth_manager.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
 import 'package:vayu/screen/BLE/screens/data_display_screen.dart';
@@ -23,9 +22,11 @@ import 'package:vayu/screen/profile_screen.dart';
 import 'package:vayu/screen/Modes/route_screen.dart';
 import 'package:vayu/screen/select_screen.dart';
 import 'package:vayu/constants.dart';
+import 'package:vayu/screen/splash_screen.dart';
+import 'package:vayu/services/data_load.dart';
 import 'package:vayu/services/data_save_api.dart';
-import 'package:vayu/services/map_sensor_data.dart';
 import 'package:vayu/services/notification_service.dart';
+import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
 import 'package:vayu/utils/functions.dart';
 import 'package:vayu/utils/qualityDefine.dart'; // Import DataProvider and syncData
@@ -33,22 +34,6 @@ import 'package:vayu/utils/qualityDefine.dart'; // Import DataProvider and syncD
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterBluePlus.setLogLevel(LogLevel.verbose, color: true);
-
-  await DataProvider.initializeDatabase();
-  final List<ConnectivityResult> connectivityResult =
-      await (Connectivity().checkConnectivity());
-
-  if (connectivityResult.contains(ConnectivityResult.mobile) ||
-      connectivityResult.contains(ConnectivityResult.wifi)) {
-// Check if there is unsynced data
-    List<UserData> unsyncedData = await DataProvider.readTable();
-    print(unsyncedData);
-    if (unsyncedData.isNotEmpty) {
-      await DataSaveApi().syncData(); // Call syncData if there is unsynced data
-    }
-
-    print('EMpty');
-  }
 
   runApp(
     MultiProvider(
@@ -69,14 +54,51 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
+
+
+
+Future<void> savingToDatabase() async{
+
+  
+  await DataProvider.initializeDatabase();
+  final List<ConnectivityResult> connectivityResult =
+      await (Connectivity().checkConnectivity());
+
+  if (connectivityResult.contains(ConnectivityResult.mobile) ||
+      connectivityResult.contains(ConnectivityResult.wifi)) {
+// Check if there is unsynced data
+    List<UserData> unsyncedData = await DataProvider.readTable();
+    print(unsyncedData);
+    if (unsyncedData.isNotEmpty) {
+      await DataSaveApi().syncData(); // Call syncData if there is unsynced data
+    }
+
+    print('EMpty');
+  }
+
+}
+
 class _MyAppState extends State<MyApp> {
   @override
   void initState() {
+    // getAccessToken();
     // TODO: implement initState
     NotificationServices.askForNotificationPermission();
     NotificationServices.init();
 
+
+
+    
+
     super.initState();
+  }
+
+  Future<String> getAccessToken() async {
+    final token = await TokenStorage.getAccessToken();
+
+    User? user = await DataLoad().fetchUser(context);
+
+    return '/home';
   }
 
   @override
@@ -143,7 +165,7 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
       ),
-      initialRoute: '/home',
+      initialRoute: '/splash_screen',
       routes: {
         '/': (context) => const WelcomeScreen(),
         '/selectScreen': (context) => const SelectScreen(),
@@ -162,7 +184,9 @@ class _MyAppState extends State<MyApp> {
         '/data_showing': (context) => const DataShowing(),
         '/favorites_more': (context) => const FavoritesMore(),
         '/data_display': (context) =>
-            DataDisplayScreen(device: BluetoothDevice.fromId("123"))
+            DataDisplayScreen(device: BluetoothDevice.fromId("123")),
+
+        '/splash_screen':( context)=> SplashScreen(),
       },
     );
   }

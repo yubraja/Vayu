@@ -11,20 +11,11 @@ import 'package:vayu/utils/customToast.dart';
 class DataLoad {
   final String _baseUrl = ApiConstants.baseUrl;
 
-
   HttpInterceptor _httpInterceptor = HttpInterceptor();
 
   Future<User> fetchUser(context) async {
     try {
-    
-
-     
-
-      final response = await _httpInterceptor.get(
-         '/users/me'
-
-        
-      );
+      final response = await _httpInterceptor.get('/users/me');
 
       print('Response status: ${response.statusCode}');
       print('Response body: ${response.body}');
@@ -37,7 +28,6 @@ class DataLoad {
 
         return user;
       } else if (response.statusCode == 401) {
-
         CustomToast.showErrorMsg('Unauthorized: Token Invalid');
 
         Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
@@ -51,9 +41,4 @@ class DataLoad {
       throw e; // Rethrow the exception to propagate it further
     }
   }
-
-
-
-
-
 }

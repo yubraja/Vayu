@@ -125,7 +125,6 @@ class _DataShowingState extends State<DataShowing> {
   late Future<User?> _futureUser;
 
   List<FavoriteLocations> favoriteLocations = [];
-  
 
   @override
   void initState() {
@@ -137,8 +136,6 @@ class _DataShowingState extends State<DataShowing> {
       favoriteLocations = value;
     });
   }
-
-   
 
   Future<void> fetchSensorData(double latitude, double longitude) async {
     try {
@@ -172,13 +169,12 @@ class _DataShowingState extends State<DataShowing> {
           lastUpdate = 'Unknown';
         }
       });
-
-
     } catch (e) {
       print('Error fetching sensor data: $e');
       // Handle error as needed
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -240,7 +236,6 @@ class _DataShowingState extends State<DataShowing> {
                         ),
                         const SizedBox(height: 25),
                         Container(
-                            height: 390,
                             width: MediaQuery.of(context).size.width / 1.1,
                             decoration: BoxDecoration(
                               color: Colors.white,

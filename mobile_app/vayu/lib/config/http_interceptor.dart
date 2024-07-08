@@ -28,8 +28,7 @@ class HttpInterceptor {
         },
       );
 
-      if (response.statusCode == 401) {
-        CustomToast.showErrorMsg('Unauthorized: Token Invalid');
+      if (response.statusCode.toString().startsWith('4')) {
           navigatorKey.currentState?.pushAndRemoveUntil(
           MaterialPageRoute(builder: (context) => LoginScreen()),
           (route) => false,
