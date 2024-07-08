@@ -121,7 +121,14 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
                     ProfileMenuWidget(
                       title: 'Logout',
                       icon: Icons.logout,
-                      onPress: () {},
+                      onPress: () async {
+                        await TokenStorage.clearTokens();
+                        await TokenStorage.clearUser();
+                        await TokenStorage.clearSavedDeviceId();
+
+                        Navigator.pushNamedAndRemoveUntil(
+                            context, '/welcome', (route) => false);
+                      },
                       textColor: Colors.red,
                     ),
                   ],
