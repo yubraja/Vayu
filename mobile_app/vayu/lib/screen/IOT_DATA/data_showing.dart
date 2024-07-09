@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart';
 import 'package:vayu/config/constant.dart';
+import 'package:vayu/constants.dart';
 import 'package:vayu/models/favorite_locations.dart';
 import 'package:vayu/models/user.dart';
 import 'package:vayu/screen/IOT_DATA/components/favorite_container.dart';
@@ -253,19 +254,29 @@ class _DataShowingState extends State<DataShowing> {
                         const SizedBox(
                           height: 20,
                         ),
-                        RichText(
-                            text: TextSpan(
-                                text: "click to know?  ",
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 18),
-                                children: [
-                              TextSpan(
-                                  text: 'Color Theory',
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.pushNamed(ctx, '/colors_theory');
+                          },
+                          child: RichText(
+                              text: TextSpan(
+                                  text: "click here to know  ",
                                   style: TextStyle(
-                                      color: Colors.red,
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w400))
-                            ])),
+                                      color: Colors.grey,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold),
+                                  children: [
+                                TextSpan(
+                                    text: 'Color Theory',
+                                    style: TextStyle(
+                                        color: kPrimaryColor,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w500))
+                              ])),
+                        ),
+                        const SizedBox(
+                          height: 20,
+                        ),
                       ],
                     ),
                     Positioned(
