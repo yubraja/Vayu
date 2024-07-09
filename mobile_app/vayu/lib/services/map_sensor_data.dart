@@ -16,7 +16,7 @@ class MapSensorData {
         _calculateBoundingBox(latitude, longitude, radiusInMeters);
 
     final url = Uri.parse(
-      '$apiUrl?page=1&limit=3&sortBy=createdAt&sortOrder=desc&filters=position.lati=gt_${boundingBox['minLat']}&filters=position.lati=lt_${boundingBox['maxLat']}&attributes=value,kei&filters=position.lngi=gt_${boundingBox['minLng']}&filters=position.lngi=lt_${boundingBox['maxLng']}&filters=kei=eq_0',
+      '$apiUrl?page=1&limit=3&sortBy=timestamp&sortOrder=desc&filters=position.lati=gt_${boundingBox['minLat']}&filters=position.lati=lt_${boundingBox['maxLat']}&attributes=value,kei&filters=position.lngi=gt_${boundingBox['minLng']}&filters=position.lngi=lt_${boundingBox['maxLng']}&filters=kei=eq_0',
     );
 
     print('API URL: $url');

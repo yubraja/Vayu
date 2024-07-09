@@ -14,10 +14,10 @@ class DeviceIot {
       pmValue = await _fetchSingleValue(deviceId, '0');
 
       // Fetch Temperature value (kei = "1")
-      temperature = await _fetchSingleValue(deviceId, '1');
+      humidity = await _fetchSingleValue(deviceId, '1');
 
       // Fetch Humidity value (kei = "2")
-      humidity = await _fetchSingleValue(deviceId, '2');
+      temperature = await _fetchSingleValue(deviceId, '2');
 
       return {
         'pmvalue': pmValue,
@@ -35,11 +35,13 @@ class DeviceIot {
   }
 
   Future<double> _fetchSingleValue(String deviceId, String kei) async {
+    print(deviceId);
     final url = Uri.parse(
-      '$apiUrl?page=1&limit=1&sortBy=createdAt&sortOrder=desc&filters=device._id=eq_$deviceId&filters=kei=eq_$kei&attributes=value,kei',
+      '$apiUrl?page=1&limit=1&sortBy=timestamp&sortOrder=desc&filters=device.serialNo=eq_$deviceId&filters=kei=eq_$kei&attributes=value,kei',
 
-      // '$apiUrl?page=1&limit=1&sortBy=createdAt&sortOrder=desc&filters=device._id=eq_6684401c1aef92c4979ee0f9&filters=kei=eq_$kei&attributes=value,kei',
+      // '$apiUrl?page=1&limit=1&sortBy=timestamp&sortOrder=desc&filters=device._id=eq_6684401c1aef92c4979ee0f9&filters=kei=eq_$kei&attributes=value,kei',
     );
+    print(url);
 
     final response = await http.get(url);
     print(response);

@@ -1,21 +1,29 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 import 'package:http/http.dart' as http;
-import 'package:vayu/services/data_save.dart';
 
 class SensorDataFetcher {
   final String apiUrl = 'http://159.65.157.137/sensorDatas/list/filter';
   static const double earthRadius = 6371.0; // Earth's radius in kilometers
 
-  Future<Map<String, dynamic>> fetchDataValuesWithinRadius(double latitude,
-      double longitude, double radiusInMeters, ) async {
+  Future<Map<String, dynamic>> fetchDataValuesWithinRadius(
+      double latitude, double longitude, double radiusInMeters) async {
     Map<String, dynamic> boundingBox =
         _calculateBoundingBox(latitude, longitude, radiusInMeters);
 
+    // Fetch data for each kei value
+    List<dynamic> pmData = await _fetchDataForKei(boundingBox, "0");
+    List<dynamic> humidityData = await _fetchDataForKei(boundingBox, "1");
+        List<dynamic> temperatureData = await _fetchDataForKei(boundingBox, "2");
 
+
+    return _extractAndCalculateAverages(pmData, temperatureData, humidityData);
+  }
+
+  Future<List<dynamic>> _fetchDataForKei(
+      Map<String, dynamic> boundingBox, String kei) async {
     final url = Uri.parse(
-      '$apiUrl?page=1&limit=10&sortBy=createdAt&sortOrder=desc&filters=position.lati=gt_${boundingBox['minLat']}&filters=position.lati=lt_${boundingBox['maxLat']}&attributes=value,kei,timestamp&filters=position.lngi=gt_${boundingBox['minLng']}&filters=position.lngi=lt_${boundingBox['maxLng']}',
+      '$apiUrl?page=1&limit=3&sortBy=timestamp&sortOrder=desc&filters=kei=eq_$kei&filters=position.lati=gt_${boundingBox['minLat']}&filters=position.lati=lt_${boundingBox['maxLat']}&filters=position.lngi=gt_${boundingBox['minLng']}&filters=position.lngi=lt_${boundingBox['maxLng']}',
     );
 
     print('API URL: $url');
@@ -25,20 +33,15 @@ class SensorDataFetcher {
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body)['data'];
-        print('API Response Data: $data');
+        print('API Response Data for kei=$kei: $data');
 
-        return extractAndCalculateAverages(data);
+        return data;
       } else {
         throw Exception('Failed to fetch data: ${response.statusCode}');
       }
     } catch (e) {
-      print('Error fetching data: $e');
-      return {
-        'pmvalue': 0.0,
-        'temperature': 0.0,
-        'humidity': 0.0,
-        'timestamp': DateTime.now().toIso8601String(), // Default current time
-      };
+      print('Error fetching data for kei=$kei: $e');
+      return [];
     }
   }
 
@@ -69,90 +72,55 @@ class SensorDataFetcher {
     };
   }
 
-  Map<String, dynamic> extractAndCalculateAverages(List<dynamic> data) {
-    if (data.isEmpty) {
-      print('No data available within the bounding box.');
-      return {
-        'pmvalue': 0.0,
-        'temperature': 0.0,
-        'humidity': 0.0,
-      };
-    }
-
-    String? timeStamp = null;
+  Map<String, dynamic> _extractAndCalculateAverages(List<dynamic> pmData,
+      List<dynamic> temperatureData, List<dynamic> humidityData) {
     double pmSum = 0.0;
     double temperatureSum = 0.0;
     double humiditySum = 0.0;
-    int pmCount = 0;
-    int temperatureCount = 0;
-    int humidityCount = 0;
+    int pmCount = pmData.length;
+    int temperatureCount = temperatureData.length;
+    int humidityCount = humidityData.length;
+    String? timeStamp;
 
-    data.forEach((item) {
-      print('Raw Data Item: $item');
-
+    // Calculate sum for PM data
+    for (var item in pmData) {
+      double value = (item['value'] ?? 0).toDouble();
+      pmSum += value;
       if (timeStamp == null) {
         timeStamp = item['timestamp'];
       }
+    }
 
-      double lati = item['position']['lati'] ?? 0.0;
-      double lngi = item['position']['lngi'] ?? 0.0;
-      double value =
-          (item['value'] ?? 0).toDouble(); // Ensure value is a double
-
-      print('Data Point: Lat=$lati, Lng=$lngi, Value=$value');
-
-      if (item.containsKey('kei') && item.containsKey('value')) {
-        var kei = item['kei'];
-        print('Kei: $kei, Value: $value');
-
-        switch (kei) {
-          case "0":
-            pmSum += value;
-            pmCount++;
-            print('Updated PM Sum: $pmSum, PM Count: $pmCount');
-            break;
-          case "1":
-            temperatureSum += value;
-            temperatureCount++;
-            print(
-                'Updated Temperature Sum: $temperatureSum, Temperature Count: $temperatureCount');
-            break;
-          case "2":
-            humiditySum += value;
-            humidityCount++;
-            print(
-                'Updated Humidity Sum: $humiditySum, Humidity Count: $humidityCount');
-            break;
-          default:
-            // Handle other kei values here if needed
-            print('Ignoring unrecognized kei: $kei');
-            break;
-        }
-      } else {
-        print('Kei or value not found in item');
+    // Calculate sum for Temperature data
+    for (var item in temperatureData) {
+      double value = (item['value'] ?? 0).toDouble();
+      temperatureSum += value;
+      if (timeStamp == null) {
+        timeStamp = item['timestamp'];
       }
-    });
+    }
 
-    print('Final PM Sum: $pmSum, Final PM Count: $pmCount');
-    print(
-        'Final Temperature Sum: $temperatureSum, Final Temperature Count: $temperatureCount');
-    print(
-        'Final Humidity Sum: $humiditySum, Final Humidity Count: $humidityCount');
+    // Calculate sum for Humidity data
+    for (var item in humidityData) {
+      double value = (item['value'] ?? 0).toDouble();
+      humiditySum += value;
+      if (timeStamp == null) {
+        timeStamp = item['timestamp'];
+      }
+    }
 
+    // Calculate averages
     double pmAverage = pmCount > 0 ? pmSum / pmCount : 0.0;
     double temperatureAverage =
         temperatureCount > 0 ? temperatureSum / temperatureCount : 0.0;
     double humidityAverage =
         humidityCount > 0 ? humiditySum / humidityCount : 0.0;
 
-    print(pmAverage);
-    print('final updated');
-
     return {
       'pmvalue': double.parse(pmAverage.toStringAsFixed(2)),
       'temperature': double.parse(temperatureAverage.toStringAsFixed(2)),
       'humidity': double.parse(humidityAverage.toStringAsFixed(2)),
-      'timestamp': timeStamp, // Default current time
+      'timestamp': timeStamp ?? DateTime.now().toIso8601String(),
     };
   }
 }
