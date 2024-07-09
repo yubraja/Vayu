@@ -60,12 +60,12 @@ class _PInputFormState extends State<PInputForm> {
     });
 
     if (success && widget.text == 'login') {
-      Navigator.pushNamed(context, '/home');
+      Navigator.pushReplacementNamed(context, '/home');
       CustomToast.showSuccessMsg('Pin Verified');
     }
 
     if (success) {
-      Navigator.pushNamed(context, '/login');
+      Navigator.pushReplacementNamed(context, '/login');
       CustomToast.showSuccessMsg('Pin verified');
     } else {
       CustomToast.showErrorMsg('Verification failed');
