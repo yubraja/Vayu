@@ -3,6 +3,7 @@ import 'package:vayu/constants.dart';
 import 'package:vayu/models/favorite_locations.dart';
 import 'package:vayu/screen/IOT_DATA/components/functions.dart';
 import 'package:vayu/services/sensors_data.dart';
+import 'package:vayu/utils/functions.dart';
 
 class FavoriteContainer extends StatefulWidget {
   const FavoriteContainer({super.key, required this.favoriteLocations});
@@ -29,7 +30,7 @@ class _FavoriteContainerState extends State<FavoriteContainer> {
     for (var location in widget.favoriteLocations) {
       try {
         Map<String, dynamic> sensorData = await SensorDataFetcher()
-            .fetchDataValuesWithinRadius(location.lat, location.lng, 10);
+            .fetchDataValuesWithinRadius(location.lat, location.lng, 100);
         if (sensorData.isNotEmpty) {
           data.add(sensorData);
         } else {
@@ -67,9 +68,9 @@ class _FavoriteContainerState extends State<FavoriteContainer> {
                   style: Theme.of(context).primaryTextTheme.titleSmall),
               Container(
                 decoration: BoxDecoration(
-                  color: const Color.fromARGB(255, 223, 239, 223),
+                  color: kPrimaryColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: greenColor),
+                  border: Border.all(color: kPrimaryColor),
                 ),
                 child: GestureDetector(
                   onTap: () => Navigator.pushNamed(context, '/favorites_more'),
@@ -78,10 +79,10 @@ class _FavoriteContainerState extends State<FavoriteContainer> {
                     children: [
                       Text(
                         '  See All ',
-                        style: TextStyle(color: greenColor, fontSize: 15),
+                        style: TextStyle(color: kPrimaryColor, fontSize: 15),
                       ),
                       Icon(Icons.arrow_right_alt_outlined,
-                          color: greenColor, size: 22),
+                          color: kPrimaryColor, size: 22),
                     ],
                   ),
                 ),
@@ -90,8 +91,7 @@ class _FavoriteContainerState extends State<FavoriteContainer> {
           ),
           _isLoading
               ? SizedBox(
-                  height: 200,
-                  child: Center(child: CircularProgressIndicator()))
+                  height: 350, child: Center(child: buildShimmerLoader()))
               : _sensorDataList.isEmpty ||
                       _sensorDataList.any((data) => data.containsKey('yubs'))
                   ? SizedBox(

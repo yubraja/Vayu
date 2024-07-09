@@ -46,9 +46,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
-flutter_native_splash:
-  image: "assets/images/vayu_bg.png"
-  color: "FFFFFF"
+
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true

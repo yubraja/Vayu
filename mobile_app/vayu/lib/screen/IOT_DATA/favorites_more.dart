@@ -6,6 +6,7 @@ import 'package:vayu/screen/IOT_DATA/components/functions.dart';
 import 'package:vayu/services/sensors_data.dart';
 import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
+import 'package:vayu/utils/functions.dart';
 
 class FavoritesMore extends StatefulWidget {
   const FavoritesMore({Key? key}) : super(key: key);
@@ -31,7 +32,7 @@ class _FavoritesMoreState extends State<FavoritesMore> {
     List<Map<String, dynamic>> favoriteLocationsWithSensorData = [];
     for (var loc in favoriteLocations) {
       Map<String, dynamic> sensorData = await SensorDataFetcher()
-          .fetchDataValuesWithinRadius(loc.lat, loc.lng, 10);
+          .fetchDataValuesWithinRadius(loc.lat, loc.lng, 100);
       favoriteLocationsWithSensorData.add({
         'location': loc,
         'sensorData': sensorData,
@@ -116,7 +117,7 @@ class _FavoritesMoreState extends State<FavoritesMore> {
               future: _favoriteLocationsFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return Center(child: CircularProgressIndicator());
+                  return buildShimmerLoader();
                 } else if (snapshot.hasError) {
                   return Center(child: Text('Error'));
                 } else if (!snapshot.hasData || snapshot.data!.isEmpty) {

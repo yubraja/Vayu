@@ -15,6 +15,7 @@ import 'package:vayu/screen/BLE/screens/data_display_screen.dart';
 import 'package:vayu/screen/IOT_DATA/data_showing.dart';
 import 'package:vayu/screen/IOT_DATA/favorites_more.dart';
 import 'package:vayu/screen/change_password_screen.dart';
+import 'package:vayu/screen/colors_theory.dart';
 import 'package:vayu/screen/edit_profile_screen.dart';
 import 'package:vayu/screen/home_screen.dart';
 import 'package:vayu/screen/map_screen.dart';
@@ -54,12 +55,7 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-
-
-
-Future<void> savingToDatabase() async{
-
-  
+Future<void> savingToDatabase() async {
   await DataProvider.initializeDatabase();
   final List<ConnectivityResult> connectivityResult =
       await (Connectivity().checkConnectivity());
@@ -75,7 +71,6 @@ Future<void> savingToDatabase() async{
 
     print('EMpty');
   }
-
 }
 
 class _MyAppState extends State<MyApp> {
@@ -85,10 +80,6 @@ class _MyAppState extends State<MyApp> {
     // TODO: implement initState
     NotificationServices.askForNotificationPermission();
     NotificationServices.init();
-
-
-
-    
 
     super.initState();
   }
@@ -185,8 +176,8 @@ class _MyAppState extends State<MyApp> {
         '/favorites_more': (context) => const FavoritesMore(),
         '/data_display': (context) =>
             DataDisplayScreen(device: BluetoothDevice.fromId("123")),
-
-        '/splash_screen':( context)=> SplashScreen(),
+        '/splash_screen': (context) => SplashScreen(),
+        '/colors_theory': (context) => ColorsTheory()
       },
     );
   }

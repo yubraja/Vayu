@@ -62,18 +62,20 @@ Map<String, Color> QualityDefine(double value) {
 }
 
 Color getColorForPollutionIndex(double index) {
-  if (index < 50) {
+  if (index <= 0) {
+    return const Color.fromARGB(60, 255, 255, 255);
+  } else if (index < 12) {
     return Colors.green; // Good
-  } else if (index < 100) {
+  } else if (index < 35.4) {
     return Colors.yellow; // Moderate
-  } else if (index < 150) {
+  } else if (index < 55.4) {
     return Colors.orange; // Unhealthy for Sensitive Groups
-  } else if (index < 200) {
+  } else if (index < 150.4) {
     return Colors.red; // Unhealthy
-  } else if (index < 300) {
+  } else if (index < 250.4) {
     return Colors.purple; // Very Unhealthy
   } else {
-    return Colors.deepPurple; // Hazardous
+    return Color.fromARGB(255, 128, 0, 0); // Hazardous
   }
 }
 
@@ -93,9 +95,6 @@ String getQualitySuggestion(double value) {
   }
   return "Avoid outdoor activities and stay indoors.";
 }
-
-
-
 
 List<CircleMarker> buildPollutionCircles(List<PollutionData?> pollutionData) {
   List<CircleMarker> circles = [];

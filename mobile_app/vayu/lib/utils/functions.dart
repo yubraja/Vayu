@@ -1,5 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:vayu/models/pollution_data.dart';
 import 'package:vayu/services/map_sensor_data.dart';
 import 'package:vayu/services/notification_service.dart';
@@ -119,4 +121,33 @@ void fetchPollutionData(Position position) async {
   } catch (e) {
     print('Error fetching pollution data: $e');
   }
+}
+
+
+
+
+Widget buildShimmerLoader() {
+  return GridView.builder(
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,
+      crossAxisSpacing: 10,
+      mainAxisSpacing: 10,
+    ),
+    itemCount: 4, // Assuming 4 skeleton loaders
+    itemBuilder: (context, index) {
+      return Shimmer.fromColors(
+        baseColor: Colors.grey[300]!,
+        highlightColor: Colors.grey[100]!,
+        child: Container(
+          margin: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+      );
+    },
+  );
 }
