@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:vayu/config/sqflite_config.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/routes.dart';
+import 'package:vayu/models/user.dart';
 import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
 import 'package:http/http.dart' as http;
@@ -14,6 +15,9 @@ class DataSaveApi {
   static final DataSaveApi _instance = DataSaveApi._internal();
   String? _token;
 
+  User? user;
+  
+
   DataSaveApi._internal();
 
   factory DataSaveApi() {
@@ -23,6 +27,7 @@ class DataSaveApi {
   Future<void> _ensureToken() async {
     if (_token == null) {
       _token = await TokenStorage.getAccessToken();
+      user = await TokenStorage.getUser();
       print('Fetched Token: $_token');
       if (_token == null) {
         throw Exception('Failed to fetch token');
@@ -95,20 +100,20 @@ class DataSaveApi {
           {
             "kei": "0",
             "timestamp": DateTime.now().toIso8601String(),
-            "userId": 1,
+            "userId": user?.id??0,
             "value": pm ?? '0',
           },
           {
             "kei": "1",
             "timestamp": DateTime.now().toIso8601String(),
-            "userId": 1,
-            "value": temp ?? '0',
+            "userId": user?.id??0,
+            "value": hum ?? '0',
           },
           {
             "kei": "2",
             "timestamp": DateTime.now().toIso8601String(),
-            "userId": 1,
-            "value": hum ?? '0',
+            "userId": user?.id??0,
+            "value": temp ?? '0',
           }
         ]
       };

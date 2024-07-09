@@ -152,8 +152,8 @@ Stack progressCircle(double progressValue) {
           Text(
             '$progressValue',
             style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const Text('PM2.5', style: TextStyle(fontSize: 9)),
