@@ -60,7 +60,7 @@ class SelectScreen extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
-                      Navigator.popAndPushNamed(context, '/data_display',
+                      Navigator.pushNamed(context, '/data_display',
                           arguments: {'mode': 'stationary'});
                     },
                     child: const Text('Stationary Mode'),

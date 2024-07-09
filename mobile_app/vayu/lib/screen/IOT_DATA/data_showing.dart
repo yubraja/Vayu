@@ -252,7 +252,20 @@ class _DataShowingState extends State<DataShowing> {
                                 favoriteLocations: favoriteLocations)),
                         const SizedBox(
                           height: 20,
-                        )
+                        ),
+                        RichText(
+                            text: TextSpan(
+                                text: "click to know?  ",
+                                style: TextStyle(
+                                    color: Colors.black, fontSize: 18),
+                                children: [
+                              TextSpan(
+                                  text: 'Color Theory',
+                                  style: TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w400))
+                            ])),
                       ],
                     ),
                     Positioned(
