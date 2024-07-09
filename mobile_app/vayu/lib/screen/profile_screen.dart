@@ -114,9 +114,11 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
                       },
                     ),
                     ProfileMenuWidget(
-                      title: 'Settings',
+                      title: 'Colors Theory',
                       icon: Icons.settings,
-                      onPress: () {},
+                      onPress: () {
+                        Navigator.pushNamed(context, '/colors_theory');
+                      },
                     ),
                     ProfileMenuWidget(
                       title: 'Logout',

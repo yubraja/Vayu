@@ -30,7 +30,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final args =
-          ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
+          ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
       if (args != null && args.containsKey('mode')) {
         setState(() {
           mode = args['mode'];
@@ -47,62 +47,58 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
   }
 
   void getUser() async {
-    print(TokenStorage.getUser());
-
     User? user = await TokenStorage.getUser();
-
-    if (user?.deviceId == null) {
-      if (mounted) {
-        CustomToast.showErrorMsg('Unable to get Device Data');
-        Navigator.pop(context);
-      }
+    if (user?.deviceId == null && mounted) {
+      CustomToast.showErrorMsg('Unable to get Device Data');
+      Navigator.pop(context);
     }
-
-    _fetchIotData(user?.deviceId); // Fetch API data for stationary mode
+    if (user != null && user.deviceId != null) {
+      _fetchIotData(user.deviceId!); // Fetch API data for stationary mode
+    }
   }
 
-  Future<void> _fetchIotData(String? deviceId) async {
-    Map<String, dynamic> data = {};
-    try {
-      Timer.periodic(const Duration(minutes: 1), (timer) async {
-        print('data is fetching');
-
-        data = await DeviceIot().fetchDataIot(deviceId!);
-
-        print(data);
-        print('data changessss');
+  Future<void> _fetchIotData(String deviceId) async {
+    Timer.periodic(const Duration(minutes: 1), (timer) async {
+      try {
+        if (!mounted) return; // Check if the widget is still active
+        Map<String, dynamic> data = await DeviceIot().fetchDataIot(deviceId);
+        if (!mounted) return; // Check again before setting state
         setState(() {
           _iotData = data;
         });
-      });
-    } catch (e) {
-      CustomToast.showErrorMsg("Error fetching IoT data: $e");
-    }
+      } catch (e) {
+        if (mounted) {
+          // CustomToast.showErrorMsg("Error fetching IoT data: $e");
+        }
+      }
+    });
   }
 
   void _startListeningToCharacteristics() {
     final bluetoothManager =
         Provider.of<BluetoothManager>(context, listen: false);
-
     bluetoothManager.connectToDevice(widget.device).then((_) {
       bluetoothManager.addListener(_updateData);
     }).catchError((e) {
-      CustomToast.showErrorMsg("Service discovery failed: $e");
+      if (mounted) {
+        CustomToast.showErrorMsg("Service discovery failed: $e");
+      }
     });
   }
 
   void _updateData() {
     final bluetoothManager =
         Provider.of<BluetoothManager>(context, listen: false);
-    setState(() {
-      _data = bluetoothManager.data;
-    });
+    if (mounted) {
+      setState(() {
+        _data = bluetoothManager.data;
+      });
+    }
   }
 
   Future<void> _disconnectFromDevice() async {
     final bluetoothManager =
         Provider.of<BluetoothManager>(context, listen: false);
-
     try {
       await bluetoothManager.disconnect();
       final prefs = await SharedPreferences.getInstance();
@@ -112,9 +108,13 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
         Navigator.pushReplacementNamed(context, '/home');
       }
 
-      CustomToast.showSuccessMsg('Disconnected from device');
+      if (mounted) {
+        CustomToast.showSuccessMsg('Disconnected from device');
+      }
     } catch (e) {
-      CustomToast.showErrorMsg('Failed to disconnect: $e');
+      if (mounted) {
+        CustomToast.showErrorMsg('Failed to disconnect: $e');
+      }
     }
   }
 
@@ -152,7 +152,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
                   onPressed: _disconnectFromDevice,
                   icon: const Icon(Icons.bluetooth_disabled),
                 )
-              : SizedBox()
+              : const SizedBox()
         ],
       ),
       body: Padding(
@@ -168,37 +168,37 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
                   _buildDataContainer(
                     'PM2.5',
                     mode == 'stationary'
-                        ? _iotData['pmvalue'] ?? 0
+                        ? _iotData['pmvalue'] ?? "--"
                         : _data.isNotEmpty
                             ? _data[0]
-                            : 0,
+                            : "--",
                     Icons.air,
                   ),
                   _buildDataContainer(
                     'Temperature',
                     mode == 'stationary'
-                        ? _iotData['temperature'] ?? 0
+                        ? _iotData['temperature'] ?? "--"
                         : _data.length > 1
                             ? _data[1]
-                            : 0,
+                            : "--",
                     Icons.thermostat,
                   ),
                   _buildDataContainer(
                     'Humidity',
                     mode == 'stationary'
-                        ? _iotData['humidity'] ?? 0
+                        ? _iotData['humidity'] ?? "--"
                         : _data.length > 2
                             ? _data[2]
-                            : 0,
+                            : "--",
                     Icons.water_drop,
                   ),
                   _buildDataContainer(
                     'Value 4',
                     mode == 'stationary'
-                        ? 0 // Assuming Value 4 is not available in stationary mode
+                        ? "--" // Assuming Value 4 is not available in stationary mode
                         : _data.length > 3
                             ? _data[3]
-                            : 0,
+                            : "--",
                     Icons.waves,
                   ),
                 ],
@@ -216,13 +216,13 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
                         ),
                       ),
                       onPressed: _disconnectFromDevice,
-                      child: Text(
+                      child: const Text(
                         'Disconnect from Device',
                         style: TextStyle(color: Colors.white),
                       ),
                     ),
                   )
-                : SizedBox()
+                : const SizedBox()
           ],
         ),
       ),
