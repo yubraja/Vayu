@@ -50,7 +50,10 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
     User? user = await TokenStorage.getUser();
     if (user?.deviceId == null && mounted) {
       CustomToast.showErrorMsg('Unable to get Device Data');
-      Navigator.pop(context);
+      if (mounted) {
+        Navigator.pop(context);
+      }
+      return;
     }
     if (user != null && user.deviceId != null) {
       _fetchIotData(user.deviceId!); // Fetch API data for stationary mode
@@ -113,7 +116,7 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
       }
     } catch (e) {
       if (mounted) {
-        CustomToast.showErrorMsg('Failed to disconnect: $e');
+        CustomToast.showErrorMsg('Failed to disconnect');
       }
     }
   }
@@ -133,8 +136,10 @@ class _DataDisplayScreenState extends State<DataDisplayScreen> {
       appBar: AppBar(
         leading: IconButton(
           onPressed: () {
-            Navigator.pushNamedAndRemoveUntil(
-                context, '/home', (route) => false);
+            if (mounted) {
+              Navigator.pushNamedAndRemoveUntil(
+                  context, '/home', (route) => false);
+            }
           },
           icon: const Icon(Icons.arrow_back, color: kPrimaryColor),
         ),

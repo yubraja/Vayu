@@ -267,7 +267,7 @@ class _DataShowingState extends State<DataShowing> {
                                       fontWeight: FontWeight.bold),
                                   children: [
                                 TextSpan(
-                                    text: 'Color Theory',
+                                    text: 'Colors Theory',
                                     style: TextStyle(
                                         color: kPrimaryColor,
                                         fontSize: 18,

@@ -92,7 +92,8 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     );
 
     if (val) {
-      Navigator.pushNamed(context, '/ble_screen',arguments: {'initial':_initialLocation,'final':_finalLocation});
+      Navigator.pushNamed(context, '/ble_screen',
+          arguments: {'initial': _initialLocation, 'final': _finalLocation});
       CustomToast.showSuccessMsg('Successfully added');
     } else {
       CustomToast.showErrorMsg('Error while adding the route');
@@ -295,7 +296,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
             _buildLocationInputField(
                 _finalLocationController, 'Final Location', false),
             const SizedBox(height: 10),
-            _buildLocationSuggestions(),
+            // _buildLocationSuggestions(),
             TextFormField(
               controller: _descriptionController,
               decoration: const InputDecoration(
@@ -341,19 +342,19 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     );
   }
 
-  Widget _buildLocationSuggestions() {
-    return _locationSuggestions.isEmpty
-        ? Container()
-        : ListView.builder(
-            shrinkWrap: true,
-            itemCount: _locationSuggestions.length,
-            itemBuilder: (context, index) {
-              Location location = _locationSuggestions[index];
-              return ListTile(
-                title: Text('${location.latitude}, ${location.longitude}'),
-                onTap: () => _selectLocation(location),
-              );
-            },
-          );
-  }
+  // Widget _buildLocationSuggestions() {
+  //   return _locationSuggestions.isEmpty
+  //       ? Container()
+  //       : ListView.builder(
+  //           shrinkWrap: true,
+  //           itemCount: _locationSuggestions.length,
+  //           itemBuilder: (context, index) {
+  //             Location location = _locationSuggestions[index];
+  //             return ListTile(
+  //               title: Text('${location.latitude}, ${location.longitude}'),
+  //               onTap: () => _selectLocation(location),
+  //             );
+  //           },
+  //         );
+  // }
 }

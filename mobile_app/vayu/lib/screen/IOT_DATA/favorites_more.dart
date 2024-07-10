@@ -117,7 +117,9 @@ class _FavoritesMoreState extends State<FavoritesMore> {
               future: _favoriteLocationsFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return buildShimmerLoader();
+                  return Align(
+                      alignment: Alignment.topCenter,
+                      child: buildShimmerLoader());
                 } else if (snapshot.hasError) {
                   return Center(child: Text('Error'));
                 } else if (!snapshot.hasData || snapshot.data!.isEmpty) {

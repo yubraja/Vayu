@@ -29,7 +29,7 @@ class SelectScreen extends StatelessWidget {
                     ),
                     onPressed: () {
                       if (Navigator.canPop(context)) {
-                        Navigator.popAndPushNamed(context, '/route_screen');
+                        Navigator.pushNamed(context, '/route_screen');
                       } else {
                         Navigator.pushNamed(context, '/route_screen');
                       }

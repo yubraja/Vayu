@@ -135,9 +135,9 @@ class BluetoothManager extends ChangeNotifier {
           'Saving data to API: pm=$pm, temp=$temp, hum=$hum, lat=${position.latitude}, lng=${position.longitude}, altitude=${position.altitude}');
 
       bool success = await DataSaveApi().saveDataToAPI(
-        lat: position.latitude ?? 0,
-        lng: position.longitude ?? 0,
-        altitude: position.altitude ?? 0,
+        lat: position.latitude ,
+        lng: position.longitude ,
+        altitude: position.altitude ,
         pm: pm ?? '',
         temp: temp ?? '',
         hum: hum ?? '',
