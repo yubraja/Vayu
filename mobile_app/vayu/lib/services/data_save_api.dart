@@ -28,7 +28,6 @@ class DataSaveApi {
     if (_token == null) {
       _token = await TokenStorage.getAccessToken();
       user = await TokenStorage.getUser();
-      print('Fetched Token: $_token');
       if (_token == null) {
         throw Exception('Failed to fetch token');
       }
@@ -44,7 +43,7 @@ class DataSaveApi {
       }
 
       final response = await http.post(
-        Uri.parse(_baseUrl + '/routes'),
+        Uri.parse('$_baseUrl/routes'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $_token',
@@ -71,8 +70,7 @@ class DataSaveApi {
         throw Exception('Failed to create route on server');
       }
     } catch (e) {
-      print('Error creating route: $e');
-      throw e;
+      rethrow;
     }
   }
 
@@ -142,12 +140,11 @@ class DataSaveApi {
             'Failed to save data on server: ${response.statusCode}');
       }
     } on SocketException catch (e) {
-      print('Network error: $e');
+      
       // Save data locally if network request fails
       await DataSave().saveData(lat, lng, altitude, pm, temp, hum);
       return false;
     } on Exception catch (e) {
-      print('Error saving data: $e');
       // Handle other exceptions
       return false;
     }
@@ -174,17 +171,14 @@ class DataSaveApi {
           hum: data.humidity,
         );
         if (success) {
-          print('finished upoading');
           // If data sync succeeds, delete it from local storage
           await DataProvider.deleteData(data);
         } else {
           // If sync fails due to network error or other issues, log and continue
-          print('Failed to sync data for ${data.time}: ${data.toString()}');
         }
       }
     } catch (e) {
       // Handle any exceptions thrown during synchronization
-      print('Error syncing data: $e');
     }
   }
 }

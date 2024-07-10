@@ -1,10 +1,8 @@
-import 'dart:math';
 import 'package:vayu/config/sqflite_config.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vayu/models/pollution_data.dart';
 
 class DataSave {
-  Random random = Random();
 
   // Method to save sensor data locally
   Future<void> saveData(double? lat, double? lng, double? altitude, String? pm,
@@ -37,7 +35,7 @@ class DataSave {
 
   // Method to calculate distance between two LatLng points in meters
   double calculateDistance(LatLng point1, LatLng point2) {
-    final Distance distance = Distance();
+    const Distance distance = Distance();
     return distance.as(LengthUnit.Meter, point1, point2);
   }
 

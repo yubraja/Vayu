@@ -25,8 +25,8 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
   final TextEditingController _finalLocationController =
       TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  List<Location> _locationSuggestions = [];
-  bool _isLoading = false;
+  List<Location> locationSuggestions = [];
+  bool isLoading = false;
 
   @override
   void initState() {
@@ -43,7 +43,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     try {
       List<Location> locations = await locationFromAddress(query.trim());
       setState(() {
-        _locationSuggestions = locations;
+        locationSuggestions = locations;
         _isSettingInitial = isInitial;
       });
     } catch (e) {
@@ -64,7 +64,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
         }
       });
     } catch (e) {
-      print('Error getting address: $e');
+      rethrow;
     }
   }
 
@@ -76,7 +76,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     }
 
     setState(() {
-      _isLoading = true;
+      isLoading = true;
     });
 
     final val = await DataSaveApi().createRoute(
@@ -100,23 +100,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     }
 
     setState(() {
-      _isLoading = false;
-    });
-  }
-
-  void _selectLocation(Location location) {
-    setState(() {
-      if (_isSettingInitial) {
-        _initialLocation = LatLng(location.latitude, location.longitude);
-        _initialLocationController.text =
-            "${location.latitude}, ${location.longitude}";
-      } else {
-        _finalLocation = LatLng(location.latitude, location.longitude);
-        _finalLocationController.text =
-            "${location.latitude}, ${location.longitude}";
-      }
-      _mapController.move(LatLng(location.latitude, location.longitude), 15.0);
-      _locationSuggestions = [];
+      isLoading = false;
     });
   }
 

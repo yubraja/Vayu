@@ -5,11 +5,10 @@ import 'package:vayu/services/authService.dart';
 import 'package:vayu/utils/parameterVal.dart';
 import 'package:vayu/utils/customToast.dart';
 
-import '../../../../utils/customToast.dart';
 import '../../../components/already_have_an_account_acheck.dart';
 
 class ForgetForm extends StatefulWidget {
-  ForgetForm({Key? key}) : super(key: key);
+  const ForgetForm({Key? key}) : super(key: key);
 
   @override
   State<ForgetForm> createState() => _ForgetFormState();
@@ -47,7 +46,7 @@ class _ForgetFormState extends State<ForgetForm> {
           ),
           const SizedBox(height: defaultPadding),
           _isLoading
-              ? CircularProgressIndicator()
+              ? const CircularProgressIndicator()
               : ElevatedButton(
                   onPressed: () async {
                     if (formKey.currentState!.validate()) {

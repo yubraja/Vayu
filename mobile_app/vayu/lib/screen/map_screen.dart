@@ -24,7 +24,7 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
-  LatLng _initialLocation = LatLng(27.7172, 85.3240);
+  LatLng _initialLocation = const LatLng(27.7172, 85.3240);
   MapController _mapController = MapController();
   bool _locationPermissionGranted = false;
   List<LatLng> _routeLocations = [];
@@ -53,7 +53,7 @@ class _MapScreenState extends State<MapScreen> {
     checkGps(context);
 
     getCurrentLocation();
-    NotificationServices.startPeriodicNotifications(Duration(minutes: 3));
+    NotificationServices.startPeriodicNotifications(const Duration(minutes: 3));
 
     _getCurrentLocation();
     _searchController = TextEditingController(); // Add this line
@@ -92,10 +92,6 @@ class _MapScreenState extends State<MapScreen> {
     radius = _circleRadiusCalculator.calculateRadius(
         _mapController.camera.zoom, size!.width, size!.height);
 
-    print(radius);
-    print("radius");
-    print(visibleBounds);
-    print('Visbibe Bounds');
 
     // Generate equally distributed points within the visible bounds
     distributedPoints =
@@ -105,8 +101,6 @@ class _MapScreenState extends State<MapScreen> {
       10, // Number of points you want
     );
 
-    print("distributedPoints listtttt");
-    print(distributedPoints);
 
     // Update the UI
 
@@ -119,8 +113,6 @@ class _MapScreenState extends State<MapScreen> {
 
   Future<void> _fetchPollutionDataForVisibleArea() async {
     List<PollutionData?> tempPollutionData = [];
-    print(radius);
-    print("radius");
     for (var location in distributedPoints) {
       PollutionData? val = await mapSensorData.fetchDataValuesWithinRadius(
           location.latitude, location.longitude, radius);
@@ -147,7 +139,6 @@ class _MapScreenState extends State<MapScreen> {
         });
       }
     } catch (e) {
-      print('Error searching location: $e');
       CustomToast.showErrorMsg('Error searching location. Please try again.');
     }
   }
@@ -194,7 +185,6 @@ class _MapScreenState extends State<MapScreen> {
 
       // _fetchRouteData();
     } catch (e) {
-      print("Error getting current location: $e");
       if (mounted) {
         CustomToast.showErrorMsg(
             'Error getting current location. Please try again.');
@@ -222,7 +212,6 @@ class _MapScreenState extends State<MapScreen> {
         return "Unknown Location";
       }
     } catch (e) {
-      print('Error getting place name: $e');
       return "Unknown Location";
     }
   }
@@ -264,7 +253,6 @@ class _MapScreenState extends State<MapScreen> {
           CustomToast.showSuccessMsg('Location added to favorites');
         }
       } catch (e) {
-        print('Error saving favorite location: $e');
 
         if (mounted) {
           CustomToast.showErrorMsg('Failed to add location to favorites');
@@ -285,13 +273,13 @@ class _MapScreenState extends State<MapScreen> {
             FloatingActionButton(
               onPressed: _getCurrentLocationButtonPressed,
               backgroundColor: Colors.white,
-              child: Icon(Icons.location_on, color: kPrimaryColor),
+              child: const Icon(Icons.location_on, color: kPrimaryColor),
             ),
             const SizedBox(height: 10),
             FloatingActionButton(
               onPressed: _addFavoriteLocation,
               backgroundColor: Colors.white,
-              child: Icon(Icons.favorite, color: Colors.red),
+              child: const Icon(Icons.favorite, color: Colors.red),
             ),
           ],
         ),
@@ -319,7 +307,7 @@ class _MapScreenState extends State<MapScreen> {
                       width: 80.0,
                       height: 80.0,
                       point: _initialLocation,
-                      child: Icon(
+                      child: const Icon(
                         Icons.location_on,
                         color: kPrimaryColor,
                         size: 50.0,
@@ -330,7 +318,7 @@ class _MapScreenState extends State<MapScreen> {
                         width: 80.0,
                         height: 80.0,
                         point: _pointLocation!,
-                        child: Icon(
+                        child: const Icon(
                           Icons.location_on,
                           color: Colors.blue,
                           size: 50,
@@ -341,7 +329,7 @@ class _MapScreenState extends State<MapScreen> {
                         width: 80.0,
                         height: 80.0,
                         point: _searchLocationVal!,
-                        child: Icon(
+                        child: const Icon(
                           Icons.location_on,
                           color: Colors.red,
                           size: 50,
@@ -356,7 +344,7 @@ class _MapScreenState extends State<MapScreen> {
                       height: 80.0,
                       point: favLoc,
                       child: IconButton(
-                        icon: Icon(Icons.location_pin),
+                        icon: const Icon(Icons.location_pin),
                         color: Colors.green,
                         iconSize: 45,
                         onPressed: () {},
@@ -389,7 +377,7 @@ class _MapScreenState extends State<MapScreen> {
               child: Column(
                 children: [
                   Container(
-                    margin: EdgeInsets.only(left: 10, right: 10, top: 10),
+                    margin: const EdgeInsets.only(left: 10, right: 10, top: 10),
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -397,7 +385,7 @@ class _MapScreenState extends State<MapScreen> {
                     ),
                     child: TextField(
                       controller: _searchController,
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.search),
                         hintText: 'Search for a location',
                         fillColor: Colors.white,

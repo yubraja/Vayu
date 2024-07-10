@@ -1,6 +1,5 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import 'package:latlong2/latlong.dart';
 
 const String databaseName = 'data.db';
 const int databaseVersion = 1;

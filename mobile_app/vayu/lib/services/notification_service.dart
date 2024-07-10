@@ -88,7 +88,7 @@ class NotificationServices {
   static void onDidReceiveNotificationResponse(NotificationResponse response) {
     debugPrint("onDidReceiveNotificationResponse");
     globalKey.currentState?.pushReplacement(
-      MaterialPageRoute(builder: (context) => HomeScreen()),
+      MaterialPageRoute(builder: (context) => const HomeScreen()),
     );
   }
 
@@ -97,7 +97,7 @@ class NotificationServices {
       NotificationResponse response) {
     debugPrint("onDidReceiveBackgroundNotificationResponse");
     globalKey.currentState?.pushReplacement(
-      MaterialPageRoute(builder: (context) => HomeScreen()),
+      MaterialPageRoute(builder: (context) => const HomeScreen()),
     );
   }
 }

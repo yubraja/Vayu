@@ -8,7 +8,6 @@ import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
 import 'package:vayu/main.dart'; // Import the file where navigatorKey is defined
 
-
 class HttpInterceptor {
   final String _baseUrl = ApiConstants.baseUrl;
 
@@ -29,8 +28,8 @@ class HttpInterceptor {
       );
 
       if (response.statusCode.toString().startsWith('4')) {
-          navigatorKey.currentState?.pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => LoginScreen()),
+        navigatorKey.currentState?.pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const LoginScreen()),
           (route) => false,
         );
         throw Exception('Unauthorized: Token Invalid');
@@ -38,13 +37,11 @@ class HttpInterceptor {
 
       return response;
     } catch (e) {
-      print('Error making GET request: $e');
-      throw e;
+      rethrow;
     }
   }
 
-  Future<http.Response> post(
-      String endpoint, Map<String, dynamic> body) async {
+  Future<http.Response> post(String endpoint, Map<String, dynamic> body) async {
     try {
       String? token = await TokenStorage.getAccessToken();
 
@@ -63,8 +60,8 @@ class HttpInterceptor {
 
       if (response.statusCode == 401) {
         CustomToast.showErrorMsg('Unauthorized: Token Invalid');
-         navigatorKey.currentState?.pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => LoginScreen()),
+        navigatorKey.currentState?.pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const LoginScreen()),
           (route) => false,
         );
         throw Exception('Unauthorized: Token Invalid');
@@ -72,19 +69,15 @@ class HttpInterceptor {
 
       return response;
     } catch (e) {
-      print('Error making POST request: $e');
-      throw e;
+      rethrow;
     }
   }
 
   // Add other HTTP methods (put, delete, etc.) similarly if needed
 
-
-
   //for put method
 
-  Future<http.Response> put(
-      String endpoint, Map<String, dynamic> body) async {
+  Future<http.Response> put(String endpoint, Map<String, dynamic> body) async {
     try {
       String? token = await TokenStorage.getAccessToken();
 
@@ -103,8 +96,8 @@ class HttpInterceptor {
 
       if (response.statusCode == 401) {
         CustomToast.showErrorMsg('Unauthorized: Token Invalid');
-          navigatorKey.currentState?.pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => LoginScreen()),
+        navigatorKey.currentState?.pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const LoginScreen()),
           (route) => false,
         );
         throw Exception('Unauthorized: Token Invalid');
@@ -113,7 +106,7 @@ class HttpInterceptor {
       return response;
     } catch (e) {
       print('Error making PUT request: $e');
-      throw e;
+      rethrow;
     }
   }
 }

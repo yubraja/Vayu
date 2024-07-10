@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/favorite_locations.dart';
@@ -59,7 +58,7 @@ class _FavoritesMoreState extends State<FavoritesMore> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Delete Confirmation'),
+          title: const Text('Delete Confirmation'),
           content: Text(
               'Are you sure you want to delete ${fav.locationName} from Favorite Locations?'),
           actions: <Widget>[
@@ -67,7 +66,7 @@ class _FavoritesMoreState extends State<FavoritesMore> {
               onPressed: () {
                 Navigator.of(context).pop(); // Dismiss the dialog
               },
-              child: Text('No'),
+              child: const Text('No'),
             ),
             TextButton(
               onPressed: () {
@@ -75,7 +74,7 @@ class _FavoritesMoreState extends State<FavoritesMore> {
                   Navigator.of(context).pop(); // Dismiss the dialog
                 });
               },
-              child: Text('Yes'),
+              child: const Text('Yes'),
             ),
           ],
         );
@@ -87,7 +86,7 @@ class _FavoritesMoreState extends State<FavoritesMore> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Favorites'),
+        title: const Text('Favorites'),
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back,
@@ -121,9 +120,9 @@ class _FavoritesMoreState extends State<FavoritesMore> {
                       alignment: Alignment.topCenter,
                       child: buildShimmerLoader());
                 } else if (snapshot.hasError) {
-                  return Center(child: Text('Error'));
+                  return const Center(child: Text('Error'));
                 } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return Center(
+                  return const Center(
                     child: Text(
                       'No favorite locations',
                       style: TextStyle(
@@ -138,8 +137,8 @@ class _FavoritesMoreState extends State<FavoritesMore> {
                     children: [
                       GridView.builder(
                         shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           crossAxisSpacing: 10,
                           mainAxisSpacing: 10,

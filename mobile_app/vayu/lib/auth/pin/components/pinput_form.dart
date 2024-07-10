@@ -60,11 +60,13 @@ class _PInputFormState extends State<PInputForm> {
     });
 
     if (success && widget.text == 'login') {
+      // ignore: use_build_context_synchronously
       Navigator.pushReplacementNamed(context, '/home');
       CustomToast.showSuccessMsg('Pin Verified');
     }
 
     if (success) {
+      // ignore: use_build_context_synchronously
       Navigator.pushReplacementNamed(context, '/login');
       CustomToast.showSuccessMsg('Pin verified');
     } else {

@@ -3,7 +3,6 @@ import 'package:vayu/auth/Screens/Signup/bloc/signup_event.dart';
 import 'package:vayu/auth/Screens/Signup/bloc/signup_state.dart';
 import 'package:vayu/config/apiResponse.dart';
 import 'package:vayu/models/signup_user.dart';
-import 'package:vayu/models/user.dart';
 import 'package:vayu/services/authService.dart';
 import 'package:vayu/utils/customToast.dart';
 

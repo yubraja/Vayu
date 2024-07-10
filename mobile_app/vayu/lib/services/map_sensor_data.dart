@@ -19,21 +19,18 @@ class MapSensorData {
       '$apiUrl?page=1&limit=3&sortBy=timestamp&sortOrder=desc&filters=position.lati=gt_${boundingBox['minLat']}&filters=position.lati=lt_${boundingBox['maxLat']}&attributes=value,kei&filters=position.lngi=gt_${boundingBox['minLng']}&filters=position.lngi=lt_${boundingBox['maxLng']}&filters=kei=eq_0',
     );
 
-    print('API URL: $url');
 
     try {
       final response = await http.get(url);
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body)['data'];
-        print('API Response Data: $data');
 
         return extractAndCalculateAverages(data, latitude, longitude) ?? null;
       } else {
         throw Exception('Failed to fetch data: ${response.statusCode}');
       }
     } catch (e) {
-      print('Error fetching data: $e');
       return null;
     }
   }
@@ -68,7 +65,6 @@ class MapSensorData {
   PollutionData? extractAndCalculateAverages(
       List<dynamic> data, double latitude, double longitude) {
     if (data.isEmpty) {
-      print('No data available within the bounding box.');
       return null;
     }
 
@@ -77,43 +73,34 @@ class MapSensorData {
     int pmCount = 0;
 
     data.forEach((item) {
-      print('Raw Data Item: $item');
 
       double lati = item['position']['lati'] ?? 0.0;
       double lngi = item['position']['lngi'] ?? 0.0;
       double value =
           (item['value'] ?? 0).toDouble(); // Ensure value is a double
 
-      print('Data Point: Lat=$lati, Lng=$lngi, Value=$value');
 
       if (item.containsKey('kei') && item.containsKey('value')) {
         var kei = item['kei'];
-        print('Kei: $kei, Value: $value');
 
         switch (kei) {
           case "0":
             pmSum += value;
 
             pmCount++;
-            print('Updated PM Sum: $pmSum, PM Count: $pmCount');
             break;
 
           default:
             // Handle other kei values here if needed
-            print('Ignoring unrecognized kei: $kei');
             break;
         }
       } else {
-        print('Kei or value not found in item');
       }
     });
 
-    print('Final PM Sum: $pmSum, Final PM Count: $pmCount');
 
     double pmAverage = pmCount > 0 ? pmSum / pmCount : 0.0;
 
-    print(pmAverage);
-    print('final updated');
 
     return PollutionData(
         latitude: latitude, longitude: longitude, value: pmAverage);

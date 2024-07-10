@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vayu/auth/Screens/Login/bloc/login_event.dart';
 import 'package:vayu/models/user.dart';
-import 'package:vayu/services/authService.dart';
 import 'package:vayu/utils/customToast.dart';
 import 'package:vayu/utils/parameterVal.dart';
 import '../../../components/already_have_an_account_acheck.dart';
@@ -78,7 +77,7 @@ class LoginForm extends StatelessWidget {
                   ),
                   const SizedBox(height: defaultPadding),
                   state is LoginLoading
-                      ? CircularProgressIndicator()
+                      ? const CircularProgressIndicator()
                       : ElevatedButton(
                           onPressed: () {
                             context.read<LoginBloc>().add(LoginSubmitted(

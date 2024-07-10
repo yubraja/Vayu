@@ -3,13 +3,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:vayu/config/http_interceptor.dart';
 import 'package:vayu/constants.dart';
-import 'package:vayu/models/token.dart';
 import 'package:vayu/models/user.dart';
 import 'package:vayu/services/tokenStorage.dart';
 import 'package:vayu/utils/customToast.dart';
 
 class DataLoad {
-  final String _baseUrl = ApiConstants.baseUrl;
+  final String baseUrl = ApiConstants.baseUrl;
 
   HttpInterceptor _httpInterceptor = HttpInterceptor();
 

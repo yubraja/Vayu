@@ -20,7 +20,7 @@ class ForgotPassword extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ForgetScreenTopImage(),
+                  const ForgetScreenTopImage(),
 
                   const SizedBox(height: 20), // Add spacing
                   Text(
@@ -29,7 +29,7 @@ class ForgotPassword extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 20), // Add spacing
-                  ForgetForm(),
+                  const ForgetForm(),
                   const SizedBox(height: 20), // Add spacing
                 ],
               ),

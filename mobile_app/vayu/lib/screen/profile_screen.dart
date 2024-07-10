@@ -57,9 +57,9 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
                 }
 
                 final user = snapshot.data!;
-                final firstName = user.firstName ?? 'Unknown User';
-                final lastName = user.lastName ?? '';
-                final userEmail = user.email ?? 'Unknown Email';
+                final firstName = user.firstName ;
+                final lastName = user.lastName ;
+                final userEmail = user.email;
 
                 return Column(
                   children: [

@@ -8,7 +8,6 @@ import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
 import 'package:vayu/config/sqflite_config.dart';
-import 'package:vayu/models/user.dart';
 import 'package:vayu/provider/bluetooth_manager.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
 import 'package:vayu/screen/BLE/screens/data_display_screen.dart';
@@ -24,13 +23,9 @@ import 'package:vayu/screen/Modes/route_screen.dart';
 import 'package:vayu/screen/select_screen.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/screen/splash_screen.dart';
-import 'package:vayu/services/data_load.dart';
 import 'package:vayu/services/data_save_api.dart';
 import 'package:vayu/services/notification_service.dart';
-import 'package:vayu/services/tokenStorage.dart';
-import 'package:vayu/utils/customToast.dart';
-import 'package:vayu/utils/functions.dart';
-import 'package:vayu/utils/qualityDefine.dart'; // Import DataProvider and syncData
+ // Import DataProvider and cData
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -84,13 +79,7 @@ class _MyAppState extends State<MyApp> {
     super.initState();
   }
 
-  Future<String> getAccessToken() async {
-    final token = await TokenStorage.getAccessToken();
 
-    User? user = await DataLoad().fetchUser(context);
-
-    return '/home';
-  }
 
   @override
   Widget build(BuildContext context) {

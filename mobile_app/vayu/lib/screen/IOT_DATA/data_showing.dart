@@ -3,7 +3,6 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart';
-import 'package:vayu/config/constant.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/models/favorite_locations.dart';
 import 'package:vayu/models/user.dart';
@@ -19,9 +18,7 @@ import 'package:vayu/utils/shimmer_list.dart';
 Future<User?> getUser() async {
   User? user = await TokenStorage.getUser();
 
-  if (user == null) {
-    user = await DataLoad().fetchUser(context);
-  }
+  user ??= await DataLoad().fetchUser(context);
 
   await getCurrentPosition();
 
@@ -68,15 +65,12 @@ Future<void> getCurrentPosition() async {
     currentLat = position.latitude;
     currentLong = position.longitude;
 
-    print(currentLat);
-    print(currentLong);
-
     List<Placemark> placemarks =
         await placemarkFromCoordinates(position.latitude, position.longitude);
     Placemark place = placemarks[0];
     currentLocationName = getAddress(place);
   } catch (e) {
-    print('Error getting current position: $e');
+    rethrow;
   }
 }
 
@@ -259,7 +253,7 @@ class _DataShowingState extends State<DataShowing> {
                             Navigator.pushNamed(ctx, '/colors_theory');
                           },
                           child: RichText(
-                              text: TextSpan(
+                              text: const TextSpan(
                                   text: "click here to know  ",
                                   style: TextStyle(
                                       color: Colors.grey,

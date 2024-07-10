@@ -119,7 +119,7 @@ class SignUpForm extends StatelessWidget {
                       }
                     },
                     child: state is SignUpLoading
-                        ? CircularProgressIndicator(
+                        ? const CircularProgressIndicator(
                             valueColor:
                                 AlwaysStoppedAnimation<Color>(Colors.white),
                           )

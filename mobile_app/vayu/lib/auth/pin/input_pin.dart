@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:vayu/config/constant.dart';
 import 'package:vayu/constants.dart';
 import '/utils/parameterVal.dart';
 import './components/pinput_form.dart';
@@ -30,7 +29,7 @@ class _InputPinState extends State<InputPin> {
           const SizedBox(
             height: 10,
           ),
-          mediumText('${val.email}', color: kPrimaryColor),
+          mediumText(val.email, color: kPrimaryColor),
           PInputForm(
             text: val.text,
             email: val.email,
