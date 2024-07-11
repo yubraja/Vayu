@@ -9,6 +9,7 @@ import 'package:vayu/constants.dart';
 import 'package:vayu/models/favorite_locations.dart';
 import 'package:vayu/models/pollution_data.dart';
 import 'package:vayu/screen/IOT_DATA/components/map_circle_radius.dart';
+import 'package:vayu/screen/Modes/components/search_location.dart';
 import 'package:vayu/services/map_sensor_data.dart';
 import 'package:vayu/services/notification_service.dart';
 import 'package:vayu/services/tokenStorage.dart';
@@ -92,7 +93,6 @@ class _MapScreenState extends State<MapScreen> {
     radius = _circleRadiusCalculator.calculateRadius(
         _mapController.camera.zoom, size!.width, size!.height);
 
-
     // Generate equally distributed points within the visible bounds
     distributedPoints =
         _circleRadiusCalculator.generateEquallyDistributedPoints(
@@ -100,7 +100,6 @@ class _MapScreenState extends State<MapScreen> {
       radius, // Use the calculated radius dynamically
       10, // Number of points you want
     );
-
 
     // Update the UI
 
@@ -253,7 +252,6 @@ class _MapScreenState extends State<MapScreen> {
           CustomToast.showSuccessMsg('Location added to favorites');
         }
       } catch (e) {
-
         if (mounted) {
           CustomToast.showErrorMsg('Failed to add location to favorites');
         }
@@ -374,7 +372,7 @@ class _MapScreenState extends State<MapScreen> {
               top: 0,
               left: 5,
               right: 5,
-              child: Column(
+              child: Column( 
                 children: [
                   Container(
                     margin: const EdgeInsets.only(left: 10, right: 10, top: 10),
@@ -391,8 +389,22 @@ class _MapScreenState extends State<MapScreen> {
                         fillColor: Colors.white,
                         border: InputBorder.none,
                       ),
-                      onSubmitted: (value) => _searchLocation(value),
+                      onTap: () async {
+                        final selectedLocation = await showSearch(
+                          context: context,
+                          delegate: LocationSearchDelegate(),
+                        );
+                        if (selectedLocation != null &&
+                            selectedLocation['location'] != null) {
+                          setState(() {
+                            _searchLocationVal = selectedLocation['location'];
+                            _mapController.move(_searchLocationVal!, 18);
+                            _isSearchActive = true;
+                          });
+                        }
+                      },
                     ),
+
                   ),
                 ],
               ),

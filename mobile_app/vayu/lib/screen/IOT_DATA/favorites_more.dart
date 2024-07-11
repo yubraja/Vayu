@@ -118,7 +118,7 @@ class _FavoritesMoreState extends State<FavoritesMore> {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Align(
                       alignment: Alignment.topCenter,
-                      child: buildShimmerLoader());
+                      child: buildShimmerLoader(8));
                 } else if (snapshot.hasError) {
                   return const Center(child: Text('Error'));
                 } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
@@ -138,7 +138,8 @@ class _FavoritesMoreState extends State<FavoritesMore> {
                       GridView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           crossAxisSpacing: 10,
                           mainAxisSpacing: 10,

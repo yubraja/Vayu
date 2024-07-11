@@ -126,7 +126,7 @@ void fetchPollutionData(Position position) async {
 
 
 
-Widget buildShimmerLoader() {
+Widget buildShimmerLoader( int val) {
   return GridView.builder(
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
@@ -135,7 +135,7 @@ Widget buildShimmerLoader() {
       crossAxisSpacing: 10,
       mainAxisSpacing: 10,
     ),
-    itemCount: 4, // Assuming 4 skeleton loaders
+    itemCount: val, // Assuming 4 skeleton loaders
     itemBuilder: (context, index) {
       return Shimmer.fromColors(
         baseColor: Colors.grey[300]!,

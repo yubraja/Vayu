@@ -91,7 +91,7 @@ class _FavoriteContainerState extends State<FavoriteContainer> {
           ),
           _isLoading
               ? SizedBox(
-                  height: 350, child: Center(child: buildShimmerLoader()))
+                  height: 350, child: Center(child: buildShimmerLoader(4)))
               : _sensorDataList.isEmpty ||
                       _sensorDataList.any((data) => data.containsKey('yubs'))
                   ? SizedBox(
