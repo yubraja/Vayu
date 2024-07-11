@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vayu/constants.dart';
+import 'package:vayu/screen/Modes/components/search_location.dart';
 import 'package:vayu/services/data_save_api.dart';
 import 'package:vayu/utils/customToast.dart';
 import 'package:vayu/utils/functions.dart';
@@ -30,13 +31,14 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
 
   @override
   void initState() {
+    super.initState();
+
     Future.delayed(const Duration(seconds: 0)).then((_) {
       showModalBottomSheet(
         context: context,
         builder: (context) => _buildLocationModal(),
       );
     });
-    super.initState();
   }
 
   Future<void> _searchLocation(String query, bool isInitial) async {
@@ -160,7 +162,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                       width: 80.0,
                       height: 80.0,
                       point: _initialLocation!,
-                      child: const Icon(
+                      child:  const Icon(
                         Icons.location_on,
                         color: kPrimaryColor,
                         size: 50.0,
@@ -171,7 +173,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                       width: 80.0,
                       height: 80.0,
                       point: _finalLocation!,
-                      child: const Icon(
+                    child:  const Icon(
                         Icons.flag,
                         color: kPrimaryColor,
                         size: 50.0,
@@ -182,7 +184,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                       width: 80.0,
                       height: 80.0,
                       point: _tempLocation!,
-                      child: const Icon(
+                      child:  const Icon(
                         Icons.location_on,
                         color: Colors.grey,
                         size: 50.0,
@@ -280,7 +282,6 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
             _buildLocationInputField(
                 _finalLocationController, 'Final Location', false),
             const SizedBox(height: 10),
-            // _buildLocationSuggestions(),
             TextFormField(
               controller: _descriptionController,
               decoration: const InputDecoration(
@@ -307,38 +308,52 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
 
   Widget _buildLocationInputField(
       TextEditingController controller, String hint, bool isInitial) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: TextField(
-        controller: controller,
-        decoration: InputDecoration(
-          prefixIcon: const Icon(Icons.search),
-          hintText: hint,
-          fillColor: Colors.white,
-          border: InputBorder.none,
+    return InkWell(
+      onTap: () {
+        _navigateToSearch(isInitial); // Navigate to search screen
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
         ),
-        onChanged: (value) => _searchLocation(value, isInitial),
+        child: TextField(
+          controller: controller,
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search),
+            hintText: hint,
+            fillColor: Colors.white,
+            border: InputBorder.none,
+          ),
+          readOnly: true,
+          onTap: () {
+            _navigateToSearch(isInitial); // Navigate to search screen
+          },
+        ),
       ),
     );
   }
 
-  // Widget _buildLocationSuggestions() {
-  //   return _locationSuggestions.isEmpty
-  //       ? Container()
-  //       : ListView.builder(
-  //           shrinkWrap: true,
-  //           itemCount: _locationSuggestions.length,
-  //           itemBuilder: (context, index) {
-  //             Location location = _locationSuggestions[index];
-  //             return ListTile(
-  //               title: Text('${location.latitude}, ${location.longitude}'),
-  //               onTap: () => _selectLocation(location),
-  //             );
-  //           },
-  //         );
-  // }
+  void _navigateToSearch(bool isInitial) async {
+    final result = await showSearch(
+      context: context,
+      delegate: LocationSearchDelegate(),
+    );
+
+    if (result != null) {
+      final location = result['location'] as LatLng;
+      final address = result['address'] as String;
+
+      setState(() {
+        if (isInitial) {
+          _initialLocation = location;
+          _initialLocationController.text = address;
+        } else {
+          _finalLocation = location;
+          _finalLocationController.text = address;
+        }
+      });
+    }
+  }
 }
