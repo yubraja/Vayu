@@ -48,7 +48,7 @@ Container cardContainer(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 79,
+            constraints: BoxConstraints(minWidth: 60, maxWidth: 90),
             height: 30,
             decoration: BoxDecoration(
               color: color,
@@ -56,6 +56,7 @@ Container cardContainer(
               border: Border.all(color: Colors.white),
             ),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   ' $aqi',
@@ -68,6 +69,7 @@ Container cardContainer(
                 const Text(
                   ' PM2.5',
                   style: TextStyle(
+                      overflow: TextOverflow.ellipsis,
                       fontSize: 8,
                       fontWeight: FontWeight.bold,
                       color: Colors.white),

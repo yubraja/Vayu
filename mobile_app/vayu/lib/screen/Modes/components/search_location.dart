@@ -54,7 +54,9 @@ class LocationSearchDelegate extends SearchDelegate {
           itemCount: locations.length,
           itemBuilder: (context, index) {
             final location = locations[index];
+
             return ListTile(
+              minTileHeight: 80,
               title: Text(location['display_name']),
               onTap: () {
                 close(context, {
