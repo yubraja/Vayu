@@ -26,14 +26,12 @@ class SensorDataFetcher {
       '$apiUrl?page=1&limit=3&sortBy=timestamp&sortOrder=desc&filters=kei=eq_$kei&filters=position.lati=gt_${boundingBox['minLat']}&filters=position.lati=lt_${boundingBox['maxLat']}&filters=position.lngi=gt_${boundingBox['minLng']}&filters=position.lngi=lt_${boundingBox['maxLng']}',
     );
 
-    print('API URL: $url');
 
     try {
       final response = await http.get(url);
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body)['data'];
-        print('API Response Data for kei=$kei: $data');
 
         return data;
       } else {

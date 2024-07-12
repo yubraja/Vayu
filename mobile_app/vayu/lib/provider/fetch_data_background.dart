@@ -58,7 +58,7 @@ Future<void> fetchDataInBackground() async {
     // Stop scanning after timeout
     await Future.delayed(const Duration(seconds: 15));
     await FlutterBluePlus.stopScan();
-    await scanSubscription?.cancel(); // Cancel subscription explicitly
+    await scanSubscription.cancel(); // Cancel subscription explicitly
   }
 }
 

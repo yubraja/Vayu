@@ -32,7 +32,7 @@ String temperature(double temp) {
 Map<String, Color> QualityDefine(double value) {
   if (value <= 0) {
     return {
-      "Unknwon": backgroundColor,
+      "Unknown": Colors.grey,
     };
   } else if (value <= 12) {
     return {
@@ -44,15 +44,15 @@ Map<String, Color> QualityDefine(double value) {
     };
   } else if (value <= 55.4) {
     return {
-      "Unhealthy ": Colors.orange,
+      "Unhealthy for Sensitive Groups": Colors.orange,
     };
   } else if (value <= 150.4) {
     return {
-      "V. Unhealthy": Colors.red,
+      "Unhealthy": Colors.red,
     };
   } else if (value <= 250.4) {
     return {
-      "V. Unhealthy": Colors.purple,
+      "Very Unhealthy": Colors.purple,
     };
   }
   return {
@@ -63,15 +63,15 @@ Map<String, Color> QualityDefine(double value) {
 Color getColorForPollutionIndex(double index) {
   if (index <= 0) {
     return const Color.fromARGB(60, 255, 255, 255);
-  } else if (index < 12) {
+  } else if (index <= 12) {
     return Colors.green; // Good
-  } else if (index < 35.4) {
+  } else if (index <= 35.4) {
     return Colors.yellow; // Moderate
-  } else if (index < 55.4) {
+  } else if (index <= 55.4) {
     return Colors.orange; // Unhealthy for Sensitive Groups
-  } else if (index < 150.4) {
+  } else if (index <= 150.4) {
     return Colors.red; // Unhealthy
-  } else if (index < 250.4) {
+  } else if (index <= 250.4) {
     return Colors.purple; // Very Unhealthy
   } else {
     return Color.fromARGB(255, 128, 0, 0); // Hazardous
