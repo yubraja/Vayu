@@ -145,7 +145,7 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
       ),
-      initialRoute: '/splash_screen',
+      initialRoute: '/home',
       routes: {
         '/': (context) => const WelcomeScreen(),
         '/selectScreen': (context) => const SelectScreen(),

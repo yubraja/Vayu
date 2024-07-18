@@ -1,11 +1,15 @@
+import 'dart:async';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_background_service_android/flutter_background_service_android.dart';
-import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:vayu/provider/bluetooth_manager.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:vayu/services/tokenStorage.dart';
+
 const notificationChannelId = 'my_foreground';
 const notificationId = 888;
 
-//for background servicesss
+// For background services
 Future<void> initializeService() async {
   final service = FlutterBackgroundService();
 
@@ -13,7 +17,7 @@ Future<void> initializeService() async {
     notificationChannelId, // id
     'VAYU', // title
     description:
-        'This channel is used for important notifications.', // description
+        'Checking the Connection of Vayu .', // description
     importance: Importance.low, // importance must be at low or higher level
   );
 
@@ -43,30 +47,61 @@ Future<void> initializeService() async {
 
 @pragma('vm:entry-point')
 Future<void> onStart(ServiceInstance service) async {
-  // Only available for flutter 3.0.0 and later
-  // DartPluginRegistrant.ensureInitialized();
+  final BluetoothManager bluetoothManager = BluetoothManager();
+  bool isConnected = false;
 
-  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-      FlutterLocalNotificationsPlugin();
+  // Simulate connecting to a known device
+  String? deviceId = await TokenStorage.getDeviceId();
+  if (deviceId != null) {
+    List<BluetoothDevice> devices = await FlutterBluePlus.connectedDevices;
+    BluetoothDevice? knownDevice = devices.firstWhere(
+      (device) => device.remoteId.toString() == deviceId,
+    );
 
-  // bring to foreground
-  Timer.periodic(const Duration(seconds: 1), (timer) async {
+    await bluetoothManager.connectToDevice(knownDevice);
+    if(knownDevice.isConnected)
+    {
+          isConnected = true;
+
+
+    }
+    }
+
+  if (!isConnected) {
+    service.stopSelf();
+    return;
+  }
+
+  // Set up periodic task to make API calls
+  Timer.periodic(const Duration(seconds: 15), (timer) async {
     if (service is AndroidServiceInstance) {
       if (await service.isForegroundService()) {
+        FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+            FlutterLocalNotificationsPlugin();
+
         flutterLocalNotificationsPlugin.show(
           notificationId,
-          'COOL SERVICE',
-          'Awesome ${DateTime.now()}',
+          'Bluetooth Connection',
+          'Bluetooth Connection: ${bluetoothManager.connectedDevice != null}', // Display connection status
           const NotificationDetails(
             android: AndroidNotificationDetails(
               notificationChannelId,
-              'MY FOREGROUND SERVICE',
+              'Vayu Service',
               icon:
-                  'ic_bg_service_small', // Ensure this icon exists in your project
+                  '@drawable/splash', // Ensure this icon exists in your project
               ongoing: true,
             ),
           ),
         );
+
+        // Perform API call with Bluetooth data
+        if (isConnected && bluetoothManager.data.isNotEmpty) {
+          await bluetoothManager.saveToAPI(
+            bluetoothManager.data[0].toString(),
+            bluetoothManager.data[1].toString(),
+            bluetoothManager.data[2].toString(),
+          );
+        }
       }
     }
   });

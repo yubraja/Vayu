@@ -44,6 +44,7 @@ class BluetoothManager extends ChangeNotifier {
 
   Future<void> startScan() async {
     try {
+      TokenStorage.clearSavedDeviceId();
       _scanResultsSubscription = FlutterBluePlus.scanResults.listen((results) {
         _scanResults = results;
         notifyListeners();
@@ -76,6 +77,7 @@ class BluetoothManager extends ChangeNotifier {
     try {
       await device.connect();
       connectedDevice = device;
+      TokenStorage.saveDeviceId(device.remoteId.toString());
       int time = await TokenStorage.getRouteID() != null ? 30 : 100;
 
       // Example: Start listening to characteristics and receiving data
@@ -125,19 +127,13 @@ class BluetoothManager extends ChangeNotifier {
     try {
       await getLocation();
 
-      // Check if position is null before using its properties
-      if (position == null) {
-        print('Position is null');
-        return false;
-      }
-
       print(
           'Saving data to API: pm=$pm, temp=$temp, hum=$hum, lat=${position.latitude}, lng=${position.longitude}, altitude=${position.altitude}');
 
       bool success = await DataSaveApi().saveDataToAPI(
-        lat: position.latitude ,
-        lng: position.longitude ,
-        altitude: position.altitude ,
+        lat: position.latitude,
+        lng: position.longitude,
+        altitude: position.altitude,
         pm: pm ?? '',
         temp: temp ?? '',
         hum: hum ?? '',

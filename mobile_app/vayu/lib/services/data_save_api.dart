@@ -139,12 +139,12 @@ class DataSaveApi {
         throw Exception(
             'Failed to save data on server: ${response.statusCode}');
       }
-    } on SocketException catch (e) {
+    } on SocketException {
       
       // Save data locally if network request fails
       await DataSave().saveData(lat, lng, altitude, pm, temp, hum);
       return false;
-    } on Exception catch (e) {
+    } on Exception {
       // Handle other exceptions
       return false;
     }
