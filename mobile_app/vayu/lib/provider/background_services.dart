@@ -73,7 +73,7 @@ Future<void> onStart(ServiceInstance service) async {
   }
 
   // Set up periodic task to make API calls
-  Timer.periodic(const Duration(seconds: 15), (timer) async {
+  Timer.periodic(const Duration(seconds: 30), (timer) async {
     if (service is AndroidServiceInstance) {
       if (await service.isForegroundService()) {
         FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
