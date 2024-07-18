@@ -19,7 +19,7 @@ const greenColor = Color.fromARGB(
 const double defaultPadding = 16.0;
 
 class ApiConstants {
-  static String baseUrl = "http://159.65.157.137";
+  static String baseUrl = "http://84.247.187.226";
 }
 
 const List<Widget> widgets = [
