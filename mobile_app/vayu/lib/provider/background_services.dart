@@ -16,8 +16,7 @@ Future<void> initializeService() async {
   AndroidNotificationChannel channel = const AndroidNotificationChannel(
     notificationChannelId, // id
     'VAYU', // title
-    description:
-        'Checking the Connection of Vayu .', // description
+    description: 'Checking the Connection of Vayu .', // description
     importance: Importance.low, // importance must be at low or higher level
   );
 
@@ -59,13 +58,10 @@ Future<void> onStart(ServiceInstance service) async {
     );
 
     await bluetoothManager.connectToDevice(knownDevice);
-    if(knownDevice.isConnected)
-    {
-          isConnected = true;
-
-
+    if (knownDevice.isConnected) {
+      isConnected = true;
     }
-    }
+  }
 
   if (!isConnected) {
     service.stopSelf();

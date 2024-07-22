@@ -1,4 +1,4 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:provider/provider.dart';
@@ -7,7 +7,8 @@ import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
 import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
 import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
 import 'package:vayu/auth/pin/input_pin.dart';
-import 'package:vayu/config/sqflite_config.dart';
+import 'package:vayu/config/http_overrides.dart';
+import 'package:vayu/provider/background_services.dart';
 import 'package:vayu/provider/bluetooth_manager.dart';
 import 'package:vayu/screen/BLE/ble_screen.dart';
 import 'package:vayu/screen/BLE/screens/data_display_screen.dart';
@@ -23,11 +24,12 @@ import 'package:vayu/screen/Modes/route_screen.dart';
 import 'package:vayu/screen/select_screen.dart';
 import 'package:vayu/constants.dart';
 import 'package:vayu/screen/splash_screen.dart';
-import 'package:vayu/services/data_save_api.dart';
 import 'package:vayu/services/notification_service.dart';
- // Import DataProvider and cData
+
+import 'package:vayu/services/tokenStorage.dart';
 
 void main() async {
+  HttpOverrides.global = MyHttpOverrides();
   WidgetsFlutterBinding.ensureInitialized();
   FlutterBluePlus.setLogLevel(LogLevel.verbose, color: true);
 
@@ -50,36 +52,42 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-Future<void> savingToDatabase() async {
-  await DataProvider.initializeDatabase();
-  final List<ConnectivityResult> connectivityResult =
-      await (Connectivity().checkConnectivity());
-
-  if (connectivityResult.contains(ConnectivityResult.mobile) ||
-      connectivityResult.contains(ConnectivityResult.wifi)) {
-// Check if there is unsynced data
-    List<UserData> unsyncedData = await DataProvider.readTable();
-    print(unsyncedData);
-    if (unsyncedData.isNotEmpty) {
-      await DataSaveApi().syncData(); // Call syncData if there is unsynced data
-    }
-
-    print('EMpty');
-  }
-}
-
 class _MyAppState extends State<MyApp> {
   @override
   void initState() {
-    // getAccessToken();
-    // TODO: implement initState
+    super.initState();
+
+    // Initialize notification services
     NotificationServices.askForNotificationPermission();
     NotificationServices.init();
 
-    super.initState();
+    // Connect to the Bluetooth device and initialize background service
+    connectToDeviceAndInitializeService();
   }
 
+  Future<void> connectToDeviceAndInitializeService() async {
+    final BluetoothManager bluetoothManager = BluetoothManager();
+    bool isConnected = false;
 
+    // Simulate connecting to a known device
+    String? deviceId = await TokenStorage.getDeviceId();
+    if (deviceId != null) {
+      List<BluetoothDevice> devices = await FlutterBluePlus.connectedDevices;
+      BluetoothDevice? knownDevice = devices.firstWhere(
+        (device) => device.remoteId.toString() == deviceId,
+      );
+
+      await bluetoothManager.connectToDevice(knownDevice);
+      if (knownDevice.isConnected) {
+        isConnected = true;
+      }
+      
+    }
+
+    if (isConnected) {
+      await initializeService();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -11,9 +11,10 @@ import '../models/user.dart';
 
 class AuthService {
   final String _baseUrl = ApiConstants.baseUrl;
-   
+
   Future<APIResponse<User>> login(String email, String password) async {
     try {
+      print('$_baseUrl/auth/login');
       var response = await http.post(
         Uri.parse('$_baseUrl/auth/login'),
         body: jsonEncode({'email': email, 'password': password}),
@@ -49,7 +50,6 @@ class AuthService {
     }
   }
 
-
   Future<APIResponse<dynamic>> signup(SignUpUser user) async {
     try {
       var response = await http.post(
@@ -82,7 +82,7 @@ class AuthService {
     if (message is String) {
       return message;
     } else if (message is List<dynamic> && message.isNotEmpty) {
-      return message.first.toString(); // Extract the first item from the list
+      return message.first.toString();
     } else {
       return 'Unknown error';
     }
