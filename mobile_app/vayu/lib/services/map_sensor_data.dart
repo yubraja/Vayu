@@ -2,11 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:http/http.dart' as http;
+import 'package:vayu/constants.dart';
 import 'package:vayu/models/pollution_data.dart';
 import 'package:vayu/services/data_save.dart';
 
 class MapSensorData {
-  final String apiUrl = 'http://159.65.157.137/sensorDatas/list/filter';
+  final String apiUrl = '${ApiConstants.baseUrl}/sensorDatas/list/filter';
   static const double earthRadius = 6371.0; // Earth's radius in kilometers
 
   Future<PollutionData?> fetchDataValuesWithinRadius(
@@ -16,7 +17,7 @@ class MapSensorData {
         _calculateBoundingBox(latitude, longitude, radiusInMeters);
 
     final url = Uri.parse(
-      '$apiUrl?page=1&limit=3&sortBy=timestamp&sortOrder=desc&filters=position.lati=gt_${boundingBox['minLat']}&filters=position.lati=lt_${boundingBox['maxLat']}&attributes=value,kei&filters=position.lngi=gt_${boundingBox['minLng']}&filters=position.lngi=lt_${boundingBox['maxLng']}&filters=kei=eq_0',
+      '$apiUrl?page=1&limit=1&sortBy=timestamp&sortOrder=desc&filters=position.lati=gt_${boundingBox['minLat']}&filters=position.lati=lt_${boundingBox['maxLat']}&attributes=value,kei&filters=position.lngi=gt_${boundingBox['minLng']}&filters=position.lngi=lt_${boundingBox['maxLng']}&filters=kei=eq_0',
     );
 
 

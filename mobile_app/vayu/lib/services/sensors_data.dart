@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:http/http.dart' as http;
+import 'package:vayu/constants.dart';
 
 class SensorDataFetcher {
-  final String apiUrl = 'http://159.65.157.137/sensorDatas/list/filter';
+  final String apiUrl = '${ApiConstants.baseUrl}/sensorDatas/list/filter';
   static const double earthRadius = 6371.0; // Earth's radius in kilometers
 
   Future<Map<String, dynamic>> fetchDataValuesWithinRadius(
@@ -14,8 +15,7 @@ class SensorDataFetcher {
     // Fetch data for each kei value
     List<dynamic> pmData = await _fetchDataForKei(boundingBox, "0");
     List<dynamic> humidityData = await _fetchDataForKei(boundingBox, "1");
-        List<dynamic> temperatureData = await _fetchDataForKei(boundingBox, "2");
-
+    List<dynamic> temperatureData = await _fetchDataForKei(boundingBox, "2");
 
     return _extractAndCalculateAverages(pmData, temperatureData, humidityData);
   }
@@ -23,9 +23,8 @@ class SensorDataFetcher {
   Future<List<dynamic>> _fetchDataForKei(
       Map<String, dynamic> boundingBox, String kei) async {
     final url = Uri.parse(
-      '$apiUrl?page=1&limit=3&sortBy=timestamp&sortOrder=desc&filters=kei=eq_$kei&filters=position.lati=gt_${boundingBox['minLat']}&filters=position.lati=lt_${boundingBox['maxLat']}&filters=position.lngi=gt_${boundingBox['minLng']}&filters=position.lngi=lt_${boundingBox['maxLng']}',
+      '$apiUrl?page=1&limit=1&sortBy=timestamp&sortOrder=desc&filters=kei=eq_$kei&filters=position.lati=gt_${boundingBox['minLat']}&filters=position.lati=lt_${boundingBox['maxLat']}&filters=position.lngi=gt_${boundingBox['minLng']}&filters=position.lngi=lt_${boundingBox['maxLng']}',
     );
-
 
     try {
       final response = await http.get(url);
@@ -84,27 +83,21 @@ class SensorDataFetcher {
     for (var item in pmData) {
       double value = (item['value'] ?? 0).toDouble();
       pmSum += value;
-      if (timeStamp == null) {
-        timeStamp = item['timestamp'];
-      }
+      timeStamp ??= item['timestamp'];
     }
 
     // Calculate sum for Temperature data
     for (var item in temperatureData) {
       double value = (item['value'] ?? 0).toDouble();
       temperatureSum += value;
-      if (timeStamp == null) {
-        timeStamp = item['timestamp'];
-      }
+      timeStamp ??= item['timestamp'];
     }
 
     // Calculate sum for Humidity data
     for (var item in humidityData) {
       double value = (item['value'] ?? 0).toDouble();
       humiditySum += value;
-      if (timeStamp == null) {
-        timeStamp = item['timestamp'];
-      }
+      timeStamp ??= item['timestamp'];
     }
 
     // Calculate averages

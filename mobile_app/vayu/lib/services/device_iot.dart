@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:vayu/constants.dart';
 
 class DeviceIot {
-  final String apiUrl = 'http://159.65.157.137/sensorDatas/list/filter';
+  final String apiUrl = '${ApiConstants.baseUrl}/sensorDatas/list/filter';
 
   Future<Map<String, dynamic>> fetchDataIot(String deviceId) async {
     double pmValue = 0.0;
