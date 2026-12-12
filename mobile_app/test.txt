@@ -1,7 +1,0 @@
-Hey !!!
-
-sqlite ma gps ko data within 15 sec and then check in 
-
-
-
-
