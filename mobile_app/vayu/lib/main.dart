@@ -2,31 +2,31 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:vayu/auth/Screens/Login/login_screen.dart';
-import 'package:vayu/auth/Screens/Signup/signup_screen.dart';
-import 'package:vayu/auth/Screens/Welcome/welcome_screen.dart';
-import 'package:vayu/auth/Screens/forgot_password/forgot_password.dart';
-import 'package:vayu/auth/pin/input_pin.dart';
-import 'package:vayu/config/http_overrides.dart';
-import 'package:vayu/provider/background_services.dart';
-import 'package:vayu/provider/bluetooth_manager.dart';
-import 'package:vayu/screen/BLE/ble_screen.dart';
-import 'package:vayu/screen/BLE/screens/data_display_screen.dart';
-import 'package:vayu/screen/IOT_DATA/data_showing.dart';
-import 'package:vayu/screen/IOT_DATA/favorites_more.dart';
-import 'package:vayu/screen/change_password_screen.dart';
-import 'package:vayu/screen/colors_theory.dart';
-import 'package:vayu/screen/edit_profile_screen.dart';
-import 'package:vayu/screen/home_screen.dart';
-import 'package:vayu/screen/map_screen.dart';
-import 'package:vayu/screen/profile_screen.dart';
-import 'package:vayu/screen/Modes/route_screen.dart';
-import 'package:vayu/screen/select_screen.dart';
-import 'package:vayu/constants.dart';
-import 'package:vayu/screen/splash_screen.dart';
-import 'package:vayu/services/notification_service.dart';
+import 'package:vayu/features/auth/presentation/login_screen.dart';
+import 'package:vayu/features/auth/presentation/signup_screen.dart';
+import 'package:vayu/features/auth/presentation/welcome_screen.dart';
+import 'package:vayu/features/auth/presentation/forgot_password_screen.dart';
+import 'package:vayu/features/auth/presentation/pin_screen.dart';
+import 'package:vayu/core/network/http_overrides.dart';
+import 'package:vayu/shared/services/background_service.dart';
+import 'package:vayu/features/device/application/bluetooth_manager.dart';
+import 'package:vayu/features/device/presentation/device_screen.dart';
+import 'package:vayu/features/device/presentation/sensor_data_screen.dart';
+import 'package:vayu/features/air_quality/presentation/air_quality_screen.dart';
+import 'package:vayu/features/air_quality/presentation/favorites_screen.dart';
+import 'package:vayu/features/profile/presentation/change_password_screen.dart';
+import 'package:vayu/features/air_quality/presentation/aqi_color_guide_screen.dart';
+import 'package:vayu/features/profile/presentation/edit_profile_screen.dart';
+import 'package:vayu/features/home/presentation/home_screen.dart';
+import 'package:vayu/features/map/presentation/map_screen.dart';
+import 'package:vayu/features/profile/presentation/profile_screen.dart';
+import 'package:vayu/features/map/presentation/route_screen.dart';
+import 'package:vayu/features/home/presentation/mode_select_screen.dart';
+import 'package:vayu/core/theme/app_colors.dart';
+import 'package:vayu/features/home/presentation/splash_screen.dart';
+import 'package:vayu/shared/services/notification_service.dart';
 
-import 'package:vayu/services/tokenStorage.dart';
+import 'package:vayu/core/storage/secure_storage.dart';
 
 void main() async {
   HttpOverrides.global = MyHttpOverrides();
@@ -153,28 +153,29 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
       ),
-      initialRoute: '/splash_screen',
+      initialRoute: SplashScreen.routeName,
       routes: {
         '/': (context) => const WelcomeScreen(),
-        '/selectScreen': (context) => const SelectScreen(),
+        '/selectScreen': (context) => const ModeSelectScreen(),
         '/home': (context) => const HomeScreen(),
         '/welcome': (context) => const WelcomeScreen(),
         '/map_screen': (context) => const MapScreen(),
         '/route_screen': (context) => const RouteMapScreen(),
         '/verifypin': (context) => const InputPin(),
-        '/ble_screen': (context) => const BLEScreen(),
+        '/ble_screen': (context) => const DeviceScreen(),
         '/login': (context) => const LoginScreen(),
         '/signup': (context) => const SignUpScreen(),
         '/forgot_password': (context) => const ForgotPassword(),
         '/profile_screen': (context) => const ProfileScreen(),
         '/edit_profile': (context) => const EditProfileScreen(),
         '/change_password': (context) => const ChangePasswordScreen(),
-        '/data_showing': (context) => const DataShowing(),
-        '/favorites_more': (context) => const FavoritesMore(),
+        '/data_showing': (context) => const AirQualityScreen(),
+        '/favorites_more': (context) => const FavoritesScreen(),
         '/data_display': (context) =>
-            DataDisplayScreen(device: BluetoothDevice.fromId("123")),
-        '/splash_screen': (context) => SplashScreen(),
-        '/colors_theory': (context) => ColorsTheory()
+            SensorDataScreen(device: BluetoothDevice.fromId("123")),
+        // Splash owns the initial route; it navigates on by itself.
+        SplashScreen.routeName: (context) => const SplashScreen(),
+        '/colors_theory': (context) => AqiColorGuideScreen()
       },
     );
   }

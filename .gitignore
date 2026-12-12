@@ -1,3 +1,23 @@
-.
-mobile_app/vayu/lib/constants.dart
-mobile_app/vayu/lib/constants.dart
+# ── OS noise ──
+.DS_Store
+Thumbs.db
+*.swp
+
+# ── Editors / IDEs ──
+.idea/
+*.iml
+.vscode/
+
+# ── Python tooling (some local scripts used a venv) ──
+env/
+venv/
+*.venv/
+__pycache__/
+*.py[cod]
+
+# ── Flutter/Dart artefacts (per-project .gitignore also applies) ──
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock.gradle

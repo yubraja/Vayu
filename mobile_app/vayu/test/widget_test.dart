@@ -1,30 +1,40 @@
-// This is a basic Flutter widget test.
+// Smoke tests for the Vayu app shell.
 //
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// These only touch pure logic / simple widgets, so they run without a device,
+// Bluetooth stack or network connection.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:vayu/main.dart';
+import 'package:vayu/shared/utils/aqi_utils.dart';
+import 'package:vayu/core/theme/app_colors.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('AQI banding', () {
+    test('good air is reported as Good', () {
+      expect(QualityDefine(8).keys.first, 'Good');
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('moderate air is reported as Moderate', () {
+      expect(QualityDefine(20).keys.first, 'Moderate');
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('extremely high values are Hazardous', () {
+      expect(QualityDefine(400).keys.first, 'Hazardous');
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('unknown values fall back to grey', () {
+      expect(getColorForPollutionIndex(0), const Color.fromARGB(60, 255, 255, 255));
+    });
+
+    test('every band returns a suggestion', () {
+      for (final v in [0.0, 5.0, 20.0, 45.0, 90.0, 200.0, 500.0]) {
+        expect(getQualitySuggestion(v), isNotEmpty);
+      }
+    });
+  });
+
+  testWidgets('brand colours are stable', (tester) async {
+    expect(kPrimaryColor, const Color(0xFF6F35A5));
+    expect(kPrimaryLightColor, const Color(0xFFF1E6FF));
   });
 }

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vayu — Air Quality, Mapped</title>
+<meta name="description" content="Interactive preview of the Vayu air-quality app: live AQI map, sensor dashboard, BLE device and profile." />
+<link rel="icon" href="/assets/images/vayu.png" />
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+
+<!-- ─────────────── top bar ─────────────── -->
+<header class="topbar">
+  <a class="brand" href="#">
+    <span class="brand-mark">V</span>
+    <span>
+      <strong>Vayu</strong>
+      <small>Air quality, mapped</small>
+    </span>
+  </a>
+  <nav class="topnav">
+    <a href="#preview" class="active">Preview</a>
+    <a href="#screens">Screens</a>
+    <a href="#structure">Structure</a>
+    <a href="https://github.com/yubraja/Vayu" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ─────────────── hero + phone ─────────────── -->
+  <section class="hero" id="preview">
+    <div class="hero-copy">
+      <p class="eyebrow">Flutter app · ESP32 BLE sensor · interactive web preview</p>
+      <h1>Breathe in.<br /><span class="grad">See what's in the air.</span></h1>
+      <p class="lede">
+        Vayu turns a low-cost ESP32 air-quality sensor into a live pollution map.
+        The phone reads PM2.5, temperature and humidity over Bluetooth, averages
+        the readings, and paints them on a map so you can see which streets are
+        safe to walk.
+      </p>
+      <div class="hero-stats">
+        <div><b id="stat-aqi">28</b><span>AQI right now</span></div>
+        <div><b id="stat-points">128</b><span>map points</span></div>
+        <div><b>3</b><span>sensor channels</span></div>
+      </div>
+      <p class="hint">
+        This is a faithful, runnable web mock-up of the Flutter screens in
+        <code>mobile_app/</code> — tap the tabs and buttons to explore. The native
+        app needs a device with Bluetooth, which browsers cannot provide.
+      </p>
+    </div>
+
+    <!-- the phone -->
+    <div class="phone-wrap">
+      <div class="phone" id="phone">
+        <div class="phone-notch"></div>
+
+        <!-- status bar -->
+        <div class="statusbar">
+          <span id="clock">9:41</span>
+          <span class="statusbar-icons">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="wifi"></span>
+            <span class="battery"></span>
+          </span>
+        </div>
+
+        <!-- appbar -->
+        <div class="appbar">
+          <button class="icon-btn" id="back-btn" title="Back" aria-label="Back">‹</button>
+          <h2 id="screen-title">Map</h2>
+          <button class="icon-btn" id="bell-btn" title="Notifications" aria-label="Notifications">◔</button>
+        </div>
+
+        <!-- screens -->
+        <div class="screens">
+
+          <!-- MAP -->
+          <section class="screen active" data-screen="map">
+            <div class="map">
+              <svg class="map-art" viewBox="0 0 360 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="360" height="420" fill="#eef1ec"/>
+                <g stroke="#dfe4dc" stroke-width="1">
+                  <path d="M0 40H360M0 96H360M0 152H360M0 208H360M0 264H360M0 320H360M0 376H360"/>
+                  <path d="M40 0V420M104 0V420M168 0V420M232 0V420M296 0V420"/>
+                </g>
+                <path d="M-20 300 Q90 250 170 290 T380 250" stroke="#bcd7ef" stroke-width="26" fill="none" opacity=".8"/>
+                <g fill="#dbe7d3">
+                  <rect x="8" y="120" width="76" height="66" rx="10"/>
+                  <rect x="250" y="330" width="100" height="80" rx="10"/>
+                </g>
+                <g stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none">
+                  <path d="M0 208H360M168 0V420" stroke-width="11"/>
+                  <path d="M40 0V420M296 0V420"/>
+                  <path d="M0 96H360M0 320H360"/>
+                </g>
+              </svg>
+
+              <!-- AQI bubbles -->
+              <div class="aqi-layer" id="aqi-layer"></div>
+
+              <!-- search -->
+              <div class="searchbar">
+                <span class="mag">⌕</span>
+                <input id="search-input" type="text" placeholder="Search a place in Kathmandu…" autocomplete="off" />
+                <button class="chip-btn" id="locate-btn" title="Use my location">◎</button>
+              </div>
+              <div class="search-results" id="search-results"></div>
+
+              <!-- legend -->
+              <div class="legend" id="legend">
+                <span><i style="background:#027e06"></i>Good</span>
+                <span><i style="background:#87814a"></i>Moderate</span>
+                <span><i style="background:#ff9800"></i>Sensitive</span>
+                <span><i style="background:#e53935"></i>Unhealthy</span>
+              </div>
+
+              <!-- bottom card -->
+              <div class="sheet" id="map-sheet">
+                <div class="sheet-head">
+                  <div>
+                    <p class="sheet-label" id="place-name">Thamel, Kathmandu</p>
+                    <p class="sheet-sub" id="place-updated">updated just now</p>
+                  </div>
+                  <span class="aqi-pill" id="place-pill">Moderate</span>
+                </div>
+                <div class="aqi-big">
+                  <b id="place-aqi">28</b>
+                  <div class="aqi-meta">
+                    <span>PM2.5 μg/m³</span>
+                    <small id="place-tip">Sensitive groups: take it easy outdoors.</small>
+                  </div>
+                </div>
+                <div class="mini-cards">
+                  <div class="mini"><span>Temp</span><b id="place-temp">24°</b></div>
+                  <div class="mini"><span>Humidity</span><b id="place-hum">61%</b></div>
+                  <div class="mini"><span>Sensor</span><b id="place-sensor">ESP32</b></div>
+                </div>
+                <div class="sheet-actions">
+                  <button class="btn btn-primary" id="fav-btn">☆ Save to favourites</button>
+                  <button class="btn btn-ghost" id="route-btn">Route mode</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- AIR QUALITY -->
+          <section class="screen" data-screen="quality">
+            <div class="pad">
+              <div class="gauge-wrap">
+                <svg class="gauge" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" class="gauge-track"/>
+                  <circle cx="60" cy="60" r="50" class="gauge-fill" id="gauge-fill"/>
+                </svg>
+                <div class="gauge-center">
+                  <b id="gauge-value">28</b>
+                  <span id="gauge-label">Moderate</span>
+                </div>
+              </div>
+              <p class="gauge-tip" id="gauge-tip">Sensitive individuals should reduce prolonged outdoor exertion.</p>
+
+              <div class="cards-2">
+                <div class="card"><span>PM2.5</span><b id="q-pm">28.0</b><small>μg/m³</small></div>
+                <div class="card"><span>Temperature</span><b id="q-temp">24.1°</b><small>celsius</small></div>
+                <div class="card"><span>Humidity</span><b id="q-hum">61%</b><small>relative</small></div>
+                <div class="card"><span>Battery</span><b id="q-batt">86%</b><small>sensor</small></div>
+              </div>
+
+              <div class="chart-card">
+                <div class="chart-head"><b>Last 6 hours</b><span>μg/m³</span></div>
+                <svg class="spark" id="spark" viewBox="0 0 300 90" preserveAspectRatio="none"></svg>
+              </div>
+
+              <div class="fav-list" id="fav-list"></div>
+            </div>
+          </section>
+
+          <!-- DEVICE -->
+          <section class="screen" data-screen="device">
+            <div class="pad">
+              <div class="ble-status">
+                <span class="pulse-dot"></span>
+                <div>
+                  <b>Bluetooth ready</b>
+                  <small id="ble-sub">Scanning for Vayu sensors…</small>
+                </div>
+                <button class="btn btn-small" id="scan-btn">Scan</button>
+              </div>
+              <div class="device-list" id="device-list"></div>
+
+              <div class="live-card">
+                <div class="live-head">
+                  <b>Live stream</b>
+                  <span class="live-tag" id="live-tag">connected</span>
+                </div>
+                <canvas id="live-canvas" width="600" height="150"></canvas>
+                <div class="live-legend">
+                  <span><i style="background:#6F35A5"></i>PM2.5</span>
+                  <span><i style="background:#2EA46A"></i>Humidity</span>
+                  <span><i style="background:#f2a038"></i>Temp</span>
+                </div>
+                <p class="uuid">Service <code>4fafc201…914b</code> · Characteristic <code>beb5483e…26a8</code></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- PROFILE -->
+          <section class="screen" data-screen="profile">
+            <div class="pad">
+              <div class="profile-head">
+                <img src="/assets/images/profile.jpg" alt="Profile" class="avatar" />
+                <div>
+                  <b id="user-name">Yubraj Adhikari</b>
+                  <span id="user-mail">yubraj@vayu.app</span>
+                </div>
+                <button class="btn btn-small" id="edit-btn">Edit</button>
+              </div>
+
+              <div class="menu">
+                <button class="menu-row" data-menu="favorites">★ Saved locations <span id="fav-count">3</span></button>
+                <button class="menu-row" data-menu="colors">◧ AQI colour guide <span>›</span></button>
+                <button class="menu-row" data-menu="password">⚿ Change password <span>›</span></button>
+                <button class="menu-row" data-menu="logout">⇥ Log out <span>›</span></button>
+              </div>
+
+              <div class="color-guide" id="color-guide">
+                <h4>What the colours mean</h4>
+                <div class="cg-row"><i style="background:#027e06"></i><b>0 – 12</b><span>Good</span></div>
+                <div class="cg-row"><i style="background:#87814a"></i><b>12 – 35</b><span>Moderate</span></div>
+                <div class="cg-row"><i style="background:#ff9800"></i><b>35 – 55</b><span>Unhealthy for sensitive groups</span></div>
+                <div class="cg-row"><i style="background:#e53935"></i><b>55 – 150</b><span>Unhealthy</span></div>
+                <div class="cg-row"><i style="background:#8e24aa"></i><b>150 – 250</b><span>Very unhealthy</span></div>
+                <div class="cg-row"><i style="background:#800000"></i><b>250+</b><span>Hazardous</span></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- bottom nav -->
+        <nav class="bottomnav">
+          <button class="nav-item active" data-tab="map"><span>◈</span>Map</button>
+          <button class="nav-item" data-tab="quality"><span>☷</span>Air</button>
+          <button class="nav-item" data-tab="device"><span>⌾</span>Device</button>
+          <button class="nav-item" data-tab="profile"><span>◍</span>Profile</button>
+        </nav>
+
+        <!-- toast -->
+        <div class="toast" id="toast"></div>
+      </div>
+      <p class="phone-caption">Tap the tabs · search a place · connect a sensor</p>
+    </div>
+  </section>
+
+  <!-- ─────────────── screens ─────────────── -->
+  <section class="section" id="screens">
+    <h2 class="section-title">What's inside the app</h2>
+    <p class="section-sub">Every card below maps to real Dart code in <code>mobile_app/lib</code>.</p>
+    <div class="grid">
+      <article class="feature">
+        <span class="f-icon">◈</span>
+        <h3>Live AQI map</h3>
+        <p>flutter_map with circle markers coloured by AQI. Visible bounds are sampled, points averaged, and the map re-queries the API on pan and zoom.</p>
+        <code>lib/features/map/presentation/map_screen.dart</code>
+      </article>
+      <article class="feature">
+        <span class="f-icon">☷</span>
+        <h3>Air quality dashboard</h3>
+        <p>PM2.5, temperature and humidity with a quality verdict, health suggestion and saved favourite locations pulled from secure storage.</p>
+        <code>lib/features/air_quality/presentation/air_quality_screen.dart</code>
+      </article>
+      <article class="feature">
+        <span class="f-icon">⌾</span>
+        <h3>Bluetooth sensor</h3>
+        <p>flutter_blue_plus scans for the ESP32 service, connects, subscribes to notifications and shows the live value stream.</p>
+        <code>lib/features/device/presentation/device_screen.dart</code>
+      </article>
+      <article class="feature">
+        <span class="f-icon">◍</span>
+        <h3>Profile &amp; auth</h3>
+        <p>Signup, login, PIN verification, password reset, profile editing and a background service that keeps fetching readings.</p>
+        <code>lib/features/auth/</code>
+      </article>
+      <article class="feature">
+        <span class="f-icon">≋</span>
+        <h3>Offline cache</h3>
+        <p>sqflite stores readings locally so the map and dashboard still render when the network or GPS drops.</p>
+        <code>lib/core/database/</code>
+      </article>
+      <article class="feature">
+        <span class="f-icon">⚙</span>
+        <h3>Firmware</h3>
+        <p>Arduino sketch for the ESP32 that advertises the BLE service and streams the sensor value every 3&nbsp;ms.</p>
+        <code>firmware/vayu_ble/vayu_ble.ino</code>
+      </article>
+    </div>
+  </section>
+
+  <!-- ─────────────── structure ─────────────── -->
+  <section class="section" id="structure">
+    <h2 class="section-title">Repository layout</h2>
+    <p class="section-sub">Reorganised so a new contributor can find things without guessing.</p>
+    <div class="layout-grid">
+      <pre class="tree"><code>Vayu/
+├── mobile_app/          <em>Flutter app</em>
+│   ├── lib/
+│   │   ├── core/         <em>theme, database, network, storage</em>
+│   │   ├── features/     <em>map · air_quality · device · auth · profile</em>
+│   │   ├── shared/       <em>widgets · utils · services</em>
+│   │   └── main.dart
+│   ├── assets/
+│   ├── android/ ios/ web/
+│   └── pubspec.yaml
+├── firmware/
+│   └── vayu_ble/         <em>ESP32 sketch</em>
+├── docs/                 <em>this preview</em>
+└── README.md</code></pre>
+      <ul class="rules">
+        <li><b>Feature-first</b> — each screen, its widgets, its state and its service live together.</li>
+        <li><b>core/</b> is shared plumbing: colours, API base URL, sqflite, secure storage.</li>
+        <li><b>shared/</b> is only what two or more features use.</li>
+        <li><b>No dumped files</b> — unused <code>done.dart</code>, empty <code>iot_data.dart</code> and the committed Python virtualenv are gone.</li>
+        <li><b>Documentation at the root</b> — one README instead of a one-line stub.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Vayu · air quality for everyone</span>
+  <span><a href="https://github.com/yubraja/Vayu" target="_blank" rel="noopener">yubraja/Vayu</a></span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
