@@ -22,9 +22,7 @@ you get a notification when the air gets worse.
 - [Getting started](#getting-started)
 - [Backend & configuration](#backend--configuration)
 - [Hardware](#hardware)
-- [Tests](#tests)
-- [Conventions](#conventions)
-- [Roadmap](#roadmap)
+
 
 ---
 
@@ -168,53 +166,7 @@ raises a local notification when a location crosses into a worse AQI band.
 | Item | Value |
 | --- | --- |
 | Device name | `ESP32` |
-| Service UUID | `4fafc201-1fb5-459e-8fcc-c5c9c331914b` |
-| Characteristic UUID | `beb5483e-36e1-4688-b7f5-ea07361b26a8` |
-| Properties | read · write · notify · indicate |
-| Payload | 4-byte little-endian counter (baseline sketch) |
 
-Flash it with the Arduino IDE (ESP32 board support installed), open the serial monitor at
-115200 baud, and confirm it prints `Waiting a client connection to notify...`. The sketch as
-committed streams a counter — wire your sensor read into `loop()` and send the real payload.
-The service and characteristic UUIDs are already what the app scans for.
 
----
 
-## Tests
 
-```bash
-cd mobile_app
-flutter analyze
-flutter test
-```
-
-`test/widget_test.dart` covers AQI banding, colour fallbacks and the brand palette — it runs
-without a device, Bluetooth or network.
-
----
-
-## Conventions
-
-- **Branches** — `feat/<topic>`, `fix/<topic>`, `chore/<topic>`.
-- **Commits** — imperative subject, ≤ 72 characters, body explains the *why*.
-- **Naming** — files `snake_case.dart`, classes `PascalCase`, constants `kCamelCase`.
-- **Imports** — `package:vayu/...` absolute for cross-feature, relative only inside a folder.
-- **Formatting** — `dart format .` before every commit; CI runs `flutter analyze`.
-
----
-
-## Roadmap
-
-- [ ] Replace the counter payload in the firmware with real PM2.5/T/RH frames
-- [ ] Move the map sampling from per-visible-point requests to one bounding-box query
-- [ ] Offline queue that replays unsent readings when the connection returns
-- [ ] Widget tests for the map and air-quality screens
-- [ ] Dark theme (`core/theme` is already the single source of colours)
-- [ ] Replace the JKS debug signing config before any store release
-
----
-
-## License
-
-No license file is committed yet. Until one is added, all rights are reserved by the
-author — open an issue if you would like to reuse the code.
