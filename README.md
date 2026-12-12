@@ -1,4 +1,4 @@
-# Vayu · वायु
+# Vayu ·
 
 **An ESP32 air-quality sensor plus a Flutter app that turns its readings into a live pollution map.**
 
@@ -7,15 +7,7 @@ averages the readings across the visible map area, and colours the map by AQI so
 see which streets are safe to walk. Saved locations are monitored in the background and
 you get a notification when the air gets worse.
 
-<p align="center">
-  <a href="docs/index.html"><b>▶ Open the interactive preview</b></a>
-  &nbsp;·&nbsp;
-  <a href="docs/index.html?screen=quality">Air quality screen</a>
-  &nbsp;·&nbsp;
-  <a href="docs/index.html?screen=device">Device screen</a>
-  &nbsp;·&nbsp;
-  <a href="docs/index.html?screen=profile">Profile</a>
-</p>
+
 
 > The preview in `docs/` is a runnable web mock-up of the Flutter screens — no device or
 > Bluetooth needed. The native app itself needs a phone with BLE.
